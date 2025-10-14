@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><!-- The dots do not exist until the plate has finished growing.
+
+     fillAlpha on each path, not alpha on their groups: a VectorDrawable group exposes only
+     rotation/pivot/scale/translate. The cut is 8ms wide, under one frame at 120Hz, so the dots
+     arrive at full strength. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="1610"
+    android:interpolator="@android:interpolator/linear">
+    <propertyValuesHolder
+        android:propertyName="fillAlpha"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="0" />
+        <keyframe
+            android:fraction="0.4969"
+            android:value="0" />
+        <keyframe
+            android:fraction="0.5018"
+            android:value="1" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="1" />
+    </propertyValuesHolder>
+</objectAnimator>

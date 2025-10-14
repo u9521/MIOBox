@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><!-- The plate grows from nothing, and the whole growth is visible.
+
+     The animators start on the icon's first draw, before the splash window is on screen, so growth
+     placed at the very front is simply not seen. It holds at zero for the 500ms launch delay and
+     only then grows.
+
+     The curve is splash_pop rather than splash_cube: with a symmetric curve the first half of the
+     segment changes the radius by only a pixel or two, which on screen reads as the dot sitting
+     still and then jumping to full size. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="1610"
+    android:interpolator="@android:interpolator/linear">
+    <propertyValuesHolder
+        android:propertyName="scaleX"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="0.0010" />
+        <keyframe
+            android:fraction="0.3106"
+            android:value="0.0010" />
+        <keyframe
+            android:fraction="0.4410"
+            android:interpolator="@anim/splash_pop"
+            android:value="1.0600" />
+        <keyframe
+            android:fraction="0.4746"
+            android:value="0.9900" />
+        <keyframe
+            android:fraction="0.4969"
+            android:value="1.0000" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="1.0000" />
+    </propertyValuesHolder>
+    <propertyValuesHolder
+        android:propertyName="scaleY"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="0.0010" />
+        <keyframe
+            android:fraction="0.3106"
+            android:value="0.0010" />
+        <keyframe
+            android:fraction="0.4410"
+            android:interpolator="@anim/splash_pop"
+            android:value="1.0600" />
+        <keyframe
+            android:fraction="0.4746"
+            android:value="0.9900" />
+        <keyframe
+            android:fraction="0.4969"
+            android:value="1.0000" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="1.0000" />
+    </propertyValuesHolder>
+</objectAnimator>

@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+
+  release:
+    needs: [ build ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: miobox-apk
+          path: dist
+
+      - name: Prepare release metadata
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(dist/*-arm64-v8a.apk)
+          if (( ${#apks[@]} != 1 )); then
+            echo "::error::Expected exactly 1 arm64-v8a APK in dist/, found ${#apks[@]}: ${apks[*]}"
+            exit 1
+          fi
+          apk_path="${apks[0]}"
+          apk_name="$(basename "$apk_path")"
+          if [[ "$apk_name" == *_debugkey-* ]]; then
+            echo "::error::Refusing to release debug-signed APK: $apk_name"
+            exit 1
+          fi
+          checksum="$(cd dist && sha256sum "$apk_name")"
+          {
+            echo "## SHA-256"
+            echo ""
+            echo '```text'
+            echo "$checksum"
+            echo '```'
+          } > release-body.md
+          prerelease="false"
+          if [[ "${GITHUB_REF_NAME:-}" == *-* ]]; then
+            prerelease="true"
+          fi
+          {
+            echo "apk_path=$apk_path"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create draft release
+        uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          body_path: release-body.md
+          files: ${{ steps.meta.outputs.apk_path }}

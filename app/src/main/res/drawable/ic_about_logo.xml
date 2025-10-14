@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?><!-- The About page logo: the same artwork as the splash icon, in its own viewport.
+
+     Two differences from drawable/ic_logo_vector.xml, both deliberate:
+       - The viewport is cropped to the disc (155.52 units) instead of padded to the 288dp splash
+         canvas. The splash needs that padding because the platform draws it at 288dp; in-app it only
+         forced a 1/0.54 upscale, which is what made the icon look soft.
+       - The disc is a plain path, not an animated group: the splash pops the plate in, this page
+         does not.
+
+     Coordinates are unchanged from the shared asset; the outer group shifts them into the crop. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="155.52dp"
+    android:height="155.52dp"
+    android:viewportWidth="155.52"
+    android:viewportHeight="155.52">
+    <group
+        android:translateX="-66.24"
+        android:translateY="-66.24">
+
+        <path
+            android:fillColor="@color/ic_splash_plate"
+            android:pathData="M66.24,144 A77.76,77.76 0 1 1 221.76,144 A77.76,77.76 0 1 1 66.24,144 Z" />
+
+        <group
+            android:name="splash_group"
+            android:pivotX="144"
+            android:pivotY="144">
+            <group
+                android:name="splash_frame"
+                android:pivotX="12.3546"
+                android:pivotY="11.75"
+                android:scaleX="4.0556"
+                android:scaleY="4.0556"
+                android:translateX="131.6454"
+                android:translateY="132.25">
+                <group
+                    android:name="splash_triangle"
+                    android:pivotX="7.0009"
+                    android:pivotY="7.0246">
+                    <path
+                        android:name="path_triangle"
+                        android:fillColor="@color/ic_splash_ink"
+                        android:pathData="M2.83,9.52l3.3,-5.95Q6.28,3.3 6.5,3.17T7,3.05T7.5,3.17t0.38,0.4l3.3,5.95q0.13,0.25 0.11,0.5T11.15,10.5T10.8,10.86T10.3,11H3.7q-0.27,0 -0.5,-0.14Q2.98,10.73 2.85,10.5q-0.13,-0.23 -0.14,-0.48t0.11,-0.5Z" />
+                </group>
+                <group
+                    android:name="splash_heart"
+                    android:pivotX="17"
+                    android:pivotY="6.6">
+                    <path
+                        android:name="path_heart"
+                        android:fillColor="@color/ic_splash_ink"
+                        android:pathData="M16.35,10.45L15.03,9.32Q13.3,7.88 12.65,7.04T12,5.18q0,-1.13 0.79,-1.9T14.75,2.5q0.68,0 1.26,0.31T17,3.67q0.4,-0.55 0.99,-0.86T19.25,2.5q1.18,0 1.96,0.77T22,5.18q0,1.02-0.65,1.86Q20.7,7.88 18.98,9.32l-1.32,1.13Q17.38,10.7 17,10.7t-0.65,-0.25Z" />
+                </group>
+                <group
+                    android:name="splash_circle"
+                    android:pivotX="7"
+                    android:pivotY="17">
+                    <path
+                        android:name="path_circle"
+                        android:fillColor="@color/ic_splash_ink"
+                        android:pathData="M4.18,19.82Q3,18.65 3,17t1.17,-2.83T7,13t2.83,1.17T11,17T9.83,19.83T7,21T4.18,19.83Z" />
+                </group>
+                <group
+                    android:name="splash_square"
+                    android:pivotX="17"
+                    android:pivotY="17">
+                    <path
+                        android:name="path_square"
+                        android:fillColor="@color/ic_splash_ink"
+                        android:pathData="M13,20V14q0,-0.43 0.29,-0.71T14,13h6q0.43,0 0.71,0.29T21,14v6q0,0.43-0.29,0.71T20,21H14q-0.42,0 -0.71,-0.29Q13,20.43 13,20Z" />
+                </group>
+            </group>
+        </group>
+    </group>
+</vector>

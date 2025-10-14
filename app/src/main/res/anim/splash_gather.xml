@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><!-- Gather: decelerates into contact so the four pieces arrive together. Control points are cubic-bezier(0.25, 0.75, 0.35, 1),
+     the same curves the preview page was tuned with. -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.25"
+    android:controlX2="0.35"
+    android:controlY1="0.75"
+    android:controlY2="1" />

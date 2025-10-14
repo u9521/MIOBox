@@ -1,0 +1,17 @@
+# libxposed API — official R8/ProGuard rules for module developers.
+# This module owns the libxposed contract: the entry class + META-INF/xposed/java_init.list.
+# Source: https://github.com/libxposed/api  (README › Integration › For Module Developers)
+#
+# These are CONSUMER rules, merged into the app module's R8 run (minification runs on the APK).
+# NOTE: the app module must also declare `compileOnly(io.github.libxposed:api)` so R8 can RESOLVE
+# XposedModule / XposedInterface; otherwise the rule matches nothing. Without resolution R8 treats
+# Hooker as an unknown interface and strips/renames the `intercept` overrides (AbstractMethodError).
+-dontwarn io.github.libxposed.annotation.**
+-dontwarn io.github.libxposed.**
+-adaptresourcefilecontents META-INF/xposed/java_init.list
+-keep,allowoptimization,allowobfuscation public class * extends io.github.libxposed.api.XposedModule {
+    public <init>();
+}
+
+# Preserve annotations / generic signatures / debug info relied on by the framework and crash reports.
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><!-- Separation: pulls away quickly, then eases out. Control points are cubic-bezier(0.1, 0.6, 0.35, 1),
+     the same curves the preview page was tuned with. -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.1"
+    android:controlX2="0.35"
+    android:controlY1="0.6"
+    android:controlY2="1" />

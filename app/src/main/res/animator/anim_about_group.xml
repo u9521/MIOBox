@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?><!-- About-page replay: the splash animator, with the front dead time cut.
+
+     Identical to anim_splash_group in every keyframe value and curve. The only change is that the
+     mark begins moving at 100ms instead of 800ms: the splash spends that time
+     waiting for its window and popping the plate in, and this page has neither.
+
+     The 100ms is kept rather than removed because the replay also runs backwards. Playing it in
+     reverse collapses the mark into four dots and lands exactly on this wait, so the dots are left
+     sitting there for that stretch - and anim_about_dots_in makes them invisible for it.
+
+     0 - 910ms, vs 1610ms for the splash. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="910"
+    android:interpolator="@android:interpolator/linear">
+    <propertyValuesHolder
+        android:propertyName="rotation"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="-90.0000" />
+        <keyframe
+            android:fraction="0.1099"
+            android:value="-90.0000" />
+        <keyframe
+            android:fraction="0.6928"
+            android:interpolator="@anim/splash_entry"
+            android:value="4.0000" />
+        <keyframe
+            android:fraction="0.8572"
+            android:interpolator="@anim/splash_cube"
+            android:value="0.0000" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="0.0000" />
+    </propertyValuesHolder>
+    <propertyValuesHolder
+        android:propertyName="scaleX"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="0.2000" />
+        <keyframe
+            android:fraction="0.1099"
+            android:value="0.2000" />
+        <keyframe
+            android:fraction="0.6928"
+            android:interpolator="@anim/splash_entry"
+            android:value="1.0600" />
+        <keyframe
+            android:fraction="0.8572"
+            android:interpolator="@anim/splash_cube"
+            android:value="1.0000" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="1.0000" />
+    </propertyValuesHolder>
+    <propertyValuesHolder
+        android:propertyName="scaleY"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="0.2000" />
+        <keyframe
+            android:fraction="0.1099"
+            android:value="0.2000" />
+        <keyframe
+            android:fraction="0.6928"
+            android:interpolator="@anim/splash_entry"
+            android:value="1.0600" />
+        <keyframe
+            android:fraction="0.8572"
+            android:interpolator="@anim/splash_cube"
+            android:value="1.0000" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="1.0000" />
+    </propertyValuesHolder>
+</objectAnimator>

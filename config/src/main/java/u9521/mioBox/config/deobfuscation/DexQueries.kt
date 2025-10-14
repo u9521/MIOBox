@@ -1,0 +1,18 @@
+package u9521.mioBox.config.deobfuscation
+
+/** Stable ids for the precomputed deobfuscation-table queries. */
+object DexQueries {
+    const val LAUNCHER_UNHIDE_BLACKLIST = "launcher_unhide_blacklist"
+    const val PERMCTRL_THIRDPARTY_LAUNCHER = "permctrl_thirdparty_launcher"
+    const val SYSTEMUI_NETSPEED_RUNNER = "systemui_netspeed_runner_class"
+    const val ZDM_LOG_HTTP_EXEC = "zdm_log_http_exec"
+
+    // MO read dispatch methods: all int a(String, int, byte[]) under com.zte.zdm.mo (name-independent).
+    const val ZDM_MO_DISPATCH = "zdm_mo_dispatch"
+
+    // Legacy SyncML report sender: public static String *(SyncML, *) matched by signature and log strings.
+    const val ZDM_LEGACY_SYNCML_SEND = "zdm_legacy_syncml_send"
+
+    // Mini-window floating icon limit check in com.zte.recommend: private boolean *(int).
+    const val RECOMMEND_WR_ICON_LIMIT = "recommend_wr_icon_limit"
+}

@@ -1,0 +1,342 @@
+# Material Symbols icon manifest. Regenerate via:
+#   python3 tools/fetch_material_icons.py
+#
+# [defaults] must match SymbolStyle.FilledRounded in
+# app/src/main/java/u9521/mioBox/ui/icons/MaterialSymbol.kt.
+#
+# Each [[icons]] entry sets `name` (snake_case) and optional overrides:
+# family, fill (0|1), opsz (20..48), wght (100..700), grad (-50..200), rond (0..100), auto_mirror.
+
+[defaults]
+family = "Rounded"
+fill = 1
+opsz = 24
+wght = 400
+grad = 0
+rond = 50
+
+# --- Settings ---
+
+[[icons]]
+name = "system_update"
+
+[[icons]]
+name = "system_update_alt"
+
+[[icons]]
+name = "palette"
+
+[[icons]]
+name = "description"
+
+[[icons]]
+name = "admin_panel_settings"
+
+[[icons]]
+name = "layers_clear"
+
+[[icons]]
+name = "security"
+
+[[icons]]
+name = "article"
+auto_mirror = true
+
+[[icons]]
+name = "adb"
+
+[[icons]]
+name = "restart_alt"
+
+[[icons]]
+name = "verified_user"
+
+[[icons]]
+name = "rule"
+auto_mirror = true
+
+[[icons]]
+name = "developer_mode"
+
+[[icons]]
+name = "flash_on"
+
+[[icons]]
+name = "delete"
+
+[[icons]]
+name = "bug_report"
+
+[[icons]]
+name = "info"
+
+[[icons]]
+name = "history"
+
+[[icons]]
+name = "call_split"
+
+# --- General UI ---
+[[icons]]
+name = "aspect_ratio"
+fill = 0
+
+[[icons]]
+name = "block"
+fill = 0
+auto_mirror = true
+
+[[icons]]
+name = "blur_on"
+fill = 0
+
+[[icons]]
+name = "brightness_1"
+
+[[icons]]
+name = "brightness_2"
+
+[[icons]]
+name = "brightness_5"
+
+[[icons]]
+name = "brightness_auto"
+
+[[icons]]
+name = "check_circle"
+fill = 0
+
+[[icons]]
+name = "cottage"
+fill = 0
+
+[[icons]]
+name = "cottage"
+
+[[icons]]
+name = "delete_forever"
+
+[[icons]]
+name = "delete_sweep"
+fill = 0
+
+[[icons]]
+name = "design_services"
+
+[[icons]]
+name = "developer_board"
+fill = 0
+
+[[icons]]
+name = "download_2"
+fill = 0
+
+[[icons]]
+name = "drive_file_move"
+fill = 0
+auto_mirror = true
+
+[[icons]]
+name = "extension"
+fill = 0
+
+[[icons]]
+name = "extension"
+
+[[icons]]
+name = "filter_list"
+fill = 0
+
+[[icons]]
+name = "fingerprint"
+
+[[icons]]
+name = "hard_drive"
+fill = 0
+
+[[icons]]
+name = "keyboard_arrow_down"
+fill = 0
+
+[[icons]]
+name = "menu"
+fill = 0
+
+[[icons]]
+name = "menu_book"
+auto_mirror = true
+
+[[icons]]
+name = "menu_open"
+fill = 0
+auto_mirror = true
+
+[[icons]]
+name = "pin"
+
+[[icons]]
+name = "save"
+
+[[icons]]
+name = "security"
+fill = 0
+
+[[icons]]
+name = "settings"
+fill = 0
+
+[[icons]]
+name = "settings"
+
+[[icons]]
+name = "shield"
+fill = 0
+
+[[icons]]
+name = "smartphone"
+fill = 0
+
+[[icons]]
+name = "sort"
+fill = 0
+auto_mirror = true
+
+[[icons]]
+name = "splitscreen_right"
+fill = 0
+auto_mirror = true
+
+[[icons]]
+name = "style"
+
+[[icons]]
+name = "swap_vert"
+fill = 0
+
+[[icons]]
+name = "sync"
+
+[[icons]]
+name = "tag"
+
+[[icons]]
+name = "undo"
+auto_mirror = true
+
+[[icons]]
+name = "volunteer_activism"
+
+[[icons]]
+name = "warning"
+fill = 0
+
+[[icons]]
+name = "wysiwyg"
+fill = 0
+auto_mirror = true
+
+# --- Core actions & navigation ---
+
+[[icons]]
+name = "account_circle"
+
+[[icons]]
+name = "add"
+
+[[icons]]
+name = "arrow_back"
+auto_mirror = true
+
+[[icons]]
+name = "arrow_forward"
+auto_mirror = true
+
+[[icons]]
+name = "build"
+
+[[icons]]
+name = "check"
+
+[[icons]]
+name = "clear"
+
+[[icons]]
+name = "close"
+
+[[icons]]
+name = "create"
+
+[[icons]]
+name = "edit"
+
+[[icons]]
+name = "favorite"
+
+[[icons]]
+name = "home"
+
+[[icons]]
+name = "keyboard_arrow_right"
+auto_mirror = true
+
+[[icons]]
+name = "lock"
+
+[[icons]]
+name = "more_vert"
+
+[[icons]]
+name = "notifications"
+
+[[icons]]
+name = "play_arrow"
+
+[[icons]]
+name = "refresh"
+
+[[icons]]
+name = "remove_moderator"
+
+[[icons]]
+name = "search"
+
+[[icons]]
+name = "share"
+
+[[icons]]
+name = "star"
+
+# --- Empty states ---
+
+[[icons]]
+name = "link_off"
+fill = 0
+
+[[icons]]
+name = "draft"
+fill = 0
+
+[[icons]]
+name = "cloud_off"
+fill = 0
+
+# --- Markdown ---
+
+[[icons]]
+name = "broken_image"
+
+[[icons]]
+name = "content_copy"
+
+# --- Device and root diagnostics ---
+
+[[icons]]
+name = "person"
+
+[[icons]]
+name = "group"
+
+# --- Help ---
+
+[[icons]]
+name = "help"

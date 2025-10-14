@@ -1,0 +1,34 @@
+package u9521.mioBox.config.scopes
+
+import u9521.mioBox.R
+import u9521.mioBox.config.dsl.buildConfig
+import u9521.mioBox.config.dsl.switch
+import u9521.mioBox.config.model.Keys
+import u9521.mioBox.config.model.t
+
+/**
+ * Launcher scope configuration.
+ * Scope ID: "launcher"
+ */
+val scopeLauncherConfig = buildConfig {
+
+    category(
+        key = "cat_launcher_features",
+        name = R.string.features.t,
+    ) {
+        switch(
+            key = Keys.Launcher.forceSupportResizeActivity,
+            name = R.string.launcher_force_support_resize_activity.t,
+            summary = R.string.launcher_force_support_resize_activity_tips.t,
+        )
+        switch(
+            key = Keys.Launcher.forceShowBlacklistApps,
+            name = R.string.launcher_force_show_blacklist_apps.t,
+            summary = R.string.launcher_force_show_blacklist_apps_tips.t,
+        )
+        switch(
+            key = Keys.Launcher.hideZvoiceUninstalledPopup,
+            name = R.string.hide_zvoice_uninstalled_popup.t,
+        )
+    }
+}

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><!-- Thin wrapper: the geometry lives in ic_logo_vector so the launcher icon, the splash and the
+     About page all share one artwork. Kept in unqualified drawable/ so AnimatedImageVector can load
+     it on any API the app supports.
+
+     Two beats: the plate grows from nothing, then the four dots cut in already large and already
+     turning. The plate owns scale 0->1; the dots own their own translate/rotate/scale. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_logo_vector">
+    <target
+        android:name="splash_disc"
+        android:animation="@animator/anim_splash_disc" />
+    <target
+        android:name="splash_group"
+        android:animation="@animator/anim_splash_group" />
+    <target
+        android:name="splash_triangle"
+        android:animation="@animator/anim_splash_triangle" />
+    <target
+        android:name="splash_heart"
+        android:animation="@animator/anim_splash_heart" />
+    <target
+        android:name="splash_circle"
+        android:animation="@animator/anim_splash_circle" />
+    <target
+        android:name="splash_square"
+        android:animation="@animator/anim_splash_square" />
+    <target
+        android:name="path_triangle"
+        android:animation="@animator/anim_splash_dots_in" />
+    <target
+        android:name="path_heart"
+        android:animation="@animator/anim_splash_dots_in" />
+    <target
+        android:name="path_circle"
+        android:animation="@animator/anim_splash_dots_in" />
+    <target
+        android:name="path_square"
+        android:animation="@animator/anim_splash_dots_in" />
+</animated-vector>

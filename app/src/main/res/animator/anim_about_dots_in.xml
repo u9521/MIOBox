@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><!-- The four dots are invisible until the mark starts to move.
+
+     Forward: nothing is drawn for the first 100ms, then the four dots appear already assembled at
+     their start pose, at full size, and the motion begins. That is the "appear straight away, then
+     rotate" beat.
+
+     Reverse (which is how [rememberAnimatedVectorPainter] collapses the mark): the mark gathers back
+     down to four dots and this track cuts them off on the frame the collapse lands, so the dots
+     vanish instantly instead of sitting there for the rest of the wait.
+
+     fillAlpha on the paths, not alpha on the groups: a VectorDrawable group exposes only rotation,
+     pivot, scale and translate. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="910"
+    android:interpolator="@android:interpolator/linear">
+    <propertyValuesHolder
+        android:propertyName="fillAlpha"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="0" />
+        <keyframe
+            android:fraction="0.1099"
+            android:value="0" />
+        <keyframe
+            android:fraction="0.1165"
+            android:value="1" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="1" />
+    </propertyValuesHolder>
+</objectAnimator>

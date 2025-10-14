@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The mark fills the same share of the icon that it fills of the splash disc.
+
+         The value is not guessed: a cold-start screenshot gives ink/disc = 0.5048, the launcher masks
+         its 108dp canvas down to a 72dp circle, so the ink should span 0.5048 x 72 = 36.35dp. The
+         glyph's own bounding box is 19.2908dp wide, hence scale 1.8841.
+
+         A group maps q = (p - pivot) * scale + pivot + translate. With the pivot on the mark's measured
+         union centre (12.3546, 11.75), that centre maps to centre + translate, so translate
+         = 54 - centre is what puts it dead centre of the 108 canvas.
+
+         The farthest corner lands 25.18dp out, inside both the 33dp adaptive safe budget and the
+         36dp mask edge, so nothing is clipped. -->
+    <group
+        android:pivotX="12.3546"
+        android:pivotY="11.75"
+        android:scaleX="1.8841"
+        android:scaleY="1.8841"
+        android:translateX="41.6454"
+        android:translateY="42.25">
+        <path
+            android:fillColor="@color/ic_launcher_foreground"
+            android:pathData="M2.83,9.52l3.3,-5.95Q6.28,3.3 6.5,3.17T7,3.05T7.5,3.17t0.38,0.4l3.3,5.95q0.13,0.25 0.11,0.5T11.15,10.5T10.8,10.86T10.3,11H3.7q-0.27,0 -0.5,-0.14Q2.98,10.73 2.85,10.5q-0.13,-0.23 -0.14,-0.48t0.11,-0.5Zm1.35,10.3Q3,18.65 3,17t1.17,-2.83T7,13t2.83,1.17T11,17T9.83,19.83T7,21T4.18,19.83ZM13,20V14q0,-0.43 0.29,-0.71T14,13h6q0.43,0 0.71,0.29T21,14v6q0,0.43-0.29,0.71T20,21H14q-0.42,0 -0.71,-0.29Q13,20.43 13,20Zm3.35,-9.55L15.03,9.32Q13.3,7.88 12.65,7.04T12,5.18q0,-1.13 0.79,-1.9T14.75,2.5q0.68,0 1.26,0.31T17,3.67q0.4,-0.55 0.99,-0.86T19.25,2.5q1.18,0 1.96,0.77T22,5.18q0,1.02-0.65,1.86Q20.7,7.88 18.98,9.32l-1.32,1.13Q17.38,10.7 17,10.7t-0.65,-0.25Z" />
+    </group>
+</vector>

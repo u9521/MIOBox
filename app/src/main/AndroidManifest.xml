@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <package android:name="com.android.systemui" />
+        <package android:name="com.android.settings" />
+        <package android:name="com.android.packageinstaller" />
+        <package android:name="com.android.permissioncontroller" />
+        <package android:name="com.android.nfc" />
+        <package android:name="cn.nubia.filebrowser" />
+        <package android:name="com.zte.cn.doubleapp" />
+        <package android:name="com.zte.mifavor.launcher" />
+        <package android:name="com.zte.zdm" />
+        <package android:name="com.zte.recommend" />
+    </queries>
+
+    <application
+        android:name=".MIOBoxApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Breeze">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Breeze.Starting"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Internal deep links. Deliberately no BROWSABLE: only this app may send them. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="miobox" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

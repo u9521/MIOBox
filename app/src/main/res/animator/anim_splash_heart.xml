@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?><!-- heart: cuts in at 950ms, the instant the plate finishes growing. It arrives already at its
+     contact size (scale 1.1) and already turning, so it reads as a snap into place rather
+     than a grow-from-nothing.
+     Four phases, one segment each:
+       gather  2,-2  -> -1.84,1.84   decelerating into contact
+       apart   -1.84,1.84   -> 0,0          pulling back out
+       rest    0,0                scale settles to 1
+     Converged offset = original mid offset x 1.8399999999999999; the 84% that closes the middle. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="1610"
+    android:interpolator="@android:interpolator/linear">
+    <propertyValuesHolder
+        android:propertyName="rotation"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="90.0000" />
+        <keyframe
+            android:fraction="0.5155"
+            android:value="90.0000" />
+        <keyframe
+            android:fraction="0.7900"
+            android:interpolator="@anim/splash_piece"
+            android:value="-8.0000" />
+        <keyframe
+            android:fraction="0.9379"
+            android:interpolator="@anim/splash_piece"
+            android:value="0.0000" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="0.0000" />
+    </propertyValuesHolder>
+    <propertyValuesHolder
+        android:propertyName="translateX"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="2.0000" />
+        <keyframe
+            android:fraction="0.5155"
+            android:value="2.0000" />
+        <keyframe
+            android:fraction="0.8534"
+            android:interpolator="@anim/splash_gather"
+            android:value="-1.8400" />
+        <keyframe
+            android:fraction="0.9042"
+            android:interpolator="@anim/splash_apart"
+            android:value="0.0000" />
+        <keyframe
+            android:fraction="0.9379"
+            android:value="0.0000" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="0.0000" />
+    </propertyValuesHolder>
+    <propertyValuesHolder
+        android:propertyName="translateY"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="-2.0000" />
+        <keyframe
+            android:fraction="0.5155"
+            android:value="-2.0000" />
+        <keyframe
+            android:fraction="0.8534"
+            android:interpolator="@anim/splash_gather"
+            android:value="1.8400" />
+        <keyframe
+            android:fraction="0.9042"
+            android:interpolator="@anim/splash_apart"
+            android:value="0.0000" />
+        <keyframe
+            android:fraction="0.9379"
+            android:value="0.0000" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="0.0000" />
+    </propertyValuesHolder>
+    <propertyValuesHolder
+        android:propertyName="scaleX"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="1.1000" />
+        <keyframe
+            android:fraction="0.5155"
+            android:value="1.1000" />
+        <keyframe
+            android:fraction="0.8534"
+            android:interpolator="@anim/splash_gather"
+            android:value="1.1000" />
+        <keyframe
+            android:fraction="0.9042"
+            android:interpolator="@anim/splash_apart"
+            android:value="1.1000" />
+        <keyframe
+            android:fraction="0.9379"
+            android:interpolator="@anim/splash_rest"
+            android:value="1.0000" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="1.0000" />
+    </propertyValuesHolder>
+    <propertyValuesHolder
+        android:propertyName="scaleY"
+        android:valueType="floatType">
+        <keyframe
+            android:fraction="0.0000"
+            android:value="1.1000" />
+        <keyframe
+            android:fraction="0.5155"
+            android:value="1.1000" />
+        <keyframe
+            android:fraction="0.8534"
+            android:interpolator="@anim/splash_gather"
+            android:value="1.1000" />
+        <keyframe
+            android:fraction="0.9042"
+            android:interpolator="@anim/splash_apart"
+            android:value="1.1000" />
+        <keyframe
+            android:fraction="0.9379"
+            android:interpolator="@anim/splash_rest"
+            android:value="1.0000" />
+        <keyframe
+            android:fraction="1.0000"
+            android:value="1.0000" />
+    </propertyValuesHolder>
+</objectAnimator>

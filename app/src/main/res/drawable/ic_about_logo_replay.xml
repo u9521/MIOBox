@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><!-- About page logo: the splash mark, replayable on tap.
+
+     A separate drawable from ic_launcher_splash on purpose: that one is padded to a 288dp canvas
+     because the platform draws it that way, which forced a 1/0.54 upscale here and made the icon
+     soft. This viewport is cropped to the disc, so the painter rasterises at the layout size.
+
+     The plate is static - the splash pops it in, this page does not - and takes no part in the
+     replay, so the background circle never changes.
+
+     The four path_* targets carry the dots' reveal and removal; the five group targets carry the
+     motion. They are separate because a group has no alpha, only paths do. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_about_logo">
+    <target
+        android:name="splash_group"
+        android:animation="@animator/anim_about_group" />
+    <target
+        android:name="splash_triangle"
+        android:animation="@animator/anim_about_triangle" />
+    <target
+        android:name="splash_heart"
+        android:animation="@animator/anim_about_heart" />
+    <target
+        android:name="splash_circle"
+        android:animation="@animator/anim_about_circle" />
+    <target
+        android:name="splash_square"
+        android:animation="@animator/anim_about_square" />
+    <target
+        android:name="path_triangle"
+        android:animation="@animator/anim_about_dots_in" />
+    <target
+        android:name="path_heart"
+        android:animation="@animator/anim_about_dots_in" />
+    <target
+        android:name="path_circle"
+        android:animation="@animator/anim_about_dots_in" />
+    <target
+        android:name="path_square"
+        android:animation="@animator/anim_about_dots_in" />
+</animated-vector>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><!-- Container settle: template's own curve, which overshoots past the target. Control points are cubic-bezier(0.22, 1.35, 0.5, 1),
+     the same curves the preview page was tuned with. -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.22"
+    android:controlX2="0.5"
+    android:controlY1="1.35"
+    android:controlY2="1" />

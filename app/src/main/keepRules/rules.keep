@@ -1,0 +1,4 @@
+# Keep the app's own symbol names readable in crash logs / stack traces.
+-keepnames class u9521.mioBox.** { *; }
+
+-keepattributes SourceFile,LineNumberTable

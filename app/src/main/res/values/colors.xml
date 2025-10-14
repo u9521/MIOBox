@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher plate: ImageToolbox's mapping, plate accent1_100 / ink accent1_700. -->
+    <color name="ic_launcher_background">@android:color/system_accent1_100</color>
+    <color name="ic_launcher_foreground">@android:color/system_accent1_700</color>
+    <!-- Splash plate: one tone up so the disc stays visible on the near-white window. -->
+    <color name="ic_splash_plate">@android:color/system_accent1_200</color>
+    <color name="ic_splash_ink">@android:color/system_accent1_700</color>
+</resources>

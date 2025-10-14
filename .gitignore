@@ -1,0 +1,9 @@
+/.gradle
+/.idea
+/.kotlin
+/build
+/local.properties
+.DS_Store
+
+# Personal agent overlay (untracked)
+/AGENTS.local.md

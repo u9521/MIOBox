@@ -1,0 +1,65 @@
+name: 功能建议 / Feature Request
+description: 提出新功能想法或现有体验改进建议 / Suggest a new feature or improvement
+title: "[Feature]: "
+labels: [ "enhancement" ]
+body:
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 目标作用域 / Target Scope
+      options:
+        - MIOBox 应用 / MIOBox App (u9521.miobox)
+        - 系统框架 / System Framework (android / system)
+        - 系统界面 / SystemUI (com.android.systemui)
+        - 应用安装程序 / Package Installer (com.android.packageinstaller)
+        - 桌面 / Launcher (com.zte.mifavor.launcher)
+        - 系统设置 / Settings (com.android.settings)
+        - 系统更新 / System Update (com.zte.zdm)
+        - 情景智能推荐 / Smart Recommendations (com.zte.recommend)
+        - 其他系统组件 / Other System Components (NFC / 应用双开 / MTP / 权限控制器 | NFC / App Clone / MTP / Permission Controller)
+        - 新作用域（请在描述中注明包名）/ New scope (specify package name below)
+        - 多个作用域或不确定 / Multiple or Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 功能描述与使用场景 / Feature Description & Use Case
+      description: 请说明想解决什么问题、期望的具体效果与交互方式 / Describe the problem you want to solve and the expected behavior
+      placeholder: |
+        使用场景与痛点 / Use case:
+        期望效果 / Expected behavior:
+        （如涉及新作用域请注明目标应用包名 / Specify the target package name if requesting a new scope）
+    validations:
+      required: true
+
+  - type: input
+    id: device_rom
+    attributes:
+      label: 参考机型与系统版本 / Reference Device & OS Version
+      description: "选填，便于评估不同机型与 RedMagic OS / MyOS 版本间的差异 / Optional: helps evaluate differences across RedMagic OS / MyOS devices and versions"
+      placeholder: e.g. 红魔 9 Pro (NX769J) / RedMagic OS 9.5.25 / Android 14
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: 补充材料 / Additional Context
+      description: "选填，可附上截图、参考实现，或注明是否愿意协助测试 / 提供目标系统应用信息 / Optional: attach screenshots, references, or note if you can help test or provide target system app info"
+      placeholder: 截图、链接或其他补充说明 / Screenshots, links, or other context
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 提交前确认 / Pre-submission Checklist
+      options:
+        - label: 已搜索现有 Issues，确认未重复提交类似建议 / I have searched existing issues to avoid duplicate requests
+          required: true
+        - label: 我确认没有仔细阅读以上所有内容并提供了相关信息 / I confirm that I did NOT carefully read all of the above and provide the requested information
+          required: false
+        - label: 我了解 MIOBox 主要面向 RedMagic OS / MyOS 系统，非目标系统的通用需求可能不会被采纳 / I understand MIOBox targets RedMagic OS / MyOS and unrelated generic requests may not be accepted
+          required: true
