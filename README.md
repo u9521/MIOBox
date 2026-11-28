@@ -24,8 +24,8 @@
 |:-------------|:-------------------------------------------|:--------------------------------------------------------------------------------------------|:------------------------------------------------|
 | 系统框架     | `android`（`system`）                      | 截屏限制解除、电源键助理、安装器与分享还原、遥测拦截、通知、小窗、音量阶数、飞行模式与 WLAN | [查看详情](docs/guide/features.md#系统框架)     |
 | 系统界面     | `com.android.systemui`                     | 自定义时钟、AOSP 通知样式、双排网速、状态栏与电池图标、快捷设置面板、锁屏与充电波纹         | [查看详情](docs/guide/features.md#系统界面)     |
-| 应用安装程序 | `com.android.packageinstaller`             | 隐藏商店推荐与纯净模式、跳过安全检测、原生 CTS 安装界面                                     | [查看详情](docs/guide/features.md#应用安装程序) |
-| 桌面         | `com.zte.mifavor.launcher`                 | 伪装可调大小、显示黑名单应用、隐藏智慧语音未安装弹窗                                        | [查看详情](docs/guide/features.md#桌面)         |
+| 应用安装程序 | `com.android.packageinstaller`             | 隐藏纯净模式、跳过安全检测、原生 CTS 安装界面                                               | [查看详情](docs/guide/features.md#应用安装程序) |
+| 桌面         | `com.zte.mifavor.launcher`                 | 伪装可调大小、显示黑名单应用                                                                | [查看详情](docs/guide/features.md#桌面)         |
 | 系统设置     | `com.android.settings`                     | USB 安装跳过验证、显示语音助手入口、时间最大年份覆盖                                        | [查看详情](docs/guide/features.md#系统设置)     |
 | 系统更新     | `com.zte.zdm`                              | 拦截系统更新、记录更新信息、逐项伪装设备与 MO 上报信息                                      | [查看详情](docs/guide/features.md#系统更新)     |
 | 情景智能推荐 | `com.zte.recommend`                        | 协同解除第 4 个及以上小窗挂起浮窗图标数量上限                                               | [查看详情](docs/guide/features.md#情景智能推荐) |

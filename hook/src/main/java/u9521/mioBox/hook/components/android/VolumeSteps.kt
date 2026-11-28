@@ -39,7 +39,7 @@ object VolumeSteps : FeaturePlugin<ConfigSnapshot> {
     override fun apply(ctx: FeatureContext, config: ReadOnlySignal<ConfigSnapshot>) {
         val cl = ctx.classLoader
         val audioCls = HookHelpers.clazz(cl, "com.android.server.audio.AudioService") ?: return
-        val ctor = audioCls.constructors.firstOrNull { it.parameterCount == 8 } ?: return
+        val ctor = audioCls.constructors.firstOrNull { it.parameterCount == 11 } ?: return
         val propGetInt =
             HookHelpers.method(cl, "android.os.SystemProperties", "getInt", String::class.java, Integer.TYPE) ?: return
         val cfg = config.value

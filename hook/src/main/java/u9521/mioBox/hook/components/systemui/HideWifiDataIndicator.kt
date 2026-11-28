@@ -1,8 +1,10 @@
 package u9521.mioBox.hook.components.systemui
 
+import android.annotation.SuppressLint
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.widget.ImageView
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.HookHelpers
 import u9521.mioBox.hook.base.HookLog
@@ -13,24 +15,27 @@ import u9521.mioBox.hook.kernel.FeatureContext
 import u9521.mioBox.hook.kernel.FeaturePlugin
 import u9521.mioBox.hook.kernel.KeyedConfigSpec
 import u9521.mioBox.hook.kernel.ReadOnlySignal
-import java.lang.reflect.Method
+import java.lang.reflect.Field
 import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Hot-reloadable hiding of Wi-Fi up/down data activity indicators in status bar. */
+/** Hot-reloadable hiding of Wi-Fi data activity indicators in Android 16 status bar pipeline. */
 object HideWifiDataIndicator : FeaturePlugin<ConfigSnapshot> {
     override val id: String = "HideWifiDataIndicator"
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.SystemUI.hideWifiDataIndicator)
 
-    private const val WIFI_VIEW_CLASS = "com.android.systemui.statusbar.StatusBarWifiView"
-    private const val WIFI_STATE_CLASS = "com.android.systemui.statusbar.phone.StatusBarSignalPolicy\$WifiIconState"
-    private val INDICATOR_FIELDS = arrayOf("mIn", "mOut", "mInoutContainer")
+    private const val MODERN_WIFI_VIEW = "com.android.systemui.statusbar.pipeline.wifi.ui.view.ModernStatusBarWifiView"
+    private const val WIFI_ACTIVITY_EMITTER = "com.android.systemui.statusbar.pipeline.wifi.ui.binder.WifiViewBinder\$bind\$1\$1\$5\$1"
+    private const val ICON_RESOURCE_CLASS = "com.android.systemui.common.shared.model.Icon\$Resource"
+    private const val CONTINUATION_CLASS = "kotlin.coroutines.Continuation"
+    private const val INDICATOR_ID_NAME = "wifi_inout"
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val generation = AtomicInteger(0)
+    private val intendedVisibilities = WeakHashMap<View, Int>()
 
-    // MFV initViewState only swaps drawables on mIn without resetting visibility, so cache originals.
-    private val originalVisibilities = WeakHashMap<View, Int>()
+    @Volatile
+    private var cachedImageField: Field? = null
 
     override fun isEnabled(config: ConfigSnapshot): Boolean = config[Keys.SystemUI.hideWifiDataIndicator]
 
@@ -39,105 +44,98 @@ object HideWifiDataIndicator : FeaturePlugin<ConfigSnapshot> {
 
         val mountGen = generation.incrementAndGet()
         val cl = ctx.classLoader
-        val refreshMethod = HookHelpers.method(cl, WIFI_VIEW_CLASS, "refreshWifiView")
 
         // Register cleanup before hooks so EffectScope LIFO unhooks first, then restores visibility.
         ctx.onDispose {
             val disposeGen = generation.incrementAndGet()
             postOrRunOnMain(mainHandler) {
                 if (generation.get() == disposeGen) {
-                    restoreAll(cl, refreshMethod)
+                    restoreAll()
                 }
             }
         }
 
-        val initMethod = HookHelpers.method(cl, WIFI_VIEW_CLASS, "initViewState")
-        if (initMethod == null) {
-            HookLog.w(id, "target_method_miss target=$WIFI_VIEW_CLASS#initViewState")
+        val iconResCls = HookHelpers.clazz(cl, ICON_RESOURCE_CLASS)
+        val continuationCls = HookHelpers.clazz(cl, CONTINUATION_CLASS)
+        val emitMethod = if (iconResCls != null && continuationCls != null) {
+            HookHelpers.method(cl, WIFI_ACTIVITY_EMITTER, "emit", iconResCls, continuationCls)
         } else {
-            ctx.hook(initMethod).intercept { chain ->
-                val r = chain.proceed()
-                (chain.thisObject as? View)?.let { view ->
-                    postOrRunOnMain(mainHandler) {
-                        if (generation.get() == mountGen) {
-                            hideIndicators(view)
-                        }
-                    }
-                }
-                r
-            }
+            null
+        } ?: continuationCls?.let {
+            HookHelpers.method(cl, WIFI_ACTIVITY_EMITTER, "emit", Any::class.java, it)
         }
 
-        val wifiStateCls = HookHelpers.clazz(cl, WIFI_STATE_CLASS)
-        val updateMethod = wifiStateCls?.let {
-            HookHelpers.method(cl, WIFI_VIEW_CLASS, "updateState", it)
-        }
-        if (updateMethod == null) {
-            HookLog.w(id, "target_method_miss target=$WIFI_VIEW_CLASS#updateState")
+        if (emitMethod == null) {
+            HookLog.w(id, "target_method_miss target=$WIFI_ACTIVITY_EMITTER#emit")
         } else {
-            ctx.hook(updateMethod).intercept { chain ->
-                val r = chain.proceed()
-                (chain.thisObject as? View)?.let { view ->
+            ctx.hook(emitMethod).intercept { chain ->
+                val result = chain.proceed()
+                val collector = chain.thisObject
+                val intendedVis = if (chain.getArg(0) != null) View.VISIBLE else View.GONE
+                val imageView = collector?.let(::resolveCapturedImageView)
+                if (imageView != null) {
                     postOrRunOnMain(mainHandler) {
                         if (generation.get() == mountGen) {
-                            hideIndicators(view)
+                            intendedVisibilities[imageView] = intendedVis
+                            if (imageView.visibility != View.GONE) {
+                                imageView.visibility = View.GONE
+                            }
                         }
                     }
                 }
-                r
+                result
             }
         }
 
         postOrRunOnMain(mainHandler) {
             if (generation.get() == mountGen) {
-                applyExisting(cl, refreshMethod)
+                applyExisting(cl, ctx.packageName)
             }
         }
     }
 
-    private fun hideIndicators(view: View) {
-        runCatching {
-            for (fieldName in INDICATOR_FIELDS) {
-                val indicator = HookHelpers.getField(view, fieldName) as? View ?: continue
-                if (!originalVisibilities.containsKey(indicator)) {
-                    originalVisibilities[indicator] = indicator.visibility
-                }
-                if (indicator.visibility != View.GONE) {
-                    indicator.visibility = View.GONE
-                }
+    private fun resolveCapturedImageView(collector: Any): ImageView? {
+        cachedImageField?.let { f ->
+            if (f.declaringClass.isInstance(collector)) {
+                return runCatching { f.get(collector) as? ImageView }.getOrNull()
             }
-        }.onFailure { HookLog.w(id, "hide_indicators_failed", it) }
+        }
+        val field = collector.javaClass.declaredFields.firstOrNull {
+            ImageView::class.java.isAssignableFrom(it.type)
+        } ?: return null
+        field.isAccessible = true
+        cachedImageField = field
+        return runCatching { field.get(collector) as? ImageView }.getOrNull()
     }
 
-    private fun applyExisting(cl: ClassLoader, refreshMethod: Method?) {
-        scanWindowRoots(id, cl, setOf(WIFI_VIEW_CLASS)) { _, view ->
-            hideIndicators(view)
-            if (HookHelpers.getField(view, "mState") != null) {
-                runCatching { refreshMethod?.invoke(view) }
-                    .onFailure { HookLog.w(id, "refresh_wifi_view_failed", it) }
+    @SuppressLint("DiscouragedApi")
+    private fun applyExisting(cl: ClassLoader, packageName: String) {
+        scanWindowRoots(id, cl, setOf(MODERN_WIFI_VIEW)) { _, view ->
+            val idRes = view.context.resources.getIdentifier(INDICATOR_ID_NAME, "id", packageName)
+            if (idRes != 0) {
+                view.findViewById<View>(idRes)?.let { indicator ->
+                    if (!intendedVisibilities.containsKey(indicator)) {
+                        intendedVisibilities[indicator] = indicator.visibility
+                    }
+                    if (indicator.visibility != View.GONE) {
+                        indicator.visibility = View.GONE
+                    }
+                }
             }
             view.requestLayout()
             view.invalidate()
         }
     }
 
-    private fun restoreAll(cl: ClassLoader, refreshMethod: Method?) {
-        val snapshot = originalVisibilities.entries.mapNotNull { (v, vis) -> v?.let { it to vis } }
-        originalVisibilities.clear()
+    private fun restoreAll() {
+        val snapshot = intendedVisibilities.entries.mapNotNull { (v, vis) -> v?.let { it to vis } }
+        intendedVisibilities.clear()
         for ((indicator, origVis) in snapshot) {
             runCatching {
                 indicator.visibility = origVis
                 indicator.requestLayout()
                 indicator.invalidate()
             }.onFailure { HookLog.w(id, "restore_indicator_failed", it) }
-        }
-        scanWindowRoots(id, cl, setOf(WIFI_VIEW_CLASS)) { _, view ->
-            if (HookHelpers.getField(view, "mState") != null) {
-                runCatching { refreshMethod?.invoke(view) }
-                    .onFailure { HookLog.w(id, "restore_refresh_failed", it) }
-            }
-            view.requestLayout()
-            view.invalidate()
         }
     }
 }

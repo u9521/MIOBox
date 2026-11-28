@@ -4,6 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.HookHelpers
 import u9521.mioBox.hook.base.HookLog
@@ -12,82 +13,100 @@ import u9521.mioBox.hook.kernel.ConfigSnapshot
 import u9521.mioBox.hook.kernel.ConfigSpec
 import u9521.mioBox.hook.kernel.FeatureContext
 import u9521.mioBox.hook.kernel.FeaturePlugin
+import u9521.mioBox.hook.kernel.KeyedConfigSpec
 import u9521.mioBox.hook.kernel.ReadOnlySignal
 import java.lang.reflect.Field
 import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Hot-reloadable alignment resetting start/top margins on status bar cooling-fan and refresh-rate views. */
-object FanRefreshRateIconAlign : FeaturePlugin<FanRefreshRateIconAlign.Config> {
-    data class Config(val enabled: Boolean)
+/** Aligns status bar fan, refresh-rate, and liquid-cooling icons by clearing ZTE margin offsets. */
+object FanRefreshRateIconAlign : FeaturePlugin<ConfigSnapshot> {
+    override val id: String = "FanRefreshRateIconAlign"
+    override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.SystemUI.alignFanRefreshrateAosp)
 
     private data class OriginalMargins(
         val marginStart: Int,
         val topMargin: Int,
     )
 
-    private data class FeatureTarget(
-        val featureKey: String,
-        val className: String,
-        val viewFieldName: String,
-    )
-
     private const val FEATURE_CLASS = "com.zte.base.Feature"
+    private const val FEATURE_KEY = "RED_MAGIC_FUNCTION_ICON"
+    private const val FUNCTION_ICON_FEATURE = "com.zte.feature.statusbar.RedMagicFunctionIconFeature"
     private const val PHONE_STATUS_BAR_VIEW = "com.android.systemui.statusbar.phone.PhoneStatusBarView"
-    private val TARGETS = listOf(
-        FeatureTarget("COOLING_FANS", "com.zte.feature.statusbar.CoolingFansFeature", "coolingFansView"),
-        FeatureTarget("REFRESH_RATE", "com.zte.feature.statusbar.RefreshRateFeature", "rateRefreshView"),
-    )
 
-    override val id: String = "FanRefreshRateIconAlign"
-    override val configSpec: ConfigSpec<Config> = object : ConfigSpec<Config> {
-        override fun project(snapshot: ConfigSnapshot): Config = Config(
-            enabled = snapshot[Keys.SystemUI.useAospNotify] &&
-                snapshot[Keys.SystemUI.alignFanRefreshrateAosp],
-        )
-    }
+    private val VIEW_FIELDS = listOf("coolingFanView", "rateRefreshView", "liquidCoolingView")
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val generation = AtomicInteger(0)
     private val originals = WeakHashMap<View, OriginalMargins>()
 
-    override fun isEnabled(config: Config): Boolean = config.enabled
+    override fun isEnabled(config: ConfigSnapshot): Boolean = config[Keys.SystemUI.alignFanRefreshrateAosp]
 
-    override fun apply(ctx: FeatureContext, config: ReadOnlySignal<Config>) {
-        if (!config.value.enabled) return
+    override fun apply(ctx: FeatureContext, config: ReadOnlySignal<ConfigSnapshot>) {
+        if (!config.value[Keys.SystemUI.alignFanRefreshrateAosp]) return
 
         val mountGen = generation.incrementAndGet()
+
         // Register cleanup before hooks so EffectScope LIFO unhooks first, then restores margins.
         ctx.onDispose { dispose() }
 
         val cl = ctx.classLoader
-        val sbvCls = HookHelpers.clazz(cl, PHONE_STATUS_BAR_VIEW)
-        if (sbvCls != null) {
-            for (target in TARGETS) {
-                val targetCls = HookHelpers.clazz(cl, target.className) ?: continue
-                val viewField = resolveViewField(targetCls, target.viewFieldName) ?: continue
-                HookHelpers.method(cl, targetCls.name, "onStatusBarInflate", sbvCls)?.let { m ->
-                    ctx.hook(m).intercept { chain ->
-                        val r = chain.proceed()
-                        runCatching {
-                            val view = viewField.get(chain.thisObject) as? View
-                            if (view != null) {
-                                runOnMain {
-                                    if (generation.get() == mountGen) {
-                                        applyTo(view)
-                                    }
-                                }
-                            }
-                        }.onFailure { HookLog.w(id, "apply_hook_failed target=${target.className}", it) }
-                        r
+        val targetCls = HookHelpers.clazz(cl, FUNCTION_ICON_FEATURE)
+        if (targetCls == null) {
+            HookLog.w(id, "target_class_miss target=$FUNCTION_ICON_FEATURE")
+            return
+        }
+
+        val initViewMethod = HookHelpers.method(
+            cl,
+            targetCls.name,
+            "initView",
+            ImageView::class.java,
+            java.lang.Boolean.TYPE,
+        )
+        if (initViewMethod == null) {
+            HookLog.w(id, "target_method_miss target=$FUNCTION_ICON_FEATURE#initView")
+        } else {
+            ctx.hook(initViewMethod).intercept { chain ->
+                val r = chain.proceed()
+                val view = chain.getArg(0) as? View
+                if (view != null) {
+                    runOnMain {
+                        if (generation.get() == mountGen) {
+                            applyTo(view)
+                        }
                     }
                 }
+                r
+            }
+        }
+
+        val sbvCls = HookHelpers.clazz(cl, PHONE_STATUS_BAR_VIEW)
+        val viewFields = VIEW_FIELDS.mapNotNull { resolveViewField(targetCls, it) }
+        val onInflateMethod = sbvCls?.let {
+            HookHelpers.method(cl, targetCls.name, "onStatusBarInflate", it, java.lang.Boolean.TYPE)
+        }
+        if (onInflateMethod != null) {
+            ctx.hook(onInflateMethod).intercept { chain ->
+                val r = chain.proceed()
+                runCatching {
+                    val instance = chain.thisObject ?: return@runCatching
+                    val views = viewFields.mapNotNull { it.get(instance) as? View }
+                    if (views.isNotEmpty()) {
+                        runOnMain {
+                            if (generation.get() == mountGen) {
+                                views.forEach(::applyTo)
+                            }
+                        }
+                    }
+                }.onFailure { HookLog.w(id, "apply_hook_failed target=$FUNCTION_ICON_FEATURE", it) }
+                r
             }
         }
 
         runOnMain {
             if (generation.get() == mountGen) {
-                scanExisting(cl)
+                scanExisting(cl, targetCls, viewFields)
             }
         }
     }
@@ -101,22 +120,21 @@ object FanRefreshRateIconAlign : FeaturePlugin<FanRefreshRateIconAlign.Config> {
         }
     }
 
-    private fun scanExisting(cl: ClassLoader) {
+    private fun scanExisting(cl: ClassLoader, targetCls: Class<*>, viewFields: List<Field>) {
         val featureCls = HookHelpers.clazz(cl, FEATURE_CLASS) ?: return
         val getMethod = runCatching { featureCls.getMethod("get", String::class.java) }
             .onFailure { HookLog.w(id, "resolve_feature_get_failed", it) }
             .getOrNull() ?: return
 
-        for (target in TARGETS) {
-            runCatching {
-                val instance = getMethod.invoke(null, target.featureKey) ?: return@runCatching
-                val targetCls = HookHelpers.clazz(cl, target.className) ?: return@runCatching
-                val viewField = resolveViewField(targetCls, target.viewFieldName) ?: return@runCatching
-                val view = viewField.get(instance) as? View ?: return@runCatching
+        runCatching {
+            val instance = getMethod.invoke(null, FEATURE_KEY) ?: return
+            if (!targetCls.isInstance(instance)) return
+            for (field in viewFields) {
+                val view = field.get(instance) as? View ?: continue
                 applyTo(view)
-            }.onFailure {
-                HookLog.w(id, "scan_existing_failed key=${target.featureKey}", it)
             }
+        }.onFailure {
+            HookLog.w(id, "scan_existing_failed key=$FEATURE_KEY", it)
         }
     }
 

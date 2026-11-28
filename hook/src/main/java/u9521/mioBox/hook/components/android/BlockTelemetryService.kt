@@ -134,7 +134,7 @@ object BlockTelemetryService : FeaturePlugin<ConfigSnapshot> {
             HookHelpers.methodsNamed(cl, "com.android.server.am.ActiveServices", "retrieveServiceLocked")
                 .firstOrNull { m ->
                     val params = m.parameterTypes
-                    params.size == 16 && params[0] == Intent::class.java
+                    params.size == 18 && params[0] == Intent::class.java
                 } ?: return
         val resultCls = HookHelpers.clazz(cl, $$"com.android.server.am.ActiveServices$ServiceLookupResult")
         val serviceRecordCls = HookHelpers.clazz(cl, "com.android.server.am.ServiceRecord")

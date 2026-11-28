@@ -118,7 +118,6 @@ object DexGenerator {
 
     private fun permctrl(bridge: DexKitBridge): QueryResult {
         val classes = bridge.findClass {
-            searchPackages("com.android.permissioncontroller.permission.utils")
             matcher {
                 methods {
                     add {

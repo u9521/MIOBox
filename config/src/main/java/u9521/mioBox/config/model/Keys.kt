@@ -138,7 +138,6 @@ object Keys {
     // Package Installer -> Prefix: "installer_"
     // ==========================================
     object Installer : PrefKeyGroup("installer") {
-        val hideStoreHint by boolKey()
         val skipApkScan by boolKey()
         val hidePurifySwitch by boolKey()
         val ctsMode by boolKey()
@@ -150,7 +149,6 @@ object Keys {
     object Launcher : PrefKeyGroup("launcher") {
         val forceSupportResizeActivity by boolKey()
         val forceShowBlacklistApps by boolKey()
-        val hideZvoiceUninstalledPopup by boolKey()
     }
 
     // ==========================================
@@ -158,7 +156,6 @@ object Keys {
     // ==========================================
     object Settings : PrefKeyGroup("settings") {
         val usbInstallSwitchSkipVerify by boolKey()
-        val forceShowVaSwitch by boolKey()
         val forceShowGaShortcutSwitch by boolKey()
         val funOverrideMaxyearSw by boolKey()
         val funOverrideMaxyear by intKey(2099)

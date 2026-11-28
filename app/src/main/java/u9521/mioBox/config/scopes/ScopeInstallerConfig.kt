@@ -17,10 +17,6 @@ val scopeInstallerConfig = buildConfig {
         name = R.string.features.t,
     ) {
         switch(
-            key = Keys.Installer.hideStoreHint,
-            name = R.string.installer_hide_store_hint.t,
-        )
-        switch(
             key = Keys.Installer.hidePurifySwitch,
             name = R.string.hide_purify_switch.t,
             summary = R.string.hide_purify_switch_summery.t,

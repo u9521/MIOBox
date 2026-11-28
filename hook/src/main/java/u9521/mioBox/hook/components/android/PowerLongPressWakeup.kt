@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.ContentResolver
 import android.content.Context
 import u9521.mioBox.config.model.Keys
-import u9521.mioBox.hook.base.Deopt
 import u9521.mioBox.hook.base.HookHelpers
 import u9521.mioBox.hook.base.HookLog
 import u9521.mioBox.hook.ext.hook
@@ -16,14 +15,12 @@ import u9521.mioBox.hook.kernel.KeyedConfigSpec
 import u9521.mioBox.hook.kernel.ReadOnlySignal
 import java.lang.reflect.Field
 
-/** Maps long-press power behavior to the configured assistant when available. */
+/** Reroutes the Android 16 OEM power long-press from voice-assist to the configured assistant. */
 object PowerLongPressWakeup : FeaturePlugin<ConfigSnapshot> {
     override val id: String = "PowerLongPressWakeup"
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.Android.longPowerKeyWakeupAssist)
 
     private const val PWM_CLASS = "com.android.server.policy.PhoneWindowManager"
-    private const val POWER_KEY_RULE_CLASS = "com.android.server.policy.PhoneWindowManager\$PowerKeyRule"
-    private const val SINGLE_KEY_GESTURE_DETECTOR_CLASS = "com.android.server.policy.SingleKeyGestureDetector"
     private const val SETTINGS_SECURE_CLASS = "android.provider.Settings\$Secure"
     private const val SETTING_ASSISTANT = "assistant"
 
@@ -71,30 +68,6 @@ object PowerLongPressWakeup : FeaturePlugin<ConfigSnapshot> {
                 behavior
             }
         }
-
-        Deopt.methods(
-            ctx.module,
-            cl,
-            PWM_CLASS,
-            "powerLongPress",
-            "hasLongPressOnPowerBehavior",
-            "-\$\$Nest\$mgetResolvedLongPressOnPowerBehavior",
-            "-\$\$Nest\$mhasLongPressOnPowerBehavior",
-            "interceptPowerKeyDown",
-        )
-        Deopt.methods(
-            ctx.module,
-            cl,
-            POWER_KEY_RULE_CLASS,
-            "supportLongPress",
-            "getLongPressTimeoutMs",
-        )
-        Deopt.methods(
-            ctx.module,
-            cl,
-            SINGLE_KEY_GESTURE_DETECTOR_CLASS,
-            "interceptKeyDown",
-        )
     }
 
     private fun findField(clazz: Class<*>, name: String): Field? {

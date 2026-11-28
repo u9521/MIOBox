@@ -26,9 +26,5 @@ val scopeLauncherConfig = buildConfig {
             name = R.string.launcher_force_show_blacklist_apps.t,
             summary = R.string.launcher_force_show_blacklist_apps_tips.t,
         )
-        switch(
-            key = Keys.Launcher.hideZvoiceUninstalledPopup,
-            name = R.string.hide_zvoice_uninstalled_popup.t,
-        )
     }
 }

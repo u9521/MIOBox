@@ -21,8 +21,8 @@ object AutoHideBluetoothIcon : FeaturePlugin<ConfigSnapshot> {
     override val id: String = "AutoHideBluetoothIcon"
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.SystemUI.autoHideBluetoothIcon)
 
-    private const val ICON_CONTROLLER_IMPL = "com.android.systemui.statusbar.phone.StatusBarIconControllerImpl"
-    private const val ICON_CONTROLLER_IFACE = "com.android.systemui.statusbar.phone.StatusBarIconController"
+    private const val ICON_CONTROLLER_IMPL = "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl"
+    private const val ICON_CONTROLLER_IFACE = "com.android.systemui.statusbar.phone.ui.StatusBarIconController"
     private const val BLUETOOTH_CONTROLLER = "com.android.systemui.statusbar.policy.BluetoothController"
     private const val BLUETOOTH_POLICY_FEATURE = "com.zte.feature.bluetooth.BluetoothPolicyFeature"
     private const val DEPENDENCY = "com.android.systemui.Dependency"
@@ -74,7 +74,6 @@ object AutoHideBluetoothIcon : FeaturePlugin<ConfigSnapshot> {
             return
         }
 
-        val depGetMethod = HookHelpers.method(cl, DEPENDENCY, "get", Class::class.java)
         val btControllerCls = HookHelpers.clazz(cl, BLUETOOTH_CONTROLLER)
         val isBtConnectedMethod = btControllerCls?.let {
             HookHelpers.method(cl, it.name, "isBluetoothConnected")
@@ -97,7 +96,7 @@ object AutoHideBluetoothIcon : FeaturePlugin<ConfigSnapshot> {
             }
 
             val connected = runCatching {
-                val controller = btControllerCls?.let { depGetMethod?.invoke(null, it) }
+                val controller = btControllerCls?.let { resolveDependency(cl, it) }
                     ?: featureGetMethod?.invoke(null, "BLUETOOTH_POLICY")?.let { btPolicyGetBtMethod?.invoke(it) }
                 controller?.let { isBtConnectedMethod?.invoke(it) as? Boolean }
             }.onFailure { HookLog.w(id, "query_bluetooth_connected_failed", it) }.getOrNull()
@@ -162,11 +161,10 @@ object AutoHideBluetoothIcon : FeaturePlugin<ConfigSnapshot> {
         if (handledByPolicy) return
 
         runCatching {
-            val depGet = HookHelpers.method(cl, DEPENDENCY, "get", Class::class.java) ?: return@runCatching
             val icCls = HookHelpers.clazz(cl, ICON_CONTROLLER_IFACE) ?: return@runCatching
             val btCls = HookHelpers.clazz(cl, BLUETOOTH_CONTROLLER) ?: return@runCatching
-            val iconController = depGet.invoke(null, icCls) ?: return@runCatching
-            val btController = depGet.invoke(null, btCls) ?: return@runCatching
+            val iconController = resolveDependency(cl, icCls) ?: return@runCatching
+            val btController = resolveDependency(cl, btCls) ?: return@runCatching
             val enabled = (HookHelpers.method(cl, btCls.name, "isBluetoothEnabled")
                 ?.invoke(btController) as? Boolean) ?: return@runCatching
             val connected = (HookHelpers.method(cl, btCls.name, "isBluetoothConnected")
@@ -181,6 +179,16 @@ object AutoHideBluetoothIcon : FeaturePlugin<ConfigSnapshot> {
             ) ?: return@runCatching
             setVis.invoke(iconController, slot, if (mounted) (enabled && connected) else enabled)
         }.onFailure { HookLog.w(id, "refresh_via_dependency_failed", it) }
+    }
+
+    private fun resolveDependency(cl: ClassLoader, targetCls: Class<*>): Any? {
+        val depCls = HookHelpers.clazz(cl, DEPENDENCY) ?: return null
+        val sDepField = runCatching {
+            depCls.getDeclaredField("sDependency").apply { isAccessible = true }
+        }.getOrNull() ?: return null
+        if (sDepField.get(null) == null) return null
+        val depGet = HookHelpers.method(cl, DEPENDENCY, "get", Class::class.java) ?: return null
+        return depGet.invoke(null, targetCls)
     }
 
     @SuppressLint("PrivateApi")

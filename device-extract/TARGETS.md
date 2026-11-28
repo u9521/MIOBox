@@ -10,7 +10,7 @@
 |:-----------------------------------|:-------------|:---------------------------------------|
 | `com.android.systemui`             | SystemUI     | 状态栏、控制中心、通知栏、锁屏         |
 | `com.android.settings`             | 设置         | 电池、WLAN、隐私与系统设置             |
-| `com.android.packageinstaller`     | 应用安装程序 | 安装提示、纯净模式、APK 扫描、CTS 模式 |
+| `com.android.packageinstaller`     | 应用安装程序 | 纯净模式、APK 扫描、CTS 模式           |
 | `com.android.permissioncontroller` | 权限控制器   | 权限弹窗与安全提示                     |
 | `com.android.nfc`                  | NFC          | NFC 相关行为                           |
 | `cn.nubia.filebrowser`             | 文件管理     | 文件管理器界面与行为                   |
@@ -28,15 +28,18 @@
 | `/system/framework/framework.jar`                   | `framework.jar`      | Android 框架核心类（`system` 作用域）      |
 | `/system/framework/services.jar`                    | `services.jar`       | `system_server` 核心服务                   |
 | `/system/framework/framework-res.apk`               | `framework-res.apk`  | 系统框架资源 ID 与配置                     |
-| `/apex/com.android.wifi/javalib/framework-wifi.jar` | `framework-wifi.jar` | Wi-Fi 框架类（路径按设备实际 `find` 定位） |
-| `/apex/com.android.wifi/javalib/service-wifi.jar`   | `service-wifi.jar`   | Wi-Fi 服务类（热点 BSSID、国家码等）       |
+| `/apex/com.android.wifi/javalib/framework-wifi.jar` | `framework-wifi.jar`      | Wi-Fi 框架类（路径按设备实际 `find` 定位）       |
+| `/apex/com.android.wifi/javalib/service-wifi.jar`   | `service-wifi.jar`        | Wi-Fi 服务类（热点 BSSID、国家码等）             |
+| `/apex/com.android.bt/javalib/framework-bluetooth.jar` | `framework-bluetooth.jar` | 蓝牙框架类（Android 16+ 位于 `com.android.bt`） |
+| `/apex/com.android.bt/javalib/service-bluetooth.jar` | `service-bluetooth.jar`   | 蓝牙服务类（飞行模式保持等；路径按实际 `find`） |
 
 ## 三、按需附加系统应用（可选提取）
 
-仅在分析遥测拦截、埋点或厂商外围服务时按需补充，建议统一按包名命名保存至 `<snapshot>/apps/<packageName>.apk`：
+仅在分析蓝牙服务、遥测拦截、埋点或厂商外围服务时按需补充，建议统一按包名命名保存至 `<snapshot>/apps/<packageName>.apk`：
 
 | 包名                   | 用途                     |
 |:-----------------------|:-------------------------|
+| `com.android.bluetooth` | 蓝牙协议栈应用（位于 APEX） |
 | `com.zte.analytics`    | 埋点/遥测服务分析        |
 | `com.zte.device.state` | 设备状态上报服务分析     |
 | `cn.nubia.healthy`     | 系统健康检测常驻服务分析 |

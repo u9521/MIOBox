@@ -1,7 +1,7 @@
 package u9521.mioBox.hook.components.android
 
+import android.annotation.SuppressLint
 import android.hardware.display.DisplayManager
-import android.os.Build
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.Deopt
 import u9521.mioBox.hook.base.HookHelpers
@@ -12,19 +12,31 @@ import u9521.mioBox.hook.kernel.FeatureContext
 import u9521.mioBox.hook.kernel.FeaturePlugin
 import u9521.mioBox.hook.kernel.KeyedConfigSpec
 import u9521.mioBox.hook.kernel.ReadOnlySignal
+import java.util.function.BiConsumer
+import java.util.function.BiPredicate
+import java.util.function.Consumer
+import java.util.function.Predicate
 
-/** system_server side of DisableFlagSecure. */
+/** system_server side of DisableFlagSecure for Android 16. */
 object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
+    private val WINDOW_STATE_ALLOWLIST = setOf("setInitialSurfaceControlProperties", "createSurfaceLocked")
+
     override val id: String = "DisableFlagSecure"
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.Android.disableFlagSecure)
+
+    private val stackWalker: StackWalker by lazy { createStackWalker() }
+
+    @SuppressLint("NewApi")
+    private fun createStackWalker(): StackWalker =
+        StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
 
     override fun isEnabled(config: ConfigSnapshot): Boolean = config[Keys.Android.disableFlagSecure]
 
     override fun apply(ctx: FeatureContext, config: ReadOnlySignal<ConfigSnapshot>) {
         val cl = ctx.classLoader
         deoptSystemServer(ctx, cl)
-        if (Build.VERSION.SDK_INT >= 35) hookWindowManagerService(ctx, config, cl)
-        if (Build.VERSION.SDK_INT >= 34) hookActivityTaskManagerService(ctx, config, cl)
+        hookWindowManagerService(ctx, config, cl)
+        hookActivityTaskManagerService(ctx, config, cl)
         hookScreenCapture(ctx, config, cl)
         hookDisplayControl(ctx, config, cl)
         hookVirtualDisplayAdapter(ctx, config, cl)
@@ -34,38 +46,62 @@ object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
 
     private fun enabled(config: ReadOnlySignal<ConfigSnapshot>) = config.value[Keys.Android.disableFlagSecure]
 
-    private fun stackHas(vararg names: String): Boolean {
-        val wanted = names.toSet()
-        return Throwable().stackTrace.any { it.methodName in wanted }
-    }
+    @SuppressLint("NewApi")
+    private fun hasWindowStateCaller(systemServerCl: ClassLoader): Boolean =
+        stackWalker.walk { frames ->
+            frames.anyMatch { frame ->
+                frame.declaringClass?.classLoader === systemServerCl && frame.methodName in WINDOW_STATE_ALLOWLIST
+            }
+        }
 
     private fun deoptSystemServer(ctx: FeatureContext, cl: ClassLoader) {
         Deopt.method(ctx.module, cl, "com.android.server.wm.WindowStateAnimator", "createSurfaceLocked")
-        Deopt.method(ctx.module, cl, "com.android.server.wm.WindowManagerService", "relayoutWindow")
-        Deopt.method(ctx.module, cl, $$"android.view.SurfaceControl$Transaction", "setSkipScreenshot")
-        Deopt.method(ctx.module, cl, "android.view.SurfaceControl", $$$"-$$Nest$smnativeSetFlags")
-        for (i in 0 until 20) {
+        Deopt.methods(ctx.module, cl, "com.android.server.wm.WindowManagerService", "relayoutWindow", "isSecureLocked")
+        Deopt.method(ctx.module, cl, "android.view.SurfaceControl\$Transaction", "setSkipScreenshot")
+        Deopt.method(ctx.module, cl, "android.view.SurfaceControl", "-\$\$Nest\$smnativeSetFlags")
+        Deopt.method(ctx.module, cl, "com.android.server.wm.RootWindowContainer", "refreshSecureSurfaceState")
+        Deopt.method(ctx.module, cl, "com.android.server.wm.DisplayContent", "hasSecureWindowOnScreen")
+        Deopt.method(ctx.module, cl, "com.android.server.wm.ActivityRecord", "shouldUseAppThemeSnapshot")
+
+        val toBooleanFnCls = HookHelpers.clazz(cl, "com.android.internal.util.ToBooleanFunction")
+        for (i in 0 until 100) {
             runCatching {
                 val c = Class.forName(
-                    $$$"com.android.server.wm.RootWindowContainer$$ExternalSyntheticLambda$$$i",
+                    "com.android.server.wm.RootWindowContainer\$\$ExternalSyntheticLambda$i",
                     false,
                     cl,
                 )
-                if (java.util.function.BiConsumer::class.java.isAssignableFrom(c)) Deopt.method(
-                    ctx.module,
-                    cl,
-                    c.name,
-                    "accept",
-                )
+                if (Consumer::class.java.isAssignableFrom(c) || BiConsumer::class.java.isAssignableFrom(c)) {
+                    Deopt.method(ctx.module, cl, c.name, "accept")
+                }
             }
             runCatching {
-                val c = Class.forName($$"com.android.server.wm.DisplayContent$$$i", false, cl)
-                if (java.util.function.BiPredicate::class.java.isAssignableFrom(c)) Deopt.method(
-                    ctx.module,
+                val c = Class.forName(
+                    "com.android.server.wm.DisplayContent\$\$ExternalSyntheticLambda$i",
+                    false,
                     cl,
-                    c.name,
-                    "test",
                 )
+                if (Predicate::class.java.isAssignableFrom(c) || BiPredicate::class.java.isAssignableFrom(c)) {
+                    Deopt.method(ctx.module, cl, c.name, "test")
+                }
+            }
+            runCatching {
+                val c = Class.forName("com.android.server.wm.DisplayContent\$$i", false, cl)
+                if (Predicate::class.java.isAssignableFrom(c) || BiPredicate::class.java.isAssignableFrom(c)) {
+                    Deopt.method(ctx.module, cl, c.name, "test")
+                }
+            }
+            if (toBooleanFnCls != null) {
+                runCatching {
+                    val c = Class.forName(
+                        "com.android.server.wm.ActivityRecord\$\$ExternalSyntheticLambda$i",
+                        false,
+                        cl,
+                    )
+                    if (toBooleanFnCls.isAssignableFrom(c)) {
+                        Deopt.method(ctx.module, cl, c.name, "apply")
+                    }
+                }
             }
         }
     }
@@ -74,19 +110,14 @@ object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
         val m = HookHelpers.method(cl, "com.android.server.wm.WindowState", "isSecureLocked") ?: return
         ctx.hook(m).intercept { chain ->
             if (!enabled(config)) return@intercept chain.proceed()
-            if (stackHas("setInitialSurfaceControlProperties", "createSurfaceLocked")) return@intercept chain.proceed()
+            if (hasWindowStateCaller(cl)) return@intercept chain.proceed()
             false
         }
     }
 
     private fun hookScreenCapture(ctx: FeatureContext, config: ReadOnlySignal<ConfigSnapshot>, cl: ClassLoader) {
-        val u = Build.VERSION.SDK_INT >= 34
-        val scCls =
-            HookHelpers.clazz(cl, if (u) "android.window.ScreenCapture" else "android.view.SurfaceControl") ?: return
-        val capArgs = HookHelpers.clazz(
-            cl,
-            if (u) $$"android.window.ScreenCapture$CaptureArgs" else $$"android.view.SurfaceControl$CaptureArgs",
-        ) ?: return
+        val scCls = HookHelpers.clazz(cl, "android.window.ScreenCapture") ?: return
+        val capArgs = HookHelpers.clazz(cl, "android.window.ScreenCapture\$CaptureArgs") ?: return
         val fCapture =
             runCatching { capArgs.getDeclaredField("mCaptureSecureLayers").apply { isAccessible = true } }.getOrNull()
         val fAllow =
@@ -104,24 +135,16 @@ object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
     }
 
     private fun hookDisplayControl(ctx: FeatureContext, config: ReadOnlySignal<ConfigSnapshot>, cl: ClassLoader) {
-        val u = Build.VERSION.SDK_INT >= 34
-        val v = Build.VERSION.SDK_INT >= 35
-        val dcCls =
-            HookHelpers.clazz(cl, if (u) "com.android.server.display.DisplayControl" else "android.view.SurfaceControl")
-                ?: return
-        val m = HookHelpers.method(
-            cl,
-            dcCls.name,
-            if (v) "createVirtualDisplay" else "createDisplay",
-            String::class.java,
-            java.lang.Boolean.TYPE,
-        ) ?: return
-        ctx.hook(m).intercept { chain ->
-            if (enabled(config)) {
-                if (!u && stackHas("createVirtualDisplayLocked")) return@intercept chain.proceed()
-                return@intercept chain.proceed(arrayOf(chain.getArg(0), true))
+        val dcCls = HookHelpers.clazz(cl, "com.android.server.display.DisplayControl") ?: return
+        val methods = HookHelpers.methodsNamed(cl, dcCls.name, "createVirtualDisplay")
+        if (methods.isEmpty()) return
+        methods.forEach { m ->
+            ctx.hook(m).intercept { chain ->
+                if (!enabled(config)) return@intercept chain.proceed()
+                val args = chain.args.toTypedArray()
+                if (args.size >= 2) args[1] = true
+                chain.proceed(args)
             }
-            chain.proceed()
         }
     }
 
@@ -183,9 +206,8 @@ object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
         config: ReadOnlySignal<ConfigSnapshot>,
         cl: ClassLoader,
     ) {
-        val name =
-            if (Build.VERSION.SDK_INT >= 34) $$"android.window.ScreenCapture$ScreenshotHardwareBuffer" else $$"android.view.SurfaceControl$ScreenshotHardwareBuffer"
-        val m = HookHelpers.method(cl, name, "containsSecureLayers") ?: return
+        val m = HookHelpers.method(cl, "android.window.ScreenCapture\$ScreenshotHardwareBuffer", "containsSecureLayers")
+            ?: return
         ctx.hook(m).intercept { chain -> if (enabled(config)) false else chain.proceed() }
     }
 }

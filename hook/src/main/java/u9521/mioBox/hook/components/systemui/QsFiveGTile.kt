@@ -22,7 +22,6 @@ import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicInteger
-import java.util.function.Predicate
 
 /**
  * Restores RedMagic OS 14 Quick Settings 5G tiles with dynamic single-SIM ("5g") and
@@ -40,7 +39,11 @@ object QsFiveGTile : FeaturePlugin<ConfigSnapshot> {
     private const val CLS_BASE_5G_TILE = "com.zte.qs.tiles.Base5GTile"
     private const val CLS_FIVE_G_TILE = "com.zte.qs.tiles.FiveGTile"
     private const val CLS_MSIM_5G_TILE = "com.zte.qs.tiles.MSim5GTile"
-    private const val CLS_QS_TILE_HOST = "com.android.systemui.qs.QSTileHost"
+    private const val CLS_QS_HOST_ADAPTER = "com.android.systemui.qs.QSHostAdapter"
+    private const val CLS_CONTROL_CENTER = "com.zte.controlcenter.ControlCenter"
+    private const val CLS_DEPENDENCY = "com.android.systemui.Dependency"
+    private const val CLS_EXPANDABLE = "com.android.systemui.animation.Expandable"
+    private const val CLS_QS_TILE = "com.android.systemui.plugins.qs.QSTile"
     private const val CLS_SYSTEMUI_APPLICATION = "com.android.systemui.SystemUIApplication"
 
     private const val TILE_5G = "5g"
@@ -96,7 +99,7 @@ object QsFiveGTile : FeaturePlugin<ConfigSnapshot> {
 
         installHooks(ctx, mountGen)
 
-        val existingHost = getQsUtilsTileHost(cl)
+        val existingHost = resolveControlCenterQsHost(cl)
         if (existingHost != null) {
             synchronized(stateLock) {
                 trackedHostRef = WeakReference(existingHost)
@@ -113,8 +116,7 @@ object QsFiveGTile : FeaturePlugin<ConfigSnapshot> {
         Deopt.method(ctx.module, cl, CLS_QS_UTILS, "getPossibleTileListZTE")
         Deopt.method(ctx.module, cl, "com.zte.adapt.mifavor.qs.TileQueryHelperAdapt", "getPossibleTilesString")
         Deopt.method(ctx.module, cl, "com.android.systemui.qs.tileimpl.QSFactoryImpl", "createTileInternal")
-        Deopt.method(ctx.module, cl, CLS_QS_TILE_HOST, "onTuningChanged")
-        Deopt.methods(ctx.module, cl, CLS_FIVE_G_TILE, "init", "handleDestroy")
+        Deopt.methods(ctx.module, cl, CLS_FIVE_G_TILE, "init", "handleDestroy", "handleClick")
         Deopt.methods(ctx.module, cl, CLS_MSIM_5G_TILE, "init", "handleDestroy")
         Deopt.method(ctx.module, cl, CLS_BASE_5G_TILE, "handleDestroy")
         Deopt.method(
@@ -232,8 +234,28 @@ object QsFiveGTile : FeaturePlugin<ConfigSnapshot> {
             }
         } ?: HookLog.w(id, "target_method_miss target=$CLS_MSIM_5G_TILE#updateSubId")
 
-        // Hook 7: QSTileHost constructors — discovery fallback when host initializes after mount.
-        HookHelpers.clazz(cl, CLS_QS_TILE_HOST)?.let { hostCls ->
+        // Hook 7: FiveGTile#handleClick(Expandable) — restore toggle in OS16 where FiveGTile overrides it to no-op.
+        val expandableCls = HookHelpers.clazz(cl, CLS_EXPANDABLE)
+        val fiveGClickMethod = expandableCls?.let {
+            HookHelpers.method(cl, CLS_FIVE_G_TILE, "handleClick", it)
+        } ?: HookHelpers.methodsNamed(cl, CLS_FIVE_G_TILE, "handleClick").firstOrNull()
+        val baseSwitchStateMethod = HookHelpers.method(cl, CLS_BASE_5G_TILE, "switchState")
+        if (fiveGClickMethod != null && baseSwitchStateMethod != null) {
+            ctx.hook(fiveGClickMethod).intercept { chain ->
+                val tile = chain.thisObject ?: return@intercept null
+                if ((HookHelpers.getField(tile, "mSimAvailable") as? Boolean) == true) {
+                    HookHelpers.setField(tile, "mClickedInStateChanging", true)
+                    runCatching { baseSwitchStateMethod.invoke(tile) }
+                        .onFailure { HookLog.w(id, "five_g_switch_state_failed", it) }
+                }
+                null
+            }
+        } else {
+            HookLog.w(id, "target_method_miss target=$CLS_FIVE_G_TILE#handleClick")
+        }
+
+        // Hook 8: QSHostAdapter constructors — discovery fallback when host initializes after mount.
+        HookHelpers.clazz(cl, CLS_QS_HOST_ADAPTER)?.let { hostCls ->
             hostCls.declaredConstructors.forEach { ctor ->
                 ctx.hook(ctor).intercept { chain ->
                     val result = chain.proceed()
@@ -249,7 +271,7 @@ object QsFiveGTile : FeaturePlugin<ConfigSnapshot> {
                     result
                 }
             }
-        } ?: HookLog.w(id, "class_missing target=$CLS_QS_TILE_HOST")
+        } ?: HookLog.w(id, "class_missing target=$CLS_QS_HOST_ADAPTER")
     }
 
     private fun createSingleFiveGTile(factory: Any, isEditMode: Boolean): Any? =
@@ -325,20 +347,34 @@ object QsFiveGTile : FeaturePlugin<ConfigSnapshot> {
     private fun resolveContext(cl: ClassLoader, hostHint: Any? = null): Context? {
         val host = hostHint ?: resolveHost(cl)
         if (host != null) {
-            (HookHelpers.getField(host, "mContext") as? Context)?.let { return it }
+            val ctx = HookHelpers.getField(host, "context") as? Context
+                ?: HookHelpers.getField(host, "mContext") as? Context
+                ?: runCatching {
+                    findMethodInHierarchy(host.javaClass, "getContext")?.invoke(host) as? Context
+                }.getOrNull()
+            if (ctx != null) return ctx
         }
         val app = getReadySystemUiApp(cl) ?: return null
         return (app as? Context)?.applicationContext ?: app as? Context
     }
 
     private fun resolveHost(cl: ClassLoader): Any? =
-        synchronized(stateLock) { trackedHostRef?.get() } ?: getQsUtilsTileHost(cl)
+        synchronized(stateLock) { trackedHostRef?.get() } ?: resolveControlCenterQsHost(cl)
 
-    private fun getQsUtilsTileHost(cl: ClassLoader): Any? {
+    private fun resolveControlCenterQsHost(cl: ClassLoader): Any? {
         if (!isSystemUiAppReady(cl)) return null
         return runCatching {
-            val qsUtilsCls = HookHelpers.clazz(cl, CLS_QS_UTILS) ?: return@runCatching null
-            qsUtilsCls.getDeclaredField("qsTileHost").apply { isAccessible = true }.get(null)
+            val depCls = HookHelpers.clazz(cl, CLS_DEPENDENCY) ?: return@runCatching null
+            val sDep = depCls.getDeclaredField("sDependency").apply { isAccessible = true }.get(null)
+                ?: return@runCatching null
+            val ccCls = HookHelpers.clazz(cl, CLS_CONTROL_CENTER) ?: return@runCatching null
+            val getMethod = findMethodInHierarchy(depCls, "get", Class::class.java) ?: return@runCatching null
+            val cc = getMethod.invoke(sDep, ccCls)
+                ?: depCls.getMethod("get", Class::class.java).invoke(null, ccCls)
+                ?: return@runCatching null
+            val qsHost = findMethodInHierarchy(ccCls, "getQsHost")?.invoke(cc)
+                ?: HookHelpers.getField(cc, "qsHost")
+            qsHost
         }.getOrNull()
     }
 
@@ -416,21 +452,26 @@ object QsFiveGTile : FeaturePlugin<ConfigSnapshot> {
             if (count == 0) return@dispatchToHost
 
             val wantDual = count >= 2
-            val changeTileSpecs = HookHelpers.method(
-                cl,
-                CLS_QS_TILE_HOST,
-                "changeTileSpecs",
-                Predicate::class.java,
-            ) ?: run {
-                HookLog.w(id, "method_missing target=$CLS_QS_TILE_HOST#changeTileSpecs")
+            val getSpecs = findMethodInHierarchy(host.javaClass, "getSpecs")
+            val changeTilesByUser = findMethodInHierarchy(
+                host.javaClass,
+                "changeTilesByUser",
+                List::class.java,
+                List::class.java,
+            )
+            if (getSpecs == null || changeTilesByUser == null) {
+                HookLog.w(id, "method_missing target=${host.javaClass.name}#changeTilesByUser")
                 return@dispatchToHost
             }
 
-            val predicate = Predicate<MutableList<String>> { list ->
-                migrateTileListInPlace(list, wantDual)
-            }
-            runCatching { changeTileSpecs.invoke(host, predicate) }
-                .onFailure { HookLog.w(id, "migrate_5g_tiles_failed wantDual=$wantDual", it) }
+            runCatching {
+                @Suppress("UNCHECKED_CAST")
+                val currentSpecs = (getSpecs.invoke(host) as? List<String>) ?: return@runCatching
+                val updated = currentSpecs.toMutableList()
+                if (migrateTileListInPlace(updated, wantDual)) {
+                    changeTilesByUser.invoke(host, currentSpecs, updated)
+                }
+            }.onFailure { HookLog.w(id, "migrate_5g_tiles_failed wantDual=$wantDual", it) }
         }
     }
 
@@ -461,26 +502,37 @@ object QsFiveGTile : FeaturePlugin<ConfigSnapshot> {
     }
 
     private fun cleanupLiveTilesAndSpecs(cl: ClassLoader, host: Any) {
-        val tiles = HookHelpers.getField(host, "mTiles") as? Map<*, *>
-        if (tiles != null) {
-            for (spec in FIVE_G_TILE_LIST) {
-                val tile = tiles[spec] ?: continue
-                cleanupTileListeners(cl, tile)
+        val getTiles = findMethodInHierarchy(host.javaClass, "getTiles")
+        val getTileSpec = HookHelpers.clazz(cl, CLS_QS_TILE)?.let { findMethodInHierarchy(it, "getTileSpec") }
+        val liveTiles = runCatching { getTiles?.invoke(host) as? Collection<*> }.getOrNull()
+        if (liveTiles != null) {
+            for (tile in liveTiles) {
+                if (tile == null) continue
+                val spec = runCatching {
+                    (getTileSpec ?: findMethodInHierarchy(tile.javaClass, "getTileSpec"))?.invoke(tile) as? String
+                }.getOrNull()
+                if (spec in FIVE_G_TILE_LIST) {
+                    cleanupTileListeners(cl, tile)
+                }
             }
         }
 
-        val changeTileSpecs = HookHelpers.method(
-            cl,
-            CLS_QS_TILE_HOST,
-            "changeTileSpecs",
-            Predicate::class.java,
+        val getSpecs = findMethodInHierarchy(host.javaClass, "getSpecs")
+        val changeTilesByUser = findMethodInHierarchy(
+            host.javaClass,
+            "changeTilesByUser",
+            List::class.java,
+            List::class.java,
         ) ?: return
 
-        val predicate = Predicate<MutableList<String>> { list ->
-            list.removeAll { it in FIVE_G_TILES }
-        }
-        runCatching { changeTileSpecs.invoke(host, predicate) }
-            .onFailure { HookLog.w(id, "cleanup_tile_specs_failed", it) }
+        runCatching {
+            @Suppress("UNCHECKED_CAST")
+            val currentSpecs = (getSpecs?.invoke(host) as? List<String>) ?: return@runCatching
+            val updated = currentSpecs.toMutableList()
+            if (updated.removeAll { it in FIVE_G_TILES }) {
+                changeTilesByUser.invoke(host, currentSpecs, updated)
+            }
+        }.onFailure { HookLog.w(id, "cleanup_tile_specs_failed", it) }
     }
 
     private fun cleanupTileListeners(cl: ClassLoader, tile: Any) {
@@ -530,6 +582,7 @@ object QsFiveGTile : FeaturePlugin<ConfigSnapshot> {
 
     private fun dispatchToHost(host: Any, action: () -> Unit) {
         val executor = HookHelpers.getField(host, "mMainExecutor") as? Executor
+            ?: (HookHelpers.getField(host, "context") as? Context)?.mainExecutor
         if (executor != null) {
             runCatching { executor.execute(action) }
                 .onFailure {

@@ -89,6 +89,8 @@ object CustomClock : FeaturePlugin<CustomClock.Config> {
 
     private const val CLOCK = "com.android.systemui.statusbar.policy.Clock"
     private const val CC_HEADER = "com.zte.controlcenter.widget.CCHeaderView"
+    private const val STATUS_ICON_CONTAINER = "com.android.systemui.statusbar.phone.StatusIconContainer"
+    private const val STATUS_ICON_VISIBLE_STATE_HIDDEN = 2
     private const val MIN_RIGHT_RESERVE_DP = 116f
     private const val MIN_CLOCK_WIDTH_DP = 80f
     private const val RIGHT_GAP_DP = 4f
@@ -567,10 +569,12 @@ object CustomClock : FeaturePlugin<CustomClock.Config> {
         val timeGroup = findDirectChildContaining(header, clock)
         val rightContainer = findRightContainer(header, timeGroup)
         val statusIconsGroup = if (statusIconsGroupId != 0) header.findViewById<View>(statusIconsGroupId) else null
+        val qsFooterActions = if (qsFooterActionsId != 0) header.findViewById<View>(qsFooterActionsId) else null
         val targets = linkedSetOf<View>().apply {
             add(header)
             if (rightContainer != null) add(rightContainer)
             if (statusIconsGroup != null) add(statusIconsGroup)
+            if (qsFooterActions != null) add(qsFooterActions)
         }
         targets.forEach { target ->
             registerLayoutWatcher(target, clock, activeGen)
@@ -728,8 +732,23 @@ object CustomClock : FeaturePlugin<CustomClock.Config> {
 
     private fun estimateContentWidth(view: View): Int {
         if (view.visibility == View.GONE) return 0
+        if (view.javaClass.name == STATUS_ICON_CONTAINER && view is ViewGroup) {
+            return estimateStatusIconContainerWidth(view)
+        }
+        val lpWidth = view.layoutParams?.width ?: ViewGroup.LayoutParams.WRAP_CONTENT
         if (view !is ViewGroup || view.childCount == 0) {
+            // INVISIBLE leaf views (e.g. footer_actions_spacer) and MATCH_PARENT spacers have no
+            // intrinsic width and must not feed rightContainer.width back into clock.maxWidth.
+            if (view.visibility != View.VISIBLE) return 0
+            if (lpWidth == ViewGroup.LayoutParams.MATCH_PARENT) {
+                return view.minimumWidth.coerceAtLeast(0)
+            }
             return maxOf(view.width, view.measuredWidth, view.minimumWidth)
+        }
+        if (lpWidth > 0) {
+            // Fixed-width containers (e.g. INVISIBLE MultiUserSwitch with a MATCH_PARENT child)
+            // keep their explicit slot width inside horizontal LinearLayouts.
+            return maxOf(view.width, view.measuredWidth, lpWidth, view.minimumWidth)
         }
         val paddingH = view.paddingLeft + view.paddingRight
         if (view is LinearLayout && view.orientation == LinearLayout.HORIZONTAL) {
@@ -765,6 +784,48 @@ object CustomClock : FeaturePlugin<CustomClock.Config> {
         }
         val spanWidth = if (hasSideBySide && maxRight > minLeft) maxRight - minLeft else 0
         return maxOf(maxChild + paddingH, spanWidth + paddingH)
+    }
+
+    private fun estimateStatusIconContainerWidth(container: ViewGroup): Int {
+        val paddingH = container.paddingLeft + container.paddingRight
+        var hasActive = false
+        var fallbackSum = 0
+        var hasLaidOut = false
+        var minLeft = Int.MAX_VALUE
+        var maxRight = Int.MIN_VALUE
+        for (i in 0 until container.childCount) {
+            val child = container.getChildAt(i)
+            if (!isActiveStatusIcon(child)) continue
+            hasActive = true
+            fallbackSum += maxOf(child.measuredWidth, child.minimumWidth) + horizontalMargins(child)
+            if (container.width > 0 && child.width > 0 && child.right > child.left) {
+                val visualLeft = (child.left + child.translationX).toInt()
+                val visualRight = visualLeft + child.width
+                if (visualLeft < minLeft) minLeft = visualLeft
+                if (visualRight > maxRight) maxRight = visualRight
+                hasLaidOut = true
+            }
+        }
+        if (!hasActive) return paddingH
+        if (hasLaidOut && container.width > 0) {
+            return if (container.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                maxRight.coerceIn(0, container.width) + container.paddingRight
+            } else {
+                (container.width - minLeft.coerceIn(0, container.width)) + container.paddingLeft
+            }
+        }
+        return fallbackSum + paddingH
+    }
+
+    private fun isActiveStatusIcon(child: View): Boolean {
+        if (child.visibility == View.GONE) return false
+        val cls = child.javaClass
+        val visible = runCatching { cls.getMethod("isIconVisible").invoke(child) as? Boolean }.getOrNull()
+        if (visible == false) return false
+        val blocked = runCatching { cls.getMethod("isIconBlocked").invoke(child) as? Boolean }.getOrNull()
+        if (blocked == true) return false
+        val state = runCatching { cls.getMethod("getVisibleState").invoke(child) as? Int }.getOrNull()
+        return state != STATUS_ICON_VISIBLE_STATE_HIDDEN
     }
 
     private fun horizontalMargins(view: View): Int {

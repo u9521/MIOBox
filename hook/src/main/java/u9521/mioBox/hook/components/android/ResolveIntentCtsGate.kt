@@ -9,12 +9,15 @@ import u9521.mioBox.hook.kernel.FeatureContext
 private const val RESOLVE_INTENT_HELPER = "com.android.server.pm.ResolveIntentHelper"
 
 /**
- * Gates `ResolveIntentHelper#isCtsTesting` to `true` via [bypassCts] while [shouldBypass] holds
+ * Gates [ctsClassName]#[ctsMethodName] to `true` via [bypassCts] while [shouldBypass] holds
  * during `chooseBestActivity`, bypassing OEM intent hijacking only for matching intents.
  */
 internal fun installResolveIntentCtsGate(
     ctx: FeatureContext,
     bypassCts: ThreadLocal<Boolean>,
+    ctsClassName: String,
+    ctsMethodName: String,
+    extraDeopts: List<Pair<String, String>> = emptyList(),
     shouldBypass: (intent: Intent?, resolvedType: String?) -> Boolean,
 ) {
     val cl = ctx.classLoader
@@ -23,11 +26,13 @@ internal fun installResolveIntentCtsGate(
             val params = m.parameterTypes
             params.size >= 3 && params[1] == Intent::class.java && params[2] == String::class.java
         } ?: return
-    val isCtsTesting = HookHelpers.method(cl, RESOLVE_INTENT_HELPER, "isCtsTesting") ?: return
+    val ctsMethod = HookHelpers.method(cl, ctsClassName, ctsMethodName) ?: return
 
     Deopt.methods(ctx.module, cl, RESOLVE_INTENT_HELPER, "chooseBestActivity", "resolveIntentInternal")
-    Deopt.methods(ctx.module, cl, "com.android.server.pm.PackageManagerInternalBase", "resolveIntentExported")
     Deopt.methods(ctx.module, cl, "com.android.server.pm.IPackageManagerBase", "resolveIntent")
+    extraDeopts.forEach { (className, methodName) ->
+        Deopt.method(ctx.module, cl, className, methodName)
+    }
 
     ctx.hook(chooseBestActivity).intercept { chain ->
         val intent = chain.args.getOrNull(1) as? Intent
@@ -42,7 +47,7 @@ internal fun installResolveIntentCtsGate(
         }
         chain.proceed()
     }
-    ctx.hook(isCtsTesting).intercept { chain ->
+    ctx.hook(ctsMethod).intercept { chain ->
         if (bypassCts.get() == true) true else chain.proceed()
     }
 }

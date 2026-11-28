@@ -312,6 +312,17 @@ object QsCustomLayout : FeaturePlugin<QsCustomLayout.Config> {
         } else {
             HookLog.w(id, "class_missing name=$CLS_MFV_TILE_LAYOUT")
         }
+
+        HookHelpers.method(cl, CLS_CC_TILE_LAYOUT, "onUpdateColumns")?.let { m ->
+            ctx.hook(m).intercept { chain ->
+                val tileLayout = chain.thisObject ?: return@intercept chain.proceed()
+                if (latestConfig == null || refs.isTileLayoutWide(tileLayout)) {
+                    return@intercept chain.proceed()
+                }
+                // Prevent ControlCenterTileLayout#onUpdateColumns from hardcoding mColumns = 4 on allTilesLayout.
+                null
+            }
+        } ?: HookLog.w(id, "method_missing target=$CLS_CC_TILE_LAYOUT#onUpdateColumns")
     }
 
     private fun installTrackingHooks(ctx: FeatureContext, cl: ClassLoader, refs: LayoutRefs) {
@@ -399,7 +410,14 @@ object QsCustomLayout : FeaturePlugin<QsCustomLayout.Config> {
                     }
                 }
             }
-            HookHelpers.method(cl, cls.name, "showPanel", java.lang.Boolean.TYPE, java.lang.Boolean.TYPE)?.let { m ->
+            HookHelpers.method(
+                cl,
+                cls.name,
+                "showPanel",
+                java.lang.Boolean.TYPE,
+                java.lang.Boolean.TYPE,
+                java.lang.Boolean.TYPE,
+            )?.let { m ->
                 ctx.hook(m).intercept { chain ->
                     val res = chain.proceed()
                     chain.thisObject?.let { trackCcPanel(it, refs) }
@@ -549,6 +567,10 @@ object QsCustomLayout : FeaturePlugin<QsCustomLayout.Config> {
         for (ccPanel in ccPanels) {
             runCatching {
                 refs.ccPanelUpdateResourcesMethod?.invoke(ccPanel)
+                (refs.ccPanelTopPanelField?.get(ccPanel) as? View)?.let {
+                    it.requestLayout()
+                    watchedTileLayouts.add(it)
+                }
                 (refs.ccPanelBigTilesField?.get(ccPanel) as? View)?.let {
                     it.requestLayout()
                     watchedTileLayouts.add(it)
@@ -928,6 +950,7 @@ object QsCustomLayout : FeaturePlugin<QsCustomLayout.Config> {
         val qsAnimatorPagedField = findField(qsAnimatorCls, "mPagedLayout")
 
         val ccPanelUpdateResourcesMethod = findMethod(ccPanelCls, "updateResources")
+        val ccPanelTopPanelField = findField(ccPanelCls, "topPanel")
         val ccPanelBigTilesField = findField(ccPanelCls, "bigTilesLayout")
         val ccPanelAllTilesField = findField(ccPanelCls, "allTilesLayout")
         val ccPanelControllerField = findField(ccPanelCls, "panelViewController")

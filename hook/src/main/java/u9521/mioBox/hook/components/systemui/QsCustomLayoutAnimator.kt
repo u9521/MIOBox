@@ -1,5 +1,7 @@
 package u9521.mioBox.hook.components.systemui
 
+import android.annotation.SuppressLint
+import android.content.res.Resources
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -32,7 +34,7 @@ private const val CLS_QS_DIMEN_UTILS = "com.zte.utils.QsDimenUtils"
 private const val CLS_SYSTEMUI_UTILS = "com.zte.utils.SystemuiUtils"
 private const val CLS_FLAVOR_UTILS = "com.zte.utils.FlavorUtils"
 private const val CLS_INTERPOLATORS = "com.android.app.animation.Interpolators"
-private const val CLS_R_ID = $$"com.android.systemui.R$id"
+private const val PKG_SYSTEMUI = "com.android.systemui"
 
 private val STOCK_ROW_START_DELAY: Array<Float> = arrayOf(0.1f, 0.35f, 0.5f)
 private const val STOCK_END_DELAY = 0.3f
@@ -233,10 +235,7 @@ private fun installControlCenterUtilsHooks(
     scope: String,
     refs: AnimatorRefs,
 ) {
-    val method = refs.ccUtilsUpdateTranslationYMethod ?: run {
-        HookLog.w(scope, "method_missing target=$CLS_CC_UTILS_COMPANION#updateTranslationY")
-        return
-    }
+    val method = refs.ccUtilsUpdateTranslationYMethod ?: return
 
     ctx.hook(method).intercept { chain ->
         val companion = chain.thisObject ?: return@intercept chain.proceed()
@@ -494,6 +493,12 @@ private fun driveExtendedRowAnimators(animator: Any, pos: Float, refs: AnimatorR
 }
 
 private fun applyQsUpdateViews(animator: Any, refs: AnimatorRefs): Boolean {
+    @Suppress("UNCHECKED_CAST")
+    val transViews = refs.qsTransViewsField?.get(animator) as? MutableList<View> ?: return false
+    val qs = refs.qsField?.get(animator) ?: return false
+    val root = refs.invokeQsGetView(qs) ?: return false
+    refs.ensureIdsResolved(root)
+
     val tagId = refs.idTagCcTransLine
     val qsContentId = refs.idQsContent
     val ccHeaderId = refs.idCcHeader
@@ -507,13 +512,8 @@ private fun applyQsUpdateViews(animator: Any, refs: AnimatorRefs): Boolean {
         return false
     }
 
-    @Suppress("UNCHECKED_CAST")
-    val transViews = refs.qsTransViewsField?.get(animator) as? MutableList<View> ?: return false
     resetQsAnimatorViews(animator, refs, resetAlphaScale = false)
     transViews.clear()
-
-    val qs = refs.qsField?.get(animator) ?: return false
-    val root = refs.qsGetViewMethod?.invoke(qs) as? View ?: return true
     val qsContent = root.findViewById<View>(qsContentId) ?: return true
 
     fun addTrans(view: View?, line: Int) {
@@ -589,6 +589,14 @@ private fun applyQsUpdateViews(animator: Any, refs: AnimatorRefs): Boolean {
 }
 
 private fun applyCcUpdateViews(animator: Any, refs: AnimatorRefs): Boolean {
+    @Suppress("UNCHECKED_CAST")
+    val animViews = refs.ccAnimViewsField?.get(animator) as? MutableList<View> ?: return false
+
+    @Suppress("UNCHECKED_CAST")
+    val transViews = refs.ccTransViewsField?.get(animator) as? MutableList<View> ?: return false
+    val panelView = refs.ccGetPanelViewMethod?.invoke(animator) as? View ?: return false
+    refs.ensureIdsResolved(panelView)
+
     val tagId = refs.idTagCcTransLine
     val brightnessId = refs.idQsBrightnessDialog
     val ccHeaderId = refs.idCcHeader
@@ -596,13 +604,10 @@ private fun applyCcUpdateViews(animator: Any, refs: AnimatorRefs): Boolean {
     if (tagId == 0 || brightnessId == 0 || ccHeaderId == 0 || contentScrollerId == 0) {
         return false
     }
-
-    @Suppress("UNCHECKED_CAST")
-    val animViews = refs.ccAnimViewsField?.get(animator) as? MutableList<View> ?: return false
-
-    @Suppress("UNCHECKED_CAST")
-    val transViews = refs.ccTransViewsField?.get(animator) as? MutableList<View> ?: return false
-    val panelView = refs.ccGetPanelViewMethod?.invoke(animator) as? View ?: return false
+    if (refs.ccPanelGetTopPanelMethod?.invoke(panelView) != null) {
+        // NebulaOS 2.0+ ControlCenterPanelAnimator#updateViews already populates rows and dynamic allTilesLayout lines.
+        return false
+    }
 
     resetCcAnimatorViews(animator, refs)
     animViews.clear()
@@ -748,7 +753,8 @@ private fun resetQsAnimatorViews(
     }
 
     val qs = refs.qsField?.get(animator)
-    val root = if (qs != null) refs.qsGetViewMethod?.invoke(qs) as? View else null
+    val root = if (qs != null) refs.invokeQsGetView(qs) else null
+    if (root != null) refs.ensureIdsResolved(root)
     if (root != null && refs.idQuickQsPanel != 0) {
         val quickQsPanel = root.findViewById<View>(refs.idQuickQsPanel)
         if (quickQsPanel != null) {
@@ -803,6 +809,10 @@ private fun resetCcAnimatorViews(animator: Any, refs: AnimatorRefs) {
     }
 
     val panelView = refs.ccGetPanelViewMethod?.invoke(animator) ?: return
+    (panelView as? View)?.let { refs.ensureIdsResolved(it) }
+    refs.ccPanelGetTopPanelMethod?.invoke(panelView)?.let { top ->
+        resetTileLayoutChildren(top, refs, resetAlphaScale = false)
+    }
     refs.ccPanelGetBigTilesMethod?.invoke(panelView)?.let { big ->
         resetTileLayoutChildren(big, refs, resetAlphaScale = false)
     }
@@ -952,9 +962,10 @@ private class AnimatorRefs(cl: ClassLoader, scope: String) {
     private val pagedTileLayoutCls = HookHelpers.clazz(cl, "com.zte.mifavor.qs.MfvPagedTileLayout")
     private val tileLayoutCls = HookHelpers.clazz(cl, "com.zte.mifavor.qs.MfvTileLayout")
     private val tileRecordCls = HookHelpers.clazz(cl, $$"com.zte.mifavor.qs.MfvQSPanel$TileRecord")
-    private val qsHostCls = HookHelpers.clazz(cl, "com.android.systemui.qs.QSTileHost")
+    private val qsHostCls = HookHelpers.clazz(cl, "com.android.systemui.qs.QSHost")
     private val qsTileCls = HookHelpers.clazz(cl, "com.android.systemui.plugins.qs.QSTile")
     private val qsTileLayoutIntfCls = HookHelpers.clazz(cl, $$"com.zte.mifavor.qs.MfvQSPanel$QSTileLayout")
+    private val qsFragmentBaseCls = HookHelpers.clazz(cl, "com.android.systemui.plugins.qs.FragmentBase")
     private val qsIntfCls = HookHelpers.clazz(cl, "com.android.systemui.plugins.qs.QS")
     private val ccPanelViewCls = HookHelpers.clazz(cl, "com.zte.controlcenter.view.ControlCenterPanelView")
     private val ccTileLayoutCls = HookHelpers.clazz(cl, "com.zte.controlcenter.view.ControlCenterTileLayout")
@@ -964,7 +975,7 @@ private class AnimatorRefs(cl: ClassLoader, scope: String) {
     private val flavorUtilsCls = HookHelpers.clazz(cl, CLS_FLAVOR_UTILS)
     private val flavorUtilsCompanionCls = HookHelpers.clazz(cl, $$"$$CLS_FLAVOR_UTILS$Companion")
     private val interpolatorsCls = HookHelpers.clazz(cl, CLS_INTERPOLATORS)
-    private val rIdCls = HookHelpers.clazz(cl, CLS_R_ID)
+    private val scopeName = scope
 
     // MfvQSAnimator members
     val qsField = findField(mfvQsAnimatorCls, "mQs")
@@ -1001,12 +1012,13 @@ private class AnimatorRefs(cl: ClassLoader, scope: String) {
 
     // ControlCenterPanelView & ControlCenterTileLayout members
     val ccPanelIsPortraitMethod = findMethod(ccPanelViewCls, "isPortrait")
+    val ccPanelGetTopPanelMethod = findMethod(ccPanelViewCls, "getTopPanel")
     val ccPanelGetBigTilesMethod = findMethod(ccPanelViewCls, "getBigTilesLayout")
     val ccPanelGetAllTilesMethod = findMethod(ccPanelViewCls, "getAllTilesLayout")
     val ccTileLayoutGetRowsMethod = findMethod(ccTileLayoutCls, "getRows")
 
     // MfvQSPanel / MfvPagedTileLayout / MfvTileLayout / TileRecord / QS / Host members
-    val qsGetViewMethod = findMethod(qsIntfCls, "getView")
+    val qsGetViewMethod = findMethod(qsFragmentBaseCls, "getView") ?: findMethod(qsIntfCls, "getView")
     val qsPanelGetTileRecordsMethod = findMethod(qsPanelCls, "getTileRecords")
     val qsPanelGetTileLayoutMethod = findMethod(qsPanelCls, "getTileLayout")
     val qsPanelGetTileViewMethod = qsTileCls?.let { findMethod(qsPanelCls, "getTileView", it) }
@@ -1040,6 +1052,12 @@ private class AnimatorRefs(cl: ClassLoader, scope: String) {
     val ccUtilsDragInterpolatorField = findField(ccUtilsCls, "customDragInterpolator")
     val ccUtilsUpdateTranslationYMethod = findMethod(
         ccUtilsCompanionCls,
+        "updateLegacyTranslationY",
+        List::class.java,
+        java.lang.Float.TYPE,
+        Array<Int>::class.java,
+    ) ?: findMethod(
+        ccUtilsCompanionCls,
         "updateTranslationY",
         List::class.java,
         java.lang.Float.TYPE,
@@ -1048,6 +1066,12 @@ private class AnimatorRefs(cl: ClassLoader, scope: String) {
     val ccUtilsGetMaxDragDistanceMethod = findMethod(ccUtilsCompanionCls, "getMaxDragDistance")
     val ccUtilsGetLineMethod = findMethod(ccUtilsCompanionCls, "getLine", View::class.java)
     val ccUtilsUpdateViewTransYMethod = findMethod(
+        ccUtilsCompanionCls,
+        "updateLegacyViewTranslationY",
+        View::class.java,
+        java.lang.Float.TYPE,
+        java.lang.Boolean.TYPE,
+    ) ?: findMethod(
         ccUtilsCompanionCls,
         "updateViewTranslationY",
         View::class.java,
@@ -1070,15 +1094,62 @@ private class AnimatorRefs(cl: ClassLoader, scope: String) {
     private val flavorIsTabletMethod = findMethod(flavorUtilsCompanionCls, "isTablet")
     private val linearInterpolatorField = findField(interpolatorsCls, "LINEAR")
 
-    // R.id values resolved dynamically against SystemUI R$id
-    val idTagCcTransLine = readStaticInt(rIdCls, "tag_cc_trans_line", scope)
-    val idQsContent = readStaticInt(rIdCls, "qs_content", scope)
-    val idCcHeader = readStaticInt(rIdCls, "cc_header", scope)
-    val idQuickQsPanel = readStaticInt(rIdCls, "quick_qs_panel", scope)
-    val idQsBrightnessDialog = readStaticInt(rIdCls, "qs_brightness_dialog", scope)
-    val idExpandedQsScrollView = readStaticInt(rIdCls, "expanded_qs_scroll_view", scope)
-    val idQuickSettingsPanel = readStaticInt(rIdCls, "quick_settings_panel", scope)
-    val idContentScroller = readStaticInt(rIdCls, "content_scroller", scope)
+    // R.id values resolved via Resources#getIdentifier because R$id is stripped by R8.
+    @Volatile
+    private var idsResolved = false
+
+    @Volatile
+    var idTagCcTransLine = 0
+        private set
+
+    @Volatile
+    var idQsContent = 0
+        private set
+
+    @Volatile
+    var idCcHeader = 0
+        private set
+
+    @Volatile
+    var idQuickQsPanel = 0
+        private set
+
+    @Volatile
+    var idQsBrightnessDialog = 0
+        private set
+
+    @Volatile
+    var idExpandedQsScrollView = 0
+        private set
+
+    @Volatile
+    var idQuickSettingsPanel = 0
+        private set
+
+    @Volatile
+    var idContentScroller = 0
+        private set
+
+    @Synchronized
+    fun ensureIdsResolved(view: View) {
+        if (idsResolved) return
+        val res = view.resources ?: return
+        val pkg = view.context?.packageName?.takeIf { it.isNotEmpty() } ?: PKG_SYSTEMUI
+        idTagCcTransLine = resolveId(res, "tag_cc_trans_line", pkg)
+        idQsContent = resolveId(res, "qs_content", pkg)
+        idCcHeader = resolveId(res, "cc_header", pkg)
+        idQuickQsPanel = resolveId(res, "quick_qs_panel", pkg)
+        idQsBrightnessDialog = resolveId(res, "qs_brightness_dialog", pkg)
+        idExpandedQsScrollView = resolveId(res, "expanded_qs_scroll_view", pkg)
+        idQuickSettingsPanel = resolveId(res, "quick_settings_panel", pkg)
+        idContentScroller = resolveId(res, "content_scroller", pkg)
+        idsResolved = true
+    }
+
+    fun invokeQsGetView(qs: Any): View? {
+        val m = qsGetViewMethod ?: findMethod(qs.javaClass, "getView") ?: return null
+        return runCatching { m.invoke(qs) as? View }.getOrNull()
+    }
 
     fun getTileRecords(qsPanel: Any): List<*>? =
         runCatching { qsPanelGetTileRecordsMethod?.invoke(qsPanel) as? List<*> }.getOrNull()
@@ -1131,8 +1202,15 @@ private class AnimatorRefs(cl: ClassLoader, scope: String) {
         return null
     }
 
-    private fun readStaticInt(cls: Class<*>?, name: String, scope: String): Int =
-        runCatching { cls?.getDeclaredField(name)?.apply { isAccessible = true }?.getInt(null) ?: 0 }
-            .onFailure { HookLog.w(scope, "r_id_miss name=$name", it) }
-            .getOrDefault(0)
+    @SuppressLint("DiscouragedApi")
+    private fun resolveId(res: Resources, name: String, pkg: String): Int {
+        var resolved = res.getIdentifier(name, "id", pkg)
+        if (resolved == 0 && pkg != PKG_SYSTEMUI) {
+            resolved = res.getIdentifier(name, "id", PKG_SYSTEMUI)
+        }
+        if (resolved == 0) {
+            HookLog.w(scopeName, "r_id_miss name=$name")
+        }
+        return resolved
+    }
 }

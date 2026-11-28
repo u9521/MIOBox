@@ -10,7 +10,6 @@ object PackageInstallerHook : AppHook {
     override val plugins: List<FeaturePlugin<*>> = listOf(
         SkipApkScan,
         HidePurifySwitch,
-        HideStoreHint,
         UseCtsActivity,
     )
 }

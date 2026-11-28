@@ -21,7 +21,13 @@ object RemoveInstallerHijack : FeaturePlugin<ConfigSnapshot> {
     override fun isEnabled(config: ConfigSnapshot): Boolean = config[Keys.Android.removeInstallerHijack]
 
     override fun apply(ctx: FeatureContext, config: ReadOnlySignal<ConfigSnapshot>) {
-        installResolveIntentCtsGate(ctx, bypassCts) { intent, resolvedType ->
+        installResolveIntentCtsGate(
+            ctx = ctx,
+            bypassCts = bypassCts,
+            ctsClassName = "com.android.server.pm.ResolveIntentHelperHook",
+            ctsMethodName = "isCtsTesting",
+            extraDeopts = listOf("com.android.server.pm.ResolveIntentHelperHook" to "getPackageInstaller"),
+        ) { intent, resolvedType ->
             config.value[Keys.Android.removeInstallerHijack] &&
                 APK_MIME_TYPE == resolvedType &&
                 Intent.ACTION_CHOOSER != intent?.action

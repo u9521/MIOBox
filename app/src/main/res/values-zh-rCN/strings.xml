@@ -64,7 +64,6 @@
     <string name="hide_purify_switch">隐藏「纯净安装」组件</string>
     <string name="hide_purify_switch_summery">同时隐藏安装包风险提示</string>
     <string name="hide_wifi_data_indicator">隐藏 WLAN 数据指示器</string>
-    <string name="hide_zvoice_uninstalled_popup">隐藏「智慧语音已卸载」弹窗</string>
     <string name="home_device_model">设备型号</string>
     <string name="home_fingerprint">系统指纹</string>
     <string name="home_kernel">内核版本</string>
@@ -109,7 +108,6 @@
     <string name="home_framework_targets">运行中目标</string>
     <string name="installer_cts_mode">伪装成 CTS 模式</string>
     <string name="installer_cts_mode_tips">使用 Android 原生（CTS）安装界面</string>
-    <string name="installer_hide_store_hint">隐藏「查找类似应用」组件</string>
     <string name="launcher_force_show_blacklist_apps">显示黑名单应用</string>
     <string name="launcher_force_show_blacklist_apps_tips">显示被桌面隐藏的黑名单应用（如“文件”、“DTS 音效”等，具体随系统版本而异）</string>
     <string name="launcher_force_support_resize_activity">伪装所有 Activity 可调整大小</string>
@@ -209,7 +207,6 @@
     <string name="selinux_status_unknown">未知 (Unknown)</string>
     <string name="setting_force_show_ga_shortcut_switch">强制显示「快捷唤醒 Google 语音助手」入口</string>
     <string name="setting_force_show_ga_shortcut_switch_tips">配合系统框架 Hook 可启动自定义数字助理；路径：系统设置 -> 实用辅助 -> 快捷唤醒 Google 语音助手</string>
-    <string name="setting_force_show_va_switch">强制在手势导航设置中显示「智慧语音」开关</string>
     <string name="setting_fun_override_maxyear">覆盖时间设置最大年份</string>
     <string name="setting_fun_override_maxyear_sw">修改时间设置最大年份</string>
     <string name="setting_fun_override_maxyear_tips">娱乐功能，解除 2099 年上限（年份过大时系统设置可能失败）</string>

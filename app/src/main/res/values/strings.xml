@@ -64,7 +64,6 @@
     <string name="hide_purify_switch">Hide Pure Install component</string>
     <string name="hide_purify_switch_summery">Also hides package risk warnings</string>
     <string name="hide_wifi_data_indicator">Hide WLAN data indicator</string>
-    <string name="hide_zvoice_uninstalled_popup">Hide Smart Voice uninstalled popup</string>
     <string name="home_device_model">Device Model</string>
     <string name="home_fingerprint">Fingerprint</string>
     <string name="home_kernel">Kernel Version</string>
@@ -109,7 +108,6 @@
     <string name="home_framework_targets">Running targets</string>
     <string name="installer_cts_mode">Spoof CTS mode</string>
     <string name="installer_cts_mode_tips">Use the stock Android (CTS) package installer UI</string>
-    <string name="installer_hide_store_hint">Hide Find similar apps component</string>
     <string name="launcher_force_show_blacklist_apps">Show blacklisted apps</string>
     <string name="launcher_force_show_blacklist_apps_tips">Shows apps hidden by the launcher\'s built-in blacklist (e.g., Files, DTS Sound, depending on ROM version)</string>
     <string name="launcher_force_support_resize_activity">Spoof all activities as resizable</string>
@@ -209,7 +207,6 @@
     <string name="selinux_status_unknown">Unknown</string>
     <string name="setting_force_show_ga_shortcut_switch">Force show \"Quick Wake Google Assistant\" entry</string>
     <string name="setting_force_show_ga_shortcut_switch_tips">Works with the system framework hook to launch a custom digital assistant; Settings -> Practical assistance -> Quick Wake Google Assistant</string>
-    <string name="setting_force_show_va_switch">Force show Smart Voice switch in Gesture Navigation settings</string>
     <string name="setting_fun_override_maxyear">Override maximum year in time settings</string>
     <string name="setting_fun_override_maxyear_sw">Modify maximum year in time settings</string>
     <string name="setting_fun_override_maxyear_tips">Lifts the 2099 year cap in date settings (dates too far in the future may fail to apply)</string>

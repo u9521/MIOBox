@@ -8,7 +8,6 @@ object LauncherHook : AppHook {
     override val packages: List<String> = listOf("com.zte.mifavor.launcher")
 
     override val plugins: List<FeaturePlugin<*>> = listOf(
-        HideZvoiceUninstalledPopup,
         UnhideBlacklistApps,
         ForceSupportResizeActivity,
     )

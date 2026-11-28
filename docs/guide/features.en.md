@@ -110,7 +110,7 @@ Target package: `com.android.systemui`
 |:--------------------------------------|:----------------------------------------------------------------------|:--------|
 | Custom rows and columns               | Customizes portrait, landscape, and edit-mode QS tile grid dimensions | Instant |
 | Show carrier in Quick Settings        | Toggles carrier label visibility in the QS header                     | Instant |
-| Show search button in Quick Settings  | Toggles the search button in the QS header                            | Instant |
+| Show search button in Quick Settings  | Forces the QS header search button shown or hidden regardless of search app installation | Instant |
 | Tap date to open third-party calendar | Redirects QS header date taps to a third-party calendar app           | Instant |
 | Tap search to open browser            | Redirects QS search button taps to the default browser                | Instant |
 | Restore 5G QS tile                    | Restores the hidden 5G quick settings tile                            | Instant |
@@ -135,12 +135,11 @@ Target package: `com.android.systemui`
 
 Target package: `com.android.packageinstaller`
 
-| Feature                            | Description                                           | Effect  |
-|:-----------------------------------|:------------------------------------------------------|:--------|
-| Hide "Find similar apps" component | Hides app store recommendations on the install screen | Instant |
-| Hide "Pure Install" component      | Hides the Pure Install toggle and risk prompt         | Instant |
-| Skip security scan                 | Bypasses pre-install APK security scanning            | Instant |
-| Spoof CTS mode                     | Uses the native CTS package installation UI           | Instant |
+| Feature                       | Description                                   | Effect  |
+|:------------------------------|:----------------------------------------------|:--------|
+| Hide "Pure Install" component | Hides the Pure Install toggle and risk prompt | Instant |
+| Skip security scan            | Bypasses pre-install APK security scanning    | Instant |
+| Spoof CTS mode                | Uses the native CTS package installation UI   | Instant |
 
 ## Launcher
 
@@ -150,7 +149,6 @@ Target package: `com.zte.mifavor.launcher`
 |:-----------------------------------|:----------------------------------------------------------------------------------------------------------|:--------|
 | Spoof all activities as resizable  | Makes the launcher treat all activities as freeform-capable (subject to framework limits)                 | Instant |
 | Show blacklisted apps              | Shows apps hidden by the launcher's built-in blacklist (e.g., Files, DTS Sound, depending on ROM version) | Instant |
-| Hide Smart Voice uninstalled popup | Suppresses the popup shown when Smart Voice is uninstalled                                                | Instant |
 
 ## Settings
 
@@ -159,7 +157,6 @@ Target package: `com.android.settings`
 | Feature                                                      | Description                                                                                       | Effect  |
 |:-------------------------------------------------------------|:--------------------------------------------------------------------------------------------------|:--------|
 | Disable USB install switch account verification              | Skips account verification when enabling USB installation                                         | Instant |
-| Force show Smart Voice switch in Gesture Navigation settings | Exposes the hidden voice assistant toggle under Gesture Navigation                                | Instant |
 | Force show Quick Wake Google Assistant entry                 | Exposes the Quick Wake entry under Practical Assistance to pair with the framework power-key hook | Instant |
 | Modify maximum year in time settings                         | Lifts the year 2099 cap in date/time settings (fun option)                                        | Instant |
 

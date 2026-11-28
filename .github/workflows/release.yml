@@ -25,6 +25,12 @@ jobs:
           name: miobox-apk
           path: dist
 
+      - name: Download R8 mapping artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: miobox-mapping
+          path: mapping
+
       - name: Prepare release metadata
         id: meta
         shell: bash
@@ -42,7 +48,14 @@ jobs:
             echo "::error::Refusing to release debug-signed APK: $apk_name"
             exit 1
           fi
-          checksum="$(cd dist && sha256sum "$apk_name")"
+          mapping_file="mapping/mapping.txt"
+          if [[ ! -f "$mapping_file" ]]; then
+            echo "::error::Missing R8 mapping file: $mapping_file"
+            exit 1
+          fi
+          mapping_zip="dist/MIOBox_${GITHUB_REF_NAME}_mapping.zip"
+          zip -q -9 -j "$mapping_zip" "$mapping_file"
+          checksum="$(cd dist && sha256sum "$apk_name" "$(basename "$mapping_zip")")"
           {
             echo "## SHA-256"
             echo ""
@@ -56,6 +69,7 @@ jobs:
           fi
           {
             echo "apk_path=$apk_path"
+            echo "mapping_zip=$mapping_zip"
             echo "prerelease=$prerelease"
           } >> "$GITHUB_OUTPUT"
 
@@ -66,4 +80,6 @@ jobs:
           prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
           generate_release_notes: true
           body_path: release-body.md
-          files: ${{ steps.meta.outputs.apk_path }}
+          files: |
+            ${{ steps.meta.outputs.apk_path }}
+            ${{ steps.meta.outputs.mapping_zip }}

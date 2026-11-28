@@ -18,6 +18,7 @@ object KeyguardStatusBarFontRestore : FeaturePlugin<ConfigSnapshot> {
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.SystemUI.statusbarFontRestore)
 
     private const val KEYGUARD_STATUS_BAR_VIEW = "com.android.systemui.statusbar.phone.KeyguardStatusBarView"
+    private const val KEYGUARD_STATUS_BAR_VIEW_ADAPT = "com.zte.adapt.mifavor.statusbar.KeyguardStatusBarViewAdapt"
     private val BOLD_SPEC = FontOverrideSpec(bold = true)
 
     private val tracker = FontRestoreTracker(id)
@@ -40,6 +41,28 @@ object KeyguardStatusBarFontRestore : FeaturePlugin<ConfigSnapshot> {
                         .onFailure { HookLog.w(id, "apply_hook_failed", it) }
                 }
                 r
+            }
+        }
+
+        HookHelpers.method(
+            cl,
+            KEYGUARD_STATUS_BAR_VIEW_ADAPT,
+            "handKeyguardCarrierTextLayout",
+            TextView::class.java,
+        )?.let { m ->
+            ctx.hook(m).intercept { chain ->
+                val tv = chain.getArg(0) as? TextView
+                tracker.wrapResourceRefresh(
+                    views = listOfNotNull(tv),
+                    proceed = { chain.proceed() },
+                    reapply = {
+                        if (!tracker.isActive(activeGen)) return@wrapResourceRefresh
+                        if (tv != null) {
+                            runCatching { tracker.applyTo(tv, BOLD_SPEC) }
+                                .onFailure { HookLog.w(id, "apply_adapt_hook_failed", it) }
+                        }
+                    },
+                )
             }
         }
 

@@ -16,7 +16,7 @@ import java.lang.reflect.Method
 import java.util.WeakHashMap
 import kotlin.math.abs
 
-private const val QUICK_SETTINGS_CONTROLLER_CLASS = "com.android.systemui.shade.QuickSettingsController"
+private const val QUICK_SETTINGS_CONTROLLER_CLASS = "com.android.systemui.shade.QuickSettingsControllerImpl"
 private const val NON_INTERCEPTING_SCROLL_VIEW_CLASS = "com.android.systemui.qs.NonInterceptingScrollView"
 
 /**
@@ -335,7 +335,7 @@ private class QsScrollHookSession(private val scope: String) {
             if (controlCenterMethodCache.containsKey(cls)) {
                 controlCenterMethodCache[cls]
             } else {
-                findMethod(cls, "isUseControlCenter").also { controlCenterMethodCache[cls] = it }
+                (findMethod(cls, "getIsUseControlCenter") ?: findMethod(cls, "isUseControlCenter")).also { controlCenterMethodCache[cls] = it }
             }
         } ?: return false
         return runCatching { method.invoke(controller) as? Boolean ?: false }.getOrDefault(false)

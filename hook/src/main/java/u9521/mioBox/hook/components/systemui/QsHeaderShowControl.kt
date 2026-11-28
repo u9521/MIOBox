@@ -25,7 +25,8 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Controls Quick Settings / Control Center header carrier text and search button visibility
- * with bidirectional live hot-reload.
+ * with bidirectional live hot-reload. When [Config.showSearch] is false, the search button is
+ * forcefully hidden regardless of whether a search app is installed.
  */
 object QsHeaderShowControl : FeaturePlugin<QsHeaderShowControl.Config> {
     data class Config(
@@ -44,14 +45,14 @@ object QsHeaderShowControl : FeaturePlugin<QsHeaderShowControl.Config> {
         override fun needsRemount(oldConfig: Config, newConfig: Config): Boolean = false
     }
 
-    override fun isEnabled(config: Config): Boolean = config.showCarrier || config.showSearch
+    // Always mount so showSearch == false enforces hiding even when a search app is installed.
+    override fun isEnabled(config: Config): Boolean = true
 
     private const val PKG_SYSTEMUI = "com.android.systemui"
     private const val CLS_CC_HEADER_VIEW = "com.zte.controlcenter.widget.CCHeaderView"
     private const val CLS_CC_HEADER_CONTROLLER = "com.zte.controlcenter.widget.CCHeaderViewController"
     private const val CLS_CARRIER_TEXT_MANAGER = "com.android.keyguard.CarrierTextManager"
     private const val CLS_CARRIER_TEXT_CALLBACK = "com.android.keyguard.CarrierTextManager\$CarrierTextCallback"
-    private const val PANEL_TYPE_SPLIT_CC = 1
 
     private val REFRESH_TOKEN = Any()
 
@@ -113,7 +114,11 @@ object QsHeaderShowControl : FeaturePlugin<QsHeaderShowControl.Config> {
 
         HookHelpers.method(cl, CLS_CC_HEADER_VIEW, "showSearchButton")?.let { m ->
             ctx.hook(m).intercept { chain ->
-                if (latestConfig?.showSearch == true) true else chain.proceed()
+                when (latestConfig?.showSearch) {
+                    true -> true
+                    false -> false
+                    null -> chain.proceed()
+                }
             }
         } ?: HookLog.w(id, "method_missing target=$CLS_CC_HEADER_VIEW#showSearchButton")
 
@@ -123,7 +128,7 @@ object QsHeaderShowControl : FeaturePlugin<QsHeaderShowControl.Config> {
                 val header = chain.thisObject as? View
                 if (header != null) {
                     trackHeader(header)
-                    if (latestConfig?.showSearch == true) {
+                    if (latestConfig != null) {
                         runCatching { refreshSearchButton(header, refs) }
                             .onFailure { HookLog.w(id, "set_view_type_refresh_failed", it) }
                     }
@@ -138,6 +143,10 @@ object QsHeaderShowControl : FeaturePlugin<QsHeaderShowControl.Config> {
                 val header = chain.thisObject as? View
                 if (header != null) {
                     trackHeader(header)
+                    if (latestConfig != null) {
+                        runCatching { refreshSearchButton(header, refs) }
+                            .onFailure { HookLog.w(id, "inflate_refresh_failed", it) }
+                    }
                 }
                 res
             }
@@ -184,17 +193,12 @@ object QsHeaderShowControl : FeaturePlugin<QsHeaderShowControl.Config> {
                 .onFailure { HookLog.w(id, "update_visibilities_failed", it) }
         }
 
-        val panelType = refs.panelTypeField?.let { f ->
-            runCatching { f.getInt(header) }
-                .onFailure { HookLog.w(id, "read_panel_type_failed", it) }
-                .getOrNull()
-        }
         val searchButton = refs.searchButtonField?.let { f ->
             runCatching { f.get(header) as? View }
                 .onFailure { HookLog.w(id, "read_search_button_failed", it) }
                 .getOrNull()
         }
-        if (panelType == PANEL_TYPE_SPLIT_CC && searchButton != null) {
+        if (searchButton != null) {
             @Suppress("UseKtx")
             if (searchButton.visibility == View.VISIBLE) {
                 searchButton.setOnClickListener(header as? View.OnClickListener)
@@ -234,8 +238,8 @@ object QsHeaderShowControl : FeaturePlugin<QsHeaderShowControl.Config> {
             if (header.isAttachedToWindow && controller != null) {
                 updateCarrierListening(controller, refs, startListening = true)
             }
-        } else {
-            carrierText?.visibility = View.GONE
+        } else if (carrierText != null && carrierText.visibility != View.GONE) {
+            carrierText.visibility = View.GONE
             if (controller != null) {
                 updateCarrierListening(controller, refs, startListening = false)
             }
@@ -343,9 +347,8 @@ object QsHeaderShowControl : FeaturePlugin<QsHeaderShowControl.Config> {
         val carrierTextManagerCls: Class<*>? = resolveClass(cl, CLS_CARRIER_TEXT_MANAGER)
         val carrierTextCallbackCls: Class<*>? = resolveClass(cl, CLS_CARRIER_TEXT_CALLBACK)
 
-        val carrierTextField: Field? = findField(headerCls, "mCarrierText")
+        val carrierTextField: Field? = findFieldOptional(headerCls, "carrierText", "mCarrierText")
         val searchButtonField: Field? = findField(headerCls, "mSearchButton")
-        val panelTypeField: Field? = findField(headerCls, "mPanelType")
         val controllerField: Field? = findField(headerCls, "mController")
 
         val shouldQsCarrierVisibleMethod: Method? = findMethod(headerCls, "shouldQsCarrierVisible")
@@ -366,6 +369,21 @@ object QsHeaderShowControl : FeaturePlugin<QsHeaderShowControl.Config> {
         HookHelpers.clazz(cl, name).also {
             if (it == null) HookLog.w(id, "class_missing name=$name")
         }
+
+    private fun findFieldOptional(startCls: Class<*>?, vararg names: String): Field? {
+        val cls = startCls ?: return null
+        for (name in names) {
+            var cur: Class<*>? = cls
+            while (cur != null && cur != Any::class.java) {
+                runCatching {
+                    return cur.getDeclaredField(name).apply { isAccessible = true }
+                }
+                cur = cur.superclass
+            }
+        }
+        HookLog.w(id, "field_missing target=${cls.name}#${names.firstOrNull()}")
+        return null
+    }
 
     private fun findField(startCls: Class<*>?, name: String): Field? {
         val cls = startCls ?: return null

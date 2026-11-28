@@ -23,10 +23,6 @@ val scopeSettingsConfig = buildConfig {
             name = R.string.usb_install_switch_skip_verify.t,
         )
         switch(
-            key = Keys.Settings.forceShowVaSwitch,
-            name = R.string.setting_force_show_va_switch.t,
-        )
-        switch(
             key = Keys.Settings.forceShowGaShortcutSwitch,
             name = R.string.setting_force_show_ga_shortcut_switch.t,
             summary = R.string.setting_force_show_ga_shortcut_switch_tips.t,

@@ -18,7 +18,7 @@ object DexScopes {
         ),
         DexPackageSpec(
             packageName = "com.android.permissioncontroller",
-            schemaVersion = 1,
+            schemaVersion = 2,
             queryIds = setOf(DexQueries.PERMCTRL_THIRDPARTY_LAUNCHER),
         ),
         DexPackageSpec(

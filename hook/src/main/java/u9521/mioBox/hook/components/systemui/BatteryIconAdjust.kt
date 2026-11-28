@@ -1,6 +1,7 @@
 package u9521.mioBox.hook.components.systemui
 
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -18,6 +19,7 @@ import u9521.mioBox.hook.kernel.KeyedConfigSpec
 import u9521.mioBox.hook.kernel.ReadOnlySignal
 import java.lang.reflect.Field
 import java.lang.reflect.Method
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.roundToInt
 
@@ -37,6 +39,7 @@ object BatteryIconAdjust : FeaturePlugin<ConfigSnapshot> {
     private const val BATTERY_LAYOUT_CLASS = "com.zte.mifavor.views.MFVBatteryViewLayout"
     private const val BATTERY_METER_CLASS = "com.zte.mifavor.views.MFVBatteryMeterView"
     private const val CHARGE_INDICATOR_CLASS = "com.zte.mifavor.views.ChargeIndicator"
+    private const val BATTERY_COLORS_CLASS = "com.zte.mifavor.views.MFVBatteryViewLayout\$BatteryColors"
     private const val VIEW_TYPE_CLASS = "com.zte.mifavor.views.MFVViewType"
     private const val BATTERY_CONTROLLER_IFACE = "com.android.systemui.statusbar.policy.BatteryController"
     private const val BATTERY_CONTROLLER_IMPL = "com.android.systemui.statusbar.policy.BatteryControllerImpl"
@@ -131,7 +134,7 @@ object BatteryIconAdjust : FeaturePlugin<ConfigSnapshot> {
                     val tv = refs.currentUsedLevelView?.get(target) as? TextView ?: return@intercept null
                     val level = refs.batteryLevel?.let { runCatching { it.getInt(target) }.getOrNull() }
                         ?: return@intercept chain.proceed()
-                    tv.text = level.toString()
+                    tv.text = String.format(Locale.getDefault(), "%d", level)
                     null
                 }
             }
@@ -292,8 +295,13 @@ object BatteryIconAdjust : FeaturePlugin<ConfigSnapshot> {
             val targetColor = when {
                 refs.viewTypeIsKeyguardDoze?.invoke(viewType) == true -> lightColor
                 refs.viewTypeIsKeyguardStatusBar?.invoke(viewType) == true -> {
-                    val tint = refs.tint?.getInt(view) ?: -1
+                    val tint = readBatteryTint(view, refs) ?: -1
                     if (tint == KEYGUARD_DARK_FORE_COLOR) darkColor else lightColor
+                }
+
+                refs.viewTypeIsQuickStatusBar?.invoke(viewType) == true -> {
+                    val tint = readBatteryTint(view, refs)
+                    if (tint != null && isDarkForeground(tint)) darkColor else lightColor
                 }
 
                 else -> {
@@ -304,6 +312,15 @@ object BatteryIconAdjust : FeaturePlugin<ConfigSnapshot> {
             refs.chargeUpdateColor?.invoke(chargeView, ColorStateList.valueOf(targetColor))
         }.onFailure { HookLog.w(id, "apply_custom_charge_color_failed", it) }
     }
+
+    private fun readBatteryTint(view: Any, refs: BatteryReflection): Int? {
+        val colors = refs.batteryColorsField?.get(view) ?: return null
+        return (refs.batteryColorsGetTint?.invoke(colors) as? Int)
+            ?: refs.batteryColorsTintField?.let { runCatching { it.getInt(colors) }.getOrNull() }
+    }
+
+    private fun isDarkForeground(color: Int): Boolean =
+        (0.299f * Color.red(color) + 0.587f * Color.green(color) + 0.114f * Color.blue(color)) < 128f
 
     private fun lerpArgb(startColor: Int, endColor: Int, fraction: Float): Int {
         val t = if (fraction.isNaN()) 0f else fraction.coerceIn(0f, 1f)
@@ -389,6 +406,7 @@ object BatteryIconAdjust : FeaturePlugin<ConfigSnapshot> {
         private val layoutCls = requireClass(cl, BATTERY_LAYOUT_CLASS)
         private val meterCls = requireClass(cl, BATTERY_METER_CLASS)
         private val chargeCls = requireClass(cl, CHARGE_INDICATOR_CLASS)
+        private val batteryColorsCls = HookHelpers.clazz(cl, BATTERY_COLORS_CLASS)
         private val viewTypeCls = requireClass(cl, VIEW_TYPE_CLASS)
 
         val updateBatteryLayout: Method? = layoutCls?.let {
@@ -474,7 +492,12 @@ object BatteryIconAdjust : FeaturePlugin<ConfigSnapshot> {
         val batteryLevel: Field? = layoutCls?.let { declaredField(it, "mBateryLevel") }
         val viewType: Field? = layoutCls?.let { declaredField(it, "mType") }
         val darkIntensity: Field? = layoutCls?.let { declaredField(it, "mDarkIntensity") }
-        val tint: Field? = layoutCls?.let { declaredField(it, "mTint") }
+        val batteryColorsField: Field? = layoutCls?.let { declaredField(it, "mBatteryColors") }
+        val batteryColorsTintField: Field? = batteryColorsCls?.let { declaredField(it, "mTint") }
+        val batteryColorsGetTint: Method? = batteryColorsCls?.let { HookHelpers.method(cl, it.name, "getTint") }
+        val viewTypeIsQuickStatusBar: Method? = viewTypeCls?.let {
+            HookHelpers.method(cl, it.name, "isQuickStatusBar")
+        }
 
         val viewTypeIsKeyguardStatusBar: Method? = viewTypeCls?.let {
             requireMethod(cl, it.name, "isKeyguardStatusBar")

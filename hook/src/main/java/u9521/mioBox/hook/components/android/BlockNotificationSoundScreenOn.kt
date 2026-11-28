@@ -15,8 +15,13 @@ import u9521.mioBox.hook.kernel.KeyedConfigSpec
 import u9521.mioBox.hook.kernel.ReadOnlySignal
 import java.util.concurrent.atomic.AtomicReference
 
-/** Mutes notification sounds while the screen is on and unlocked. */
+/** Mutes notification sounds and vibration while the screen is on and unlocked. */
 object BlockNotificationSoundScreenOn : FeaturePlugin<ConfigSnapshot> {
+    private const val HELPER_CLASS = "com.android.server.notification.NotificationAttentionHelper"
+
+    /** Bitmask returned by NotificationAttentionHelper#shouldMuteNotificationLocked for disabled effects. */
+    private const val MUTE_REASON_DISABLE_EFFECTS = 256
+
     override val id: String = "BlockNotificationSoundScreenOn"
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.Android.blockNotifySoundScreenOn)
 
@@ -24,28 +29,40 @@ object BlockNotificationSoundScreenOn : FeaturePlugin<ConfigSnapshot> {
 
     override fun apply(ctx: FeatureContext, config: ReadOnlySignal<ConfigSnapshot>) {
         val cl = ctx.classLoader
-        val nms = HookHelpers.clazz(cl, "com.android.server.notification.NotificationManagerService") ?: return
-        val nr = HookHelpers.clazz(cl, "com.android.server.notification.NotificationRecord") ?: return
-        val shouldMute = HookHelpers.method(cl, nms.name, "shouldMuteNotificationLocked", nr) ?: return
-        val mPowerManager =
-            runCatching { nms.getDeclaredField("mPowerManager").apply { isAccessible = true } }.getOrNull()
-        val mScreenOn = runCatching { nms.getDeclaredField("mScreenOn").apply { isAccessible = true } }.getOrNull()
-        if (mPowerManager == null && mScreenOn == null) return
-        val getContext =
-            runCatching { nms.superclass?.getDeclaredMethod("getContext")?.apply { isAccessible = true } }.getOrNull()
-                ?: return
+        val helperCls = HookHelpers.clazz(cl, HELPER_CLASS) ?: return
+        val recordCls = HookHelpers.clazz(cl, "com.android.server.notification.NotificationRecord") ?: return
+        val signalsCls = HookHelpers.clazz(cl, "$HELPER_CLASS\$Signals") ?: return
+        val shouldMute = HookHelpers.method(
+            cl,
+            helperCls.name,
+            "shouldMuteNotificationLocked",
+            recordCls,
+            signalsCls,
+            java.lang.Boolean.TYPE,
+        ) ?: return
+
+        val mContext = runCatching { helperCls.getDeclaredField("mContext").apply { isAccessible = true } }.getOrNull()
+        val mKeyguardManager =
+            runCatching { helperCls.getDeclaredField("mKeyguardManager").apply { isAccessible = true } }.getOrNull()
+        val mScreenOn = runCatching { helperCls.getDeclaredField("mScreenOn").apply { isAccessible = true } }.getOrNull()
+        if (mScreenOn == null && mContext == null) return
+
         val cachedKm = AtomicReference<KeyguardManager?>(null)
         ctx.hook(shouldMute).intercept { chain ->
             if (!config.value[Keys.Android.blockNotifySoundScreenOn]) return@intercept chain.proceed()
-            val t = chain.thisObject ?: return@intercept chain.proceed()
-            val interactive =
-                (mPowerManager?.get(t) as? PowerManager)?.isInteractive ?: (mScreenOn?.getBoolean(t) == true)
-            if (!interactive) return@intercept chain.proceed()
-            val km = cachedKm.get()
-                ?: ((getContext.invoke(t) as? Context)?.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager)
+            val helper = chain.thisObject ?: return@intercept chain.proceed()
+            val context = mContext?.get(helper) as? Context
+            val screenOn = mScreenOn?.let { runCatching { it.getBoolean(helper) }.getOrNull() }
+                ?: context?.getSystemService(PowerManager::class.java)?.isInteractive
+                ?: false
+            if (!screenOn) return@intercept chain.proceed()
+
+            val km = (mKeyguardManager?.get(helper) as? KeyguardManager)
+                ?: cachedKm.get()
+                ?: (context?.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager)
                     ?.also { cachedKm.compareAndSet(null, it) }
-            if (km != null && !km.isKeyguardLocked) true else chain.proceed()
+            if (km != null && !km.isKeyguardLocked) MUTE_REASON_DISABLE_EFFECTS else chain.proceed()
         }
-        Deopt.method(ctx.module, cl, nms.name, "buzzBeepBlinkLocked")
+        Deopt.method(ctx.module, cl, helperCls.name, "buzzBeepBlinkLocked")
     }
 }

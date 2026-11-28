@@ -9,7 +9,6 @@ object SettingsHook : AppHook {
 
     override val plugins: List<FeaturePlugin<*>> = listOf(
         UsbInstallSkipVerify,
-        ForceShowVaSwitch,
         ForceShowGaShortcutSwitch,
         FunOverrideMaxYear,
     )

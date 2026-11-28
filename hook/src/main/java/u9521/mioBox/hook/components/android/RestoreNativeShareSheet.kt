@@ -19,7 +19,13 @@ object RestoreNativeShareSheet : FeaturePlugin<ConfigSnapshot> {
     override fun isEnabled(config: ConfigSnapshot): Boolean = config[Keys.Android.restoreNativeShareSheet]
 
     override fun apply(ctx: FeatureContext, config: ReadOnlySignal<ConfigSnapshot>) {
-        installResolveIntentCtsGate(ctx, bypassCts) { intent, _ ->
+        installResolveIntentCtsGate(
+            ctx = ctx,
+            bypassCts = bypassCts,
+            ctsClassName = "com.zte.feature.Feature",
+            ctsMethodName = "getCtsRunningStatus",
+            extraDeopts = listOf("android.mifavor.MFVUtils" to "checkChooserForCTS"),
+        ) { intent, _ ->
             config.value[Keys.Android.restoreNativeShareSheet] &&
                 Intent.ACTION_CHOOSER == intent?.action
         }
