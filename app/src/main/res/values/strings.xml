@@ -110,6 +110,8 @@
     <string name="installer_cts_mode_tips">Use the stock Android (CTS) package installer UI</string>
     <string name="launcher_force_show_blacklist_apps">Show blacklisted apps</string>
     <string name="launcher_force_show_blacklist_apps_tips">Shows apps hidden by the launcher\'s built-in blacklist (e.g., Files, DTS Sound, depending on ROM version)</string>
+    <string name="launcher_allow_remove_minors_icon">Allow removing the \"Minor Mode\" icon</string>
+    <string name="launcher_allow_remove_minors_icon_tips">Removes the launcher protection on the Minor Mode (com.zte.usebalance) icon so you can long-press or drag to remove it from the home screen; the app stays installed</string>
     <string name="launcher_force_support_resize_activity">Spoof all activities as resizable</string>
     <string name="launcher_force_support_resize_activity_tips">Makes the launcher treat all activities as freeform-capable; actual support still depends on system framework limits</string>
     <string name="lockscreen">Lock Screen</string>

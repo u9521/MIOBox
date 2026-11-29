@@ -149,6 +149,7 @@ object Keys {
     object Launcher : PrefKeyGroup("launcher") {
         val forceSupportResizeActivity by boolKey()
         val forceShowBlacklistApps by boolKey()
+        val allowRemoveMinorsIcon by boolKey()
     }
 
     // ==========================================

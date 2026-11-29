@@ -13,8 +13,11 @@ object DexScopes {
     val SPECS: List<DexPackageSpec> = listOf(
         DexPackageSpec(
             packageName = "com.zte.mifavor.launcher",
-            schemaVersion = 1,
-            queryIds = setOf(DexQueries.LAUNCHER_UNHIDE_BLACKLIST),
+            schemaVersion = 2,
+            queryIds = setOf(
+                DexQueries.LAUNCHER_UNHIDE_BLACKLIST,
+                DexQueries.LAUNCHER_ALLOW_REMOVE_MINORS,
+            ),
         ),
         DexPackageSpec(
             packageName = "com.android.permissioncontroller",

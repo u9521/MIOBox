@@ -9,6 +9,7 @@ object LauncherHook : AppHook {
 
     override val plugins: List<FeaturePlugin<*>> = listOf(
         UnhideBlacklistApps,
+        AllowRemoveMinorsIcon,
         ForceSupportResizeActivity,
     )
 }

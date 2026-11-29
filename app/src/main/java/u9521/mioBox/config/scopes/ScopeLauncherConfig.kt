@@ -26,5 +26,10 @@ val scopeLauncherConfig = buildConfig {
             name = R.string.launcher_force_show_blacklist_apps.t,
             summary = R.string.launcher_force_show_blacklist_apps_tips.t,
         )
+        switch(
+            key = Keys.Launcher.allowRemoveMinorsIcon,
+            name = R.string.launcher_allow_remove_minors_icon.t,
+            summary = R.string.launcher_allow_remove_minors_icon_tips.t,
+        )
     }
 }

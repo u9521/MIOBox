@@ -47,7 +47,10 @@ object DexGenerator {
             bridge = DexKitBridge.create(ai.sourceDir)
             val q = LinkedHashMap<String, QueryResult>()
             when (pkg) {
-                "com.zte.mifavor.launcher" -> q[DexQueries.LAUNCHER_UNHIDE_BLACKLIST] = launcherUnhide(bridge)
+                "com.zte.mifavor.launcher" -> {
+                    q[DexQueries.LAUNCHER_UNHIDE_BLACKLIST] = launcherUnhide(bridge)
+                    q[DexQueries.LAUNCHER_ALLOW_REMOVE_MINORS] = launcherAllowRemoveMinors(bridge)
+                }
                 "com.android.permissioncontroller" ->
                     q[DexQueries.PERMCTRL_THIRDPARTY_LAUNCHER] = permctrl(bridge)
 
@@ -111,6 +114,37 @@ object DexGenerator {
             matcher {
                 usingStrings(listOf("config_mylauncher", "config"), EQ)
                 paramTypes(java.lang.Boolean.TYPE)
+            }
+        }
+        return singleMethod(mds)
+    }
+
+    /**
+     * Finds MFVUtils' minors-mode icon protection predicate
+     * (`public static boolean Z3(com.android.launcher3.model.data.y)`): the class references the
+     * minors-mode activity, the static boolean predicate only usages `com.zte.usebalance*`.
+     */
+    private fun launcherAllowRemoveMinors(bridge: DexKitBridge): QueryResult {
+        val classes = bridge.findClass {
+            matcher { addUsingString("com.zte.usebalance.activity.home.MinorsModeActivity", EQ) }
+        }
+        val cd = when (classes.size) {
+            0 -> return QueryResult(QueryKind.Method, QueryStatus.NotFound)
+            1 -> classes[0]
+            else -> return QueryResult(QueryKind.Method, QueryStatus.Ambiguous)
+        }
+        val mds = cd.findMethod {
+            matcher {
+                modifiers = Modifier.PUBLIC or Modifier.STATIC
+                paramTypes("com.android.launcher3.model.data.y")
+                returnType(java.lang.Boolean.TYPE)
+                usingStrings(
+                    listOf(
+                        "com.zte.usebalance",
+                        "com.zte.usebalance.activity.home.MinorsModeActivity",
+                    ),
+                    EQ,
+                )
             }
         }
         return singleMethod(mds)

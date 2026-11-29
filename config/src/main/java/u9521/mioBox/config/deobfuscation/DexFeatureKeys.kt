@@ -14,6 +14,7 @@ object DexFeatureKeys {
     private val map: Map<String, List<String>> = buildMap {
         put(Keys.Android.removeWindowReplyCountRestriction.name, listOf(DexQueries.RECOMMEND_WR_ICON_LIMIT))
         put(Keys.Launcher.forceShowBlacklistApps.name, listOf(DexQueries.LAUNCHER_UNHIDE_BLACKLIST))
+        put(Keys.Launcher.allowRemoveMinorsIcon.name, listOf(DexQueries.LAUNCHER_ALLOW_REMOVE_MINORS))
         put(Keys.Other.allowThirdpartyLauncher.name, listOf(DexQueries.PERMCTRL_THIRDPARTY_LAUNCHER))
         put(Keys.SystemUI.networkSpeedRefreshSpeed.name, listOf(DexQueries.SYSTEMUI_NETSPEED_RUNNER))
         put(

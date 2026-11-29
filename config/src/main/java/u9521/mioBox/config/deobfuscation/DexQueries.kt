@@ -3,6 +3,7 @@ package u9521.mioBox.config.deobfuscation
 /** Stable ids for the precomputed deobfuscation-table queries. */
 object DexQueries {
     const val LAUNCHER_UNHIDE_BLACKLIST = "launcher_unhide_blacklist"
+    const val LAUNCHER_ALLOW_REMOVE_MINORS = "launcher_allow_remove_minors"
     const val PERMCTRL_THIRDPARTY_LAUNCHER = "permctrl_thirdparty_launcher"
     const val SYSTEMUI_NETSPEED_RUNNER = "systemui_netspeed_runner_class"
     const val ZDM_LOG_HTTP_EXEC = "zdm_log_http_exec"
