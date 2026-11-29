@@ -209,6 +209,8 @@
     <string name="selinux_status_unknown">Unknown</string>
     <string name="setting_force_show_ga_shortcut_switch">Force show \"Quick Wake Google Assistant\" entry</string>
     <string name="setting_force_show_ga_shortcut_switch_tips">Works with the system framework hook to launch a custom digital assistant; Settings -> Practical assistance -> Quick Wake Google Assistant</string>
+    <string name="setting_force_show_swipe_assistant">Force show \"Swipe to invoke assistant\" option</string>
+    <string name="setting_force_show_swipe_assistant_tips">Re-shows the OEM-hidden \"Swipe to invoke assistant\" switch under Settings > Practical assistance > Navigation > Gesture navigation; enabling it lets the bottom-corner swipe launch the digital assistant (pairs with AOSP gesture / predictive back)</string>
     <string name="setting_fun_override_maxyear">Override maximum year in time settings</string>
     <string name="setting_fun_override_maxyear_sw">Modify maximum year in time settings</string>
     <string name="setting_fun_override_maxyear_tips">Lifts the 2099 year cap in date settings (dates too far in the future may fail to apply)</string>

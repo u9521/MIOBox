@@ -209,6 +209,8 @@
     <string name="selinux_status_unknown">未知 (Unknown)</string>
     <string name="setting_force_show_ga_shortcut_switch">强制显示「快捷唤醒 Google 语音助手」入口</string>
     <string name="setting_force_show_ga_shortcut_switch_tips">配合系统框架 Hook 可启动自定义数字助理；路径：系统设置 -> 实用辅助 -> 快捷唤醒 Google 语音助手</string>
+    <string name="setting_force_show_swipe_assistant">强制显示「滑动即可调用助理」选项</string>
+    <string name="setting_force_show_swipe_assistant_tips">在系统设置「实用辅助 → 导航方式 → 手势导航」中显示被厂商隐藏的「滑动即可调用助理」开关；开启后可让底部角落上滑调用数字助理（配合 AOSP 手势 / 预测返回）</string>
     <string name="setting_fun_override_maxyear">覆盖时间设置最大年份</string>
     <string name="setting_fun_override_maxyear_sw">修改时间设置最大年份</string>
     <string name="setting_fun_override_maxyear_tips">娱乐功能，解除 2099 年上限（年份过大时系统设置可能失败）</string>

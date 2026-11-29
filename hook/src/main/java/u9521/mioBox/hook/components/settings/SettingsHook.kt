@@ -11,5 +11,6 @@ object SettingsHook : AppHook {
         UsbInstallSkipVerify,
         ForceShowGaShortcutSwitch,
         FunOverrideMaxYear,
+        ForceShowSwipeToAssistant,
     )
 }

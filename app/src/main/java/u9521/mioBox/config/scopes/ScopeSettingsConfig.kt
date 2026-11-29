@@ -27,6 +27,11 @@ val scopeSettingsConfig = buildConfig {
             name = R.string.setting_force_show_ga_shortcut_switch.t,
             summary = R.string.setting_force_show_ga_shortcut_switch_tips.t,
         )
+        switch(
+            key = Keys.Settings.forceShowSwipeToAssistantSwitch,
+            name = R.string.setting_force_show_swipe_assistant.t,
+            summary = R.string.setting_force_show_swipe_assistant_tips.t,
+        )
     }
 
     category(
