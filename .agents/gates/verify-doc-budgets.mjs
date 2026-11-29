@@ -12,7 +12,7 @@ import {
   SKILL_BUDGET,
   WARN_RATIO,
 } from './config.mjs'
-import { countUnits, finish, isFile, readText, walk } from './_shared.mjs'
+import { countProseUnits, finish, isFile, readText, walk } from './_shared.mjs'
 
 const failures = []
 const warnings = []
@@ -25,7 +25,7 @@ const check = (relPath, limit) => {
       failures.push(`${relPath}: 受预算管控的文件不存在`)
     return
   }
-  const units = countUnits(readText(relPath))
+  const units = countProseUnits(readText(relPath))
   measured.push({ relPath, units, limit })
   if (units > limit) {
     failures.push(

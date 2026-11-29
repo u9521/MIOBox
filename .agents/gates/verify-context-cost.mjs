@@ -5,12 +5,12 @@ import {
   CONTEXT_CHAIN,
   LOCAL_OVERLAY,
 } from './config.mjs'
-import { countUnits, finish, isFile, readText, walk } from './_shared.mjs'
+import { countContextUnits, finish, isFile, readText, walk } from './_shared.mjs'
 
 const rows = []
 for (const relPath of CONTEXT_CHAIN) {
   if (!isFile(relPath)) continue
-  rows.push({ relPath, units: countUnits(readText(relPath)) })
+  rows.push({ relPath, units: countContextUnits(readText(relPath)) })
 }
 
 const total = rows.reduce((sum, row) => sum + row.units, 0)
@@ -21,7 +21,7 @@ for (const row of rows) {
 
 // Personal overlay is printed for visibility but excluded from the team baseline.
 const overlay = isFile(LOCAL_OVERLAY)
-  ? countUnits(readText(LOCAL_OVERLAY))
+  ? countContextUnits(readText(LOCAL_OVERLAY))
   : null
 if (overlay !== null) {
   console.log(`  ${String(overlay).padStart(5)}  ${LOCAL_OVERLAY}（个人覆写层，不计入团队基线）`)

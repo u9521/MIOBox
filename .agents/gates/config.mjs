@@ -58,7 +58,8 @@ export const IGNORE_DIRS = [
   '/device-extract',
 ]
 
-// Budgets (counting units).
+// Documentation budgets in prose units: CJK letters + Latin/digit words, with inline-code atoms,
+// bare paths/globs and CJK punctuation handled by `measureProseUnits`. Upper bounds are unchanged.
 export const FILE_BUDGETS = [
   { path: 'AGENTS.md', limit: 820 },
   { path: '.agents/README.md', limit: 460 },
@@ -83,6 +84,7 @@ export const CONTEXT_CHAIN = [
 ]
 
 export const LOCAL_OVERLAY = 'AGENTS.local.md'
+// Always-loaded chain baseline in context units: raw token pressure with no path folding.
 export const CONTEXT_BASELINE = 820
 
 // Root structure.

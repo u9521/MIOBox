@@ -56,8 +56,86 @@ export function lines(relPath) {
   return readText(relPath).split('\n')
 }
 
-/** Count prose units (1 per CJK char or Latin/digit word), excluding code fences and link URLs. */
-export function countUnits(text) {
+/** CJK letters only (Han, Hiragana, Katakana, Hangul); punctuation is excluded from budgets. */
+const CJK_LETTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu
+
+/** Broad CJK presence test (letters or punctuation) used to classify inline code spans. */
+const HAS_CJK = /[\u2E80-\u9FFF\uF900-\uFAFF\u3000-\u303F\uFF00-\uFFEF]/
+
+/** Prose units for doc budgets: folds code atoms, bare paths and URLs; excludes CJK punctuation. */
+export function measureProseUnits(text) {
+  let prose = text.replace(/\r\n?/g, '\n')
+
+  // 1. Strip machine metadata and non-prose blocks.
+  prose = prose.replace(/^---\n[\s\S]*?\n---(?:\n|$)/, '\n')
+  prose = prose.replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, '\n')
+  prose = prose.replace(/<!--[\s\S]*?-->/g, '\n')
+  // Drop structured metadata lines that precede the first level-2 heading.
+  {
+    const rows = prose.split('\n')
+    let end = rows.findIndex((line) => /^##\s/.test(line))
+    if (end === -1) end = rows.length
+    const meta =
+      /^(?:Status|Date|Scope|Covers|Supersedes|Superseded by|Tags|Related|Updated|Author|Owner)\s*:/
+    for (let i = 0; i < end; i += 1) if (meta.test(rows[i])) rows[i] = ''
+    prose = rows.join('\n')
+  }
+
+  // 2. Atomize inline code before links and HTML tags are touched.
+  let code = 0
+  prose = prose.replace(/(`+)([^\n]+?)\1/g, (_match, _ticks, content) => {
+    if (!HAS_CJK.test(content)) {
+      // Pure-ASCII technical atom: path, glob, signature, command or obfuscated name.
+      code += Math.max(1, Math.ceil(content.length / 120))
+      return ' '
+    }
+    // CJK path template (no whitespace, contains a slash): still a single technical atom.
+    if (!/\s/.test(content) && content.includes('/')) {
+      code += Math.max(1, Math.ceil(content.length / 120))
+      return ' '
+    }
+    // Any other CJK backtick content is real prose: drop backticks and bill it normally.
+    return content
+  })
+
+  // 3. Strip link URLs while keeping the visible label.
+  prose = prose.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+
+  // 4. Strip only real HTML tags (never placeholder/generic tokens or text between comparators).
+  prose = prose.replace(/<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^<>]*)?\/?>/g, ' ')
+
+  // 5. Bare URLs are free; bare paths/globs fold to a single `path` unit.
+  prose = prose.replace(/https?:\/\/\S+/g, ' ')
+  let path = 0
+  prose = prose.replace(
+    /(?:[A-Za-z0-9_.@{}$*~,-]+\/)+[A-Za-z0-9_.@{}$*~,-]*/g,
+    (match) => {
+      const slashes = (match.match(/\//g) || []).length
+      const hasExtension = /\.[A-Za-z0-9]+$/.test(match)
+      if (slashes >= 2 || hasExtension) {
+        path += 1
+        return ' '
+      }
+      return match
+    },
+  )
+
+  // 6. Drop ordered-list numbers; count CJK letters and Latin/digit words only.
+  prose = prose.replace(/^[ \t]*\d+\.\s+/gm, '')
+  const cjk = (prose.match(CJK_LETTER) || []).length
+  const latin = (prose.replace(CJK_LETTER, ' ').match(/[A-Za-z0-9][A-Za-z0-9'’._/-]*/g) || [])
+    .length
+
+  return { total: cjk + latin + code + path, cjk, latin, code, path }
+}
+
+/** Prose unit total used by the documentation budget gate. */
+export function countProseUnits(text) {
+  return measureProseUnits(text).total
+}
+
+/** Always-loaded context units: raw token pressure without path folding (matches legacy `countUnits`). */
+export function countContextUnits(text) {
   const prose = text
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
@@ -72,6 +150,9 @@ export function countUnits(text) {
     .match(/[A-Za-z0-9][A-Za-z0-9'’._/-]*/g)
   return (cjk?.length ?? 0) + (latin?.length ?? 0)
 }
+
+/** Legacy alias kept for compatibility; identical to `countContextUnits`. */
+export const countUnits = countContextUnits
 
 /** Candidate GitHub-style heading anchors (strict and loose CJK/punctuation variants). */
 export function headingAnchors(heading) {
