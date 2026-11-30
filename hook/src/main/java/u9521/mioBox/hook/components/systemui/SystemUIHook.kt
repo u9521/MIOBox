@@ -1,6 +1,7 @@
 package u9521.mioBox.hook.components.systemui
 
 import u9521.mioBox.hook.base.AppHook
+import u9521.mioBox.hook.components.systemui.color.SystemUIColorPlugin
 import u9521.mioBox.hook.kernel.FeaturePlugin
 
 /** com.android.systemui hooks. */
@@ -9,8 +10,10 @@ object SystemUIHook : AppHook {
 
     override val plugins: List<FeaturePlugin<*>> = listOf(
         SingleHandModeOffset,
+        SystemUIColorPlugin,
         AospChargingRipple,
         GestureDefaultDigitalAssist,
+        RestoreAospGestureNavigation,
         NoVibrateOnVolumeKeyLongPress,
         ToastSystemAppIcon,
         UnhideClipboardOverlay,

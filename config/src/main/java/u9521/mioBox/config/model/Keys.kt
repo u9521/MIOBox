@@ -126,6 +126,7 @@ object Keys {
 
         // Features (SystemUI process)
         val gestureUseDefaultDigitalAssist by boolKey()
+        val restoreAospGestureNavigation by boolKey()
         val noVibrateVolKeyLongPress by boolKey()
         val unhideClipboardOverlay by boolKey()
         val aospSinglehandmodeAdjust by boolKey()

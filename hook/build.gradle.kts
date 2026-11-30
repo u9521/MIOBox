@@ -25,4 +25,5 @@ dependencies {
     compileOnly(libs.libxposed.api)
     implementation(project(":config"))
     implementation(libs.dexkit)
+    implementation(libs.material.kolor)
 }

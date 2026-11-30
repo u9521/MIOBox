@@ -130,6 +130,7 @@ Target package: `com.android.systemui`
 | Restore Android native clipboard overlay         | Restores the AOSP bottom-left clipboard preview overlay                                             | Instant |
 | Single-hand mode offset adjustment               | Customizes the vertical shift ratio in AOSP one-handed mode                                         | Instant |
 | AOSP wired charging ripple                       | Restores the AOSP wired charging ripple animation (with optional stock lockscreen animation hiding) | Instant |
+| Restore AOSP gesture navigation                  | Disables the OEM full-screen gesture so AOSP owns edge-back/predictive back and restores the four-colour assistant progress animation | Restart SystemUI |
 
 ## Package Installer
 

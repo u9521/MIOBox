@@ -80,6 +80,9 @@ android {
             }
             vcsInfo.include = false
         }
+        debug {
+            applicationIdSuffix = ".debug"
+        }
     }
 
     buildFeatures {

@@ -349,6 +349,11 @@ val scopeSystemUIConfig = buildConfig {
             summary = R.string.gesture_use_default_digital_assist_tips.t,
         )
         switch(
+            key = Keys.SystemUI.restoreAospGestureNavigation,
+            name = R.string.restore_aosp_gesture_navigation.t,
+            summary = R.string.restore_aosp_gesture_navigation_tips.t,
+        )
+        switch(
             key = Keys.SystemUI.noVibrateVolKeyLongPress,
             name = R.string.no_vibrate_vol_key_long_press.t,
             summary = R.string.no_vibrate_vol_key_long_press_tips.t,

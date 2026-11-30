@@ -56,6 +56,8 @@
     <string name="features">特色功能</string>
     <string name="gesture_use_default_digital_assist">手势打开默认数字助理</string>
     <string name="gesture_use_default_digital_assist_tips">手势打开自带语音助手替换为打开默认数字助理</string>
+    <string name="restore_aosp_gesture_navigation">还原 AOSP 手势导航</string>
+    <string name="restore_aosp_gesture_navigation_tips">关闭厂商全屏手势，改由 AOSP 处理边缘返回并恢复返回指示器（预测返回）。重启 SystemUI 后生效。</string>
     <string name="hide_battery_percentage_icon">隐藏电量百分号（%）</string>
     <string name="hide_battery_percentage_icon_summary">仅隐藏电量数字旁的“%”符号，需在系统设置中开启电量百分比外显</string>
     <string name="hide_mobile_data_indicator">隐藏移动数据指示器</string>

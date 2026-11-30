@@ -56,6 +56,8 @@
     <string name="features">Features</string>
     <string name="gesture_use_default_digital_assist">Use default digital assistant for gesture</string>
     <string name="gesture_use_default_digital_assist_tips">Replace the built-in voice assistant with the default digital assistant when using the gesture</string>
+    <string name="restore_aosp_gesture_navigation">Restore AOSP gesture navigation</string>
+    <string name="restore_aosp_gesture_navigation_tips">Disable the OEM full-screen gesture so AOSP handles the edge-back gesture and restores its back indicator (predictive back). Takes effect after SystemUI restarts.</string>
     <string name="hide_battery_percentage_icon">Hide \"%\" in battery percentage</string>
     <string name="hide_battery_percentage_icon_summary">Hides only the \"%\" symbol; requires outside-icon battery percentage enabled in system settings</string>
     <string name="hide_mobile_data_indicator">Hide mobile data indicator</string>
