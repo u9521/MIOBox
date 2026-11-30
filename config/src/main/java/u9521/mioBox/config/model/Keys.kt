@@ -161,6 +161,7 @@ object Keys {
         val funOverrideMaxyearSw by boolKey()
         val funOverrideMaxyear by intKey(2099)
         val forceShowSwipeToAssistantSwitch by boolKey()
+        val wifiShareShowPassword by boolKey()
     }
 
     // ==========================================

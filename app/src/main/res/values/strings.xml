@@ -214,6 +214,8 @@
     <string name="setting_fun_override_maxyear">Override maximum year in time settings</string>
     <string name="setting_fun_override_maxyear_sw">Modify maximum year in time settings</string>
     <string name="setting_fun_override_maxyear_tips">Lifts the 2099 year cap in date settings (dates too far in the future may fail to apply)</string>
+    <string name="setting_wifi_share_show_password">Show password on WLAN share screen</string>
+    <string name="setting_wifi_share_show_password_tips">Show the plaintext password on the System Settings WLAN QR share screen and allow long-press selection and copying</string>
     <string name="settings_backup_module">Backup module settings</string>
     <string name="settings_backup_module_summary">Choose a location to back up module settings</string>
     <string name="settings_restore_module">Restore module settings</string>

@@ -32,6 +32,11 @@ val scopeSettingsConfig = buildConfig {
             name = R.string.setting_force_show_swipe_assistant.t,
             summary = R.string.setting_force_show_swipe_assistant_tips.t,
         )
+        switch(
+            key = Keys.Settings.wifiShareShowPassword,
+            name = R.string.setting_wifi_share_show_password.t,
+            summary = R.string.setting_wifi_share_show_password_tips.t,
+        )
     }
 
     category(

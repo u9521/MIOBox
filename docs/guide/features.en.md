@@ -159,6 +159,7 @@ Target package: `com.android.settings`
 | Disable USB install switch account verification              | Skips account verification when enabling USB installation                                         | Instant |
 | Force show Quick Wake Google Assistant entry                 | Exposes the Quick Wake entry under Practical Assistance to pair with the framework power-key hook | Instant |
 | Modify maximum year in time settings                         | Lifts the year 2099 cap in date/time settings (fun option)                                        | Instant |
+| Show password on WLAN share screen                           | Shows the plaintext password on the System Settings WLAN QR share page and allows long-press selection/copy | Instant |
 
 ## System Update
 

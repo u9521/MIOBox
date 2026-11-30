@@ -13,8 +13,8 @@
 | Android / API                                | Android 16 (API 36)                                                    |
 | 内部构建号（`ro.build.version.incremental`） | `20260813.151005`                                                      |
 | Xposed 框架                                  | LSPosed（libxposed API 102）                                           |
-| 最近测试日期                                 | 2026-11-29                                                             |
-| 总体结论                                     | 共 70 项主功能，70 项正常，0 项失效，0 项待测 |
+| 最近测试日期                                 | 2026-11-30                                                             |
+| 总体结论                                     | 共 71 项主功能，71 项正常，0 项失效，0 项待测 |
 
 ## 反混淆表状态
 
@@ -117,13 +117,14 @@
 
 ### 系统设置（`com.android.settings`）
 
-> 共 3 项（3 项正常，0 项未测）。
+> 共 4 项（4 项正常，0 项未测）。
 
 | 功能项                                   | 状态    | 备注                    |
 |:-----------------------------------------|:--------|:------------------------|
 | 禁用 USB 安装开关账号验证                | ✅ 正常 | 2026-11-28 真机验证通过 |
 | 强制显示「快捷唤醒 Google 语音助手」入口 | ✅ 正常 | 2026-11-29 真机复测通过（含卸载 OEM 助理场景） |
 | 修改时间设置最大年份（含最大年份输入框） | ✅ 正常 | 2026-11-28 真机验证通过 |
+| 特色功能 — WLAN 分享界面显示密码 | ✅ 正常 | 2026-11-30 真机验证通过 |
 
 ### 系统更新（`com.zte.zdm`）
 
@@ -159,5 +160,6 @@
 ## 已知问题与补充说明
 
 - **2026-11-29 复测通过**：「长按电源键启动默认数字助理」「强制显示『快捷唤醒 Google 语音助手』入口（含卸载 OEM 助理场景）」及桌面两项均真机复测通过；对应的 `AssistManagerAdapt` 中和与 halo / 非 halo / `power_button_long_press` 三键同步已生效。
-- **已完成真机验证的作用域**：**系统框架**（`android`，19/19 项正常）、**系统界面**（`com.android.systemui`，33 项）、**应用安装程序**（`com.android.packageinstaller`，3 项）、**系统设置**（`com.android.settings`，3 项）、**系统更新**（`com.zte.zdm`，3 项）、**情景智能推荐**（`com.zte.recommend`，1 项）、**桌面**（`com.zte.mifavor.launcher`，2 项）与**其他系统组件**（`com.android.permissioncontroller`、`com.android.nfc`、`com.zte.cn.doubleapp`、`cn.nubia.filebrowser`，共 6 项），合计 70/70 项正常。
+- **已完成真机验证的作用域**：**系统框架**（`android`，19/19 项正常）、**系统界面**（`com.android.systemui`，33 项）、**应用安装程序**（`com.android.packageinstaller`，3 项）、**系统设置**（`com.android.settings`，4 项）、**系统更新**（`com.zte.zdm`，3 项）、**情景智能推荐**（`com.zte.recommend`，1 项）、**桌面**（`com.zte.mifavor.launcher`，2 项）与**其他系统组件**（`com.android.permissioncontroller`、`com.android.nfc`、`com.zte.cn.doubleapp`、`cn.nubia.filebrowser`，共 6 项），合计 71/71 项正常。
 - **其他已验证修复项**：MTP 共享进程开机挂载、下拉时钟宽度计算，以及系统界面启动期 `AospNotificationStyle`（`deopt_failed`）与 `AutoHideBluetoothIcon`（`Dependency.get` NPE）告警均已真机复测通过。
+- **2026-11-30 新增验证**：系统设置「WLAN 分享界面显示密码」真机验证通过（NX769J / RedMagicOS 11.0.8MR6 / Android 16，WLAN 二维码分享页正常显示明文密码并支持长按选择复制）。

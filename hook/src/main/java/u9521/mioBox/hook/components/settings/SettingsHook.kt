@@ -12,5 +12,6 @@ object SettingsHook : AppHook {
         ForceShowGaShortcutSwitch,
         FunOverrideMaxYear,
         ForceShowSwipeToAssistant,
+        WifiShareShowPassword,
     )
 }

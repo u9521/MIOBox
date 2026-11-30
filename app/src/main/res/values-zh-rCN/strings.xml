@@ -214,6 +214,8 @@
     <string name="setting_fun_override_maxyear">覆盖时间设置最大年份</string>
     <string name="setting_fun_override_maxyear_sw">修改时间设置最大年份</string>
     <string name="setting_fun_override_maxyear_tips">娱乐功能，解除 2099 年上限（年份过大时系统设置可能失败）</string>
+    <string name="setting_wifi_share_show_password">WLAN 分享界面显示密码</string>
+    <string name="setting_wifi_share_show_password_tips">在系统设置的 WLAN 二维码分享页面显示明文密码，并支持长按选择复制</string>
     <string name="settings_backup_module">备份模块设置</string>
     <string name="settings_backup_module_summary">选择一个位置来备份模块设置</string>
     <string name="settings_restore_module">还原模块设置</string>
