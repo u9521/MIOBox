@@ -12,5 +12,6 @@ object LauncherHook : AppHook {
         AllowRemoveMinorsIcon,
         ForceSupportResizeActivity,
         RestoreAssistantGesture,
+        FixPredictiveBackHomeScale,
     )
 }

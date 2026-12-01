@@ -121,6 +121,8 @@
     <string name="launcher_force_support_resize_activity_tips">使桌面认为所有 Activity 均支持小窗，实际能否开启小窗仍受系统框架限制</string>
     <string name="launcher_restore_assistant_gesture">还原底部角落助理手势</string>
     <string name="launcher_restore_assistant_gesture_tips">恢复 AOSP 底部角落上滑呼出默认数字助理；需配合 SystemUI「手势打开默认数字助理」与系统「滑动即可调用助理」开关使用。</string>
+    <string name="launcher_fix_predictive_back_home_scale">修复预测返回桌面后布局保持缩小</string>
+    <string name="launcher_fix_predictive_back_home_scale_tips">提交预测返回到桌面后平滑恢复桌面布局缩放与背景景深，避免停留在缩小状态</string>
     <string name="lockscreen">锁屏</string>
     <string name="lockscreen_allow_adjust_volume">锁屏界面允许调整音量</string>
     <string name="lockscreen_allow_adjust_volume_tips">允许没有音乐在播放的情况下直接在锁屏界面调整音量，熄屏时依然无法直接调整音量</string>

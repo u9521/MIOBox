@@ -121,6 +121,8 @@
     <string name="launcher_force_support_resize_activity_tips">Makes the launcher treat all activities as freeform-capable; actual support still depends on system framework limits</string>
     <string name="launcher_restore_assistant_gesture">Restore bottom-corner assistant gesture</string>
     <string name="launcher_restore_assistant_gesture_tips">Re-enables the AOSP bottom-corner swipe to invoke the default assistant. Pair with the SystemUI "Use default digital assistant" option and the system "Swipe to invoke assistant" switch.</string>
+    <string name="launcher_fix_predictive_back_home_scale">Fix launcher layout staying shrunk after predictive back</string>
+    <string name="launcher_fix_predictive_back_home_scale_tips">Smoothly restores launcher layout scale and background depth after committing a predictive back gesture to Home</string>
     <string name="lockscreen">Lock Screen</string>
     <string name="lockscreen_allow_adjust_volume">Allow volume adjustment on lock screen</string>
     <string name="lockscreen_allow_adjust_volume_tips">Allow adjusting volume directly on the lock screen even when no music is playing; still unavailable when the screen is off</string>

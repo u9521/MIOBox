@@ -36,5 +36,10 @@ val scopeLauncherConfig = buildConfig {
             name = R.string.launcher_restore_assistant_gesture.t,
             summary = R.string.launcher_restore_assistant_gesture_tips.t,
         )
+        switch(
+            key = Keys.Launcher.fixPredictiveBackHomeScale,
+            name = R.string.launcher_fix_predictive_back_home_scale.t,
+            summary = R.string.launcher_fix_predictive_back_home_scale_tips.t,
+        )
     }
 }

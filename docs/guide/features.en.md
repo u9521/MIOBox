@@ -153,6 +153,7 @@ Target package: `com.zte.mifavor.launcher`
 | Spoof all activities as resizable  | Makes the launcher treat all activities as freeform-capable (subject to framework limits)                 | Instant |
 | Show blacklisted apps              | Shows apps hidden by the launcher's built-in blacklist (e.g., Files, DTS Sound, depending on ROM version) | Instant |
 | Restore bottom-corner assistant gesture | Re-enables the AOSP bottom-corner swipe to invoke the default assistant (Android 16 only) | Instant |
+| Fix launcher layout staying shrunk after predictive back | Smoothly restores launcher layout scale and background depth after committing predictive back to Home (Android 16 only) | Instant |
 
 ## Settings
 

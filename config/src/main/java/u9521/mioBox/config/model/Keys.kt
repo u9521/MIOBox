@@ -154,6 +154,7 @@ object Keys {
         val forceShowBlacklistApps by boolKey()
         val allowRemoveMinorsIcon by boolKey()
         val restoreAssistantGesture by boolKey()
+        val fixPredictiveBackHomeScale by boolKey()
     }
 
     // ==========================================
