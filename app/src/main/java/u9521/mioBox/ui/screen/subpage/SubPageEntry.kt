@@ -1,7 +1,6 @@
 package u9521.mioBox.ui.screen.subpage
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -9,7 +8,6 @@ import u9521.mioBox.MIOBoxApp
 import u9521.mioBox.config.model.ConfigNode
 import u9521.mioBox.config.scopes.PLAYGROUND_SCOPE_ID
 import u9521.mioBox.foundation.system.ScopeRestarter
-import u9521.mioBox.ui.config.LocalDexScopePackage
 import u9521.mioBox.ui.nav.BreezeRoute
 import u9521.mioBox.ui.nav.LocalBreezeNavigator
 import u9521.mioBox.ui.screen.help.rememberHelpModeState
@@ -58,18 +56,16 @@ fun SubPageEntry(
         serviceState = if (scopeId == PLAYGROUND_SCOPE_ID) null else serviceState,
     )
 
-    CompositionLocalProvider(LocalDexScopePackage provides scopeInfo?.packageName) {
-        SubPageBreeze(
-            state = state,
-            configTree = host.tree,
-            store = host.store,
-            restart = restart,
-            onConfirmRestart = onConfirmRestart,
-            onBack = { navigator.pop() },
-            onOpenSubPage = { key ->
-                val route = BreezeRoute.SubPage(scopeId = scopeId, subPageNodeKey = key)
-                if (replaceDetail) navigator.replace(route) else navigator.push(route)
-            },
-        )
-    }
+    SubPageBreeze(
+        state = state,
+        configTree = host.tree,
+        store = host.store,
+        restart = restart,
+        onConfirmRestart = onConfirmRestart,
+        onBack = { navigator.pop() },
+        onOpenSubPage = { key ->
+            val route = BreezeRoute.SubPage(scopeId = scopeId, subPageNodeKey = key)
+            if (replaceDetail) navigator.replace(route) else navigator.push(route)
+        },
+    )
 }

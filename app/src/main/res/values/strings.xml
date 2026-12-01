@@ -331,11 +331,11 @@
     <string name="home_dex_state_not_generated">Not generated</string>
     <string name="home_dex_state_not_installed">Not installed</string>
     <string name="dex_sheet_none">No installed scopes require deobfuscation.</string>
-    <string name="dex_sheet_overview">%1$d scopes, %2$d ready.</string>
+    <string name="dex_sheet_overview">%1$d scopes, %2$d ready (format v%3$d).</string>
     <string name="dex_sheet_state">State: %1$s</string>
     <string name="dex_sheet_message">Note: %1$s</string>
     <string name="dex_sheet_version">Version: %1$s (%2$d)</string>
-    <string name="dex_sheet_schema">Schema: f%1$d · pkg #%2$d</string>
+    <string name="dex_sheet_schema">Rule version: v%1$d</string>
     <string name="dex_sheet_updated">Last updated: %1$s</string>
     <string name="dex_sheet_crc">DEX CRC entries: %1$d</string>
     <string name="dex_sheet_queries">Query results</string>

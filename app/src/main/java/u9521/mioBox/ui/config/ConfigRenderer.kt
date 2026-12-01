@@ -63,8 +63,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import u9521.mioBox.config.deobfuscation.DexFeatureKeys
-import u9521.mioBox.config.deobfuscation.DexScopes
 import u9521.mioBox.config.model.ConfigNode
 import u9521.mioBox.config.model.DisplayState
 import u9521.mioBox.config.store.ConfigStore
@@ -145,9 +143,6 @@ private val LocalHighlightedCategoryKey = compositionLocalOf<String?> { null }
 
 /** Current outer-background colour for [LocalHighlightedCategoryKey], or null when idle. */
 private val LocalCategoryHighlightColor = compositionLocalOf<Color?> { null }
-
-/** Package name of the scope currently rendered, used to tint rows whose DexKit query failed. */
-val LocalDexScopePackage = compositionLocalOf<String?> { null }
 
 /** Trailing help affordance used while help mode is on. */
 @Composable
@@ -656,14 +651,8 @@ private fun RowHost(
             // The row components read their radii from composition locals, so the host owns the whole
             // per-position decoration here instead of every row type taking a shapes parameter.
             val shapes = animatedRowShapes(first, last)
-            val scopePkg = LocalDexScopePackage.current
             val depFail = (entry.node as? ConfigNode.Field)?.let { f ->
-                f.sources.any { s ->
-                    DexFeatureKeys.queriesFor(s).any { q ->
-                        val pkg = DexScopes.packageOfQuery(q) ?: scopePkg ?: return@any false
-                        !DexKitRepository.isQueryOk(pkg, q)
-                    }
-                }
+                f.sources.any { DexKitRepository.hasFailedQuery(it) }
             } == true
             val colors = if (depFail) {
                 ListItemDefaults.segmentedColors(

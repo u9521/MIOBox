@@ -331,11 +331,11 @@
     <string name="home_dex_state_not_generated">尚未生成</string>
     <string name="home_dex_state_not_installed">未安装</string>
     <string name="dex_sheet_none">没有需要反混淆的已安装作用域。</string>
-    <string name="dex_sheet_overview">共 %1$d 个作用域，%2$d 个就绪。</string>
+    <string name="dex_sheet_overview">共 %1$d 个作用域，%2$d 个就绪（格式版本 v%3$d）。</string>
     <string name="dex_sheet_state">状态：%1$s</string>
     <string name="dex_sheet_message">备注：%1$s</string>
     <string name="dex_sheet_version">版本：%1$s (%2$d)</string>
-    <string name="dex_sheet_schema">协议版本：f%1$d · pkg #%2$d</string>
+    <string name="dex_sheet_schema">规则版本：v%1$d</string>
     <string name="dex_sheet_updated">上次更新：%1$s</string>
     <string name="dex_sheet_crc">DEX CRC 条目：%1$d</string>
     <string name="dex_sheet_queries">查询结果</string>

@@ -237,11 +237,11 @@ class ProcessRuntime(
     }
 
     private fun projectDex(plugin: FeaturePlugin<*>, dexTable: DexTable?): Map<String, QueryResult?> {
-        val ids = plugin.dexQueries
-        if (ids.isEmpty()) return emptyMap()
-        val map = LinkedHashMap<String, QueryResult?>(ids.size)
-        for (qId in ids) {
-            map[qId] = dexTable?.query(qId)?.takeIf { it.status == QueryStatus.Ok }
+        val queries = plugin.dexQueries
+        if (queries.isEmpty()) return emptyMap()
+        val map = LinkedHashMap<String, QueryResult?>(queries.size)
+        for (q in queries) {
+            map[q.id] = dexTable?.query(q.id)?.takeIf { it.status == QueryStatus.Ok }
         }
         return map
     }

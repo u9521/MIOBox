@@ -5,7 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import u9521.mioBox.config.deobfuscation.DexCrc
 import u9521.mioBox.config.deobfuscation.DexEntryCrc
-import u9521.mioBox.config.deobfuscation.DexScopes
+import u9521.mioBox.hook.dex.DexQueryRegistry
 import u9521.mioBox.config.deobfuscation.DexTable
 import u9521.mioBox.config.deobfuscation.TableValidation
 import u9521.mioBox.hook.base.HookLog
@@ -26,7 +26,7 @@ class RemoteDexTableDataSource(
     private val debounceMs: Long = DEBOUNCE_MS,
     private val onRejected: (TableValidation) -> Unit = {},
 ) : DexTableDataSource {
-    private val spec = DexScopes.specOf(packageName)
+    private val spec = DexQueryRegistry.specOf(packageName)
 
     private val currentCrc: List<DexEntryCrc>? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         val dir = sourceDir ?: return@lazy null

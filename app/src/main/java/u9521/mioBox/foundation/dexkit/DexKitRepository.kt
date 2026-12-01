@@ -5,10 +5,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import u9521.mioBox.R
 import u9521.mioBox.config.deobfuscation.DexCrc
-import u9521.mioBox.config.deobfuscation.DexScopes
 import u9521.mioBox.config.deobfuscation.DexTable
 import u9521.mioBox.config.deobfuscation.QueryStatus
 import u9521.mioBox.config.deobfuscation.TableValidation
+import u9521.mioBox.config.model.PrefKey
+import u9521.mioBox.hook.dex.DexQueryRegistry
 import java.util.concurrent.ConcurrentHashMap
 
 /** Computes per-scope deobfuscation-table status and rebuilds tables. */
@@ -26,6 +27,22 @@ object DexKitRepository {
             tableCache.clear()
         }
 
+    val requiringPackages: List<String>
+        get() = DexQueryRegistry.REQUIRING
+
+    fun hasFailedQuery(key: PrefKey<*>): Boolean = hasFailedQuery(key.name)
+
+    fun hasFailedQuery(keyName: String): Boolean =
+        DexQueryRegistry.queriesFor(keyName).any { !isQueryOk(it.packageName, it.queryId) }
+
+    fun failedQueriesFor(key: PrefKey<*>): List<String> = failedQueriesFor(key.name)
+
+    fun failedQueriesFor(keyName: String): List<String> =
+        DexQueryRegistry.queriesFor(keyName)
+            .filter { !isQueryOk(it.packageName, it.queryId) }
+            .map { it.queryId }
+            .distinct()
+
     fun cachedTable(pkg: String): DexTable? =
         tableCache[pkg] ?: store?.get(pkg)?.also { tableCache[pkg] = it }
 
@@ -39,7 +56,7 @@ object DexKitRepository {
 
     fun refresh(context: Context, store: DexTableStore?) {
         val map = LinkedHashMap<String, DexStatus>()
-        for (pkg in DexScopes.REQUIRING) map[pkg] = compute(context, pkg, store)
+        for (pkg in DexQueryRegistry.REQUIRING) map[pkg] = compute(context, pkg, store)
         _status.value = map
     }
 
@@ -66,7 +83,7 @@ object DexKitRepository {
 
     /** Regenerates every installed scope whose table is missing or stale. */
     fun regenerateNeeded(context: Context, store: DexTableStore?) {
-        for (pkg in DexScopes.REQUIRING) {
+        for (pkg in DexQueryRegistry.REQUIRING) {
             when (compute(context, pkg, store).state) {
                 DexState.NotGenerated, DexState.Stale, DexState.Failed -> regenerate(context, store, pkg)
                 else -> {}
@@ -76,14 +93,14 @@ object DexKitRepository {
 
     /** Force-rebuilds every installed scope's table regardless of its current state. */
     fun regenerateAll(context: Context, store: DexTableStore?) {
-        for (pkg in DexScopes.REQUIRING) {
+        for (pkg in DexQueryRegistry.REQUIRING) {
             if (compute(context, pkg, store).state == DexState.NotInstalled) continue
             regenerate(context, store, pkg)
         }
     }
 
     private fun compute(context: Context, pkg: String, store: DexTableStore?): DexStatus {
-        val spec = DexScopes.specOf(pkg) ?: return DexStatus(
+        val spec = DexQueryRegistry.specOf(pkg) ?: return DexStatus(
             pkg,
             DexState.Failed,
             context.getString(R.string.dex_err_unknown_scope),

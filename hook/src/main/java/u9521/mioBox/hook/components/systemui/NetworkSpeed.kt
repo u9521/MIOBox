@@ -10,8 +10,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams
 import android.widget.TextView
-import u9521.mioBox.config.deobfuscation.DexQueries
 import u9521.mioBox.config.model.Keys
+import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.base.HookHelpers
 import u9521.mioBox.hook.base.HookLog
 import u9521.mioBox.hook.ext.hook
@@ -84,7 +84,7 @@ object NetworkSpeed : FeaturePlugin<NetworkSpeed.Config> {
     )
 
     override val id: String = "NetworkSpeed"
-    override val dexQueries: Set<String> = setOf(DexQueries.SYSTEMUI_NETSPEED_RUNNER)
+    override val dexQueries: Set<DexQuery<*>> = setOf(NetworkSpeedDexQueries.netspeedRunner)
     override val configSpec: ConfigSpec<Config> = object : ConfigSpec<Config> {
         override fun project(snapshot: ConfigSnapshot): Config = Config(
             dualRow = snapshot[Keys.SystemUI.dualRowNetworkSpeed],
@@ -264,7 +264,7 @@ object NetworkSpeed : FeaturePlugin<NetworkSpeed.Config> {
             val pair = synchronized(refreshLock) {
                 if (refreshScopeDisposed || refreshDisposer != null) return
                 val method = postDelayedMethod ?: return
-                val runnerClass = ctx.resolveClassName(DexQueries.SYSTEMUI_NETSPEED_RUNNER)
+                val runnerClass = ctx.resolveClassName(NetworkSpeedDexQueries.netspeedRunner)
                 if (runnerClass == null) {
                     HookLog.w(id, "netspeed_runner_unresolved")
                     return

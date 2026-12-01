@@ -20,11 +20,11 @@
 
 | 目标作用域                         | 查询项                                                           | 状态    | 备注                                                                                      |
 |:-----------------------------------|:-----------------------------------------------------------------|:--------|:------------------------------------------------------------------------------------------|
-| `com.zte.mifavor.launcher`         | `launcher_unhide_blacklist`、`launcher_allow_remove_minors`、`launcher_assist_gate`、`launcher_all_apps_state`、`launcher_state_manager_get_state`、`launcher_state_manager_get_target_state`、`launcher_state_manager_get_stable_state`、`launcher_all_apps_update_colors`、`launcher_all_apps_adapter_style`、`launcher_all_apps_adapter_bind`、`launcher_mfv_utils_sysui_flags`、`launcher_text_shadow_helper`、`launcher_bubble_text_color_field`、`launcher_bubble_text_color_list_field`、`launcher_bubble_text_alpha_field` | ✅ 正常 | `schemaVersion = 5`；`launcher_unhide_blacklist` 2026-11-29 真机实测通过（匹配「显示黑名单应用」）；`launcher_assist_gate` 2026-12-01 真机实测通过（匹配「还原底部角落助理手势」）；新增 12 项抽屉 Scrim 查询 2026-12-01 真机实测通过（匹配「应用抽屉添加 AOSP 风格背景蒙层」） |
-| `com.android.permissioncontroller` | `permctrl_thirdparty_launcher`                                   | ✅ 正常 | `schemaVersion = 2`，2026-11-28 真机实测验证通过（匹配「允许修改第三方启动器为默认」）  |
-| `com.android.systemui`             | `systemui_netspeed_runner_class`                                 | ✅ 正常 | `schemaVersion = 1`，2026-11-28 随系统界面实测验证通过（匹配网速「每秒刷新」Runner 类） |
-| `com.zte.zdm`                      | `zdm_log_http_exec`、`zdm_mo_dispatch`、`zdm_legacy_syncml_send` | ✅ 正常 | `schemaVersion = 1`，2026-11-28 真机实测验证通过（匹配 HTTP 日志、MO 读分派与 SyncML）  |
-| `com.zte.recommend`                | `recommend_wr_icon_limit`                                        | ✅ 正常 | `schemaVersion = 1`，2026-11-28 真机实测验证通过（匹配「解除小窗挂起浮窗图标数量上限」） |
+| `com.zte.mifavor.launcher`         | `launcher_unhide_blacklist`、`launcher_allow_remove_minors`、`launcher_assist_gate`、`launcher_all_apps_state`、`launcher_state_manager_get_state`、`launcher_state_manager_get_target_state`、`launcher_state_manager_get_stable_state`、`launcher_all_apps_update_colors`、`launcher_all_apps_adapter_style`、`launcher_all_apps_adapter_bind`、`launcher_mfv_utils_sysui_flags`、`launcher_text_shadow_helper`、`launcher_bubble_text_color_field`、`launcher_bubble_text_color_list_field`、`launcher_bubble_text_alpha_field` | ✅ 正常 | `schemaVersion = 6`；`launcher_unhide_blacklist` 2026-11-29 真机实测通过（匹配「显示黑名单应用」）；`launcher_assist_gate` 2026-12-01 真机实测通过（匹配「还原底部角落助理手势」）；新增 12 项抽屉 Scrim 查询 2026-12-01 真机实测通过（匹配「应用抽屉添加 AOSP 风格背景蒙层」） |
+| `com.android.permissioncontroller` | `permctrl_thirdparty_launcher`                                   | ✅ 正常 | `schemaVersion = 3`，2026-11-28 真机实测验证通过（匹配「允许修改第三方启动器为默认」）  |
+| `com.android.systemui`             | `systemui_netspeed_runner_class`                                 | ✅ 正常 | `schemaVersion = 2`，2026-11-28 随系统界面实测验证通过（匹配网速「每秒刷新」Runner 类） |
+| `com.zte.zdm`                      | `zdm_log_http_exec`、`zdm_mo_dispatch`、`zdm_legacy_syncml_send` | ✅ 正常 | `schemaVersion = 2`，2026-11-28 真机实测验证通过（匹配 HTTP 日志、MO 读分派与 SyncML）  |
+| `com.zte.recommend`                | `recommend_wr_icon_limit`                                        | ✅ 正常 | `schemaVersion = 2`，2026-11-28 真机实测验证通过（匹配「解除小窗挂起浮窗图标数量上限」） |
 
 ## 分作用域功能测试结果
 
@@ -119,7 +119,7 @@
 | 显示黑名单应用               | ✅ 正常 | 2026-11-29 真机验证通过；依赖 `launcher_unhide_blacklist` |
 | 还原底部角落助理手势 | ✅ 正常 | 2026-12-01 真机验证通过；依赖 `launcher_assist_gate`（仅 Android 16，需配合「手势打开默认数字助理」） |
 | 修复预测返回桌面后布局保持缩小 | ✅ 正常 | 2026-12-01 真机验证通过（仅 Android 16，热重载即时生效） |
-| 应用抽屉添加 AOSP 风格背景蒙层 | ✅ 正常 | 2026-12-01 真机验证通过；依赖 12 项抽屉 Scrim 反混淆查询（`schemaVersion = 5`，仅 Android 16，重启桌面生效；含开/关模糊双档通透度、34dp 模糊与头部下拉退出） |
+| 应用抽屉添加 AOSP 风格背景蒙层 | ✅ 正常 | 2026-12-01 真机验证通过；依赖 12 项抽屉 Scrim 反混淆查询（`schemaVersion = 6`，仅 Android 16，重启桌面生效；含开/关模糊双档通透度、34dp 模糊与头部下拉退出） |
 
 ### 系统设置（`com.android.settings`）
 

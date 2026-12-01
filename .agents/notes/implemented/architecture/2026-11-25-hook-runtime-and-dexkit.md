@@ -15,8 +15,8 @@ Status: implemented
 2. **响应式数据源与 Fail-closed 校验**：
     - [`RemotePrefsDataSource`](../../../../hook/src/main/java/u9521/mioBox/hook/datasource/RemotePrefsDataSource.kt) 与 [`RemoteDexTableDataSource`](../../../../hook/src/main/java/u9521/mioBox/hook/datasource/RemoteDexTableDataSource.kt) 通过 `XposedModule.getRemotePreferences` 注册 `OnSharedPreferenceChangeListener`（250ms 防抖）推流不可变 [`ConfigSnapshot`](../../../../hook/src/main/java/u9521/mioBox/hook/kernel/ConfigContract.kt) 与 `DexTable`。
     - `ConfigSnapshot` 仅暴露 `get(PrefKey<T>)` 强类型读取，禁止调用方覆写默认值。
-    - `DexTable`（`FORMAT_VERSION = 1`）使用标准 JVM `descriptors: List<String>` 与 `QueryKind`；[`DexScopes`](../../../../config/src/main/java/u9521/mioBox/config/deobfuscation/DexScopes.kt) 按包独立维护 `DexPackageSpec(packageName, schemaVersion, queryIds)`。`RemoteDexTableDataSource` 严格执行 **Fail-closed**：格式、包名、schema、`queryIds` 或 `DexCrc` 任一不符即拒绝返回 `null`，并通过进程内单次 Toast 提示。
-3. **纯 JVM 反混淆解析**：`:app` 侧 [`DexGenerator`](../../../../app/src/main/java/u9521/mioBox/foundation/dexkit/DexGenerator.kt) 负责原生扫描（区分 `Ambiguous` 与 `NotFound`）并经 [`DexKitRepository`](../../../../app/src/main/java/u9521/mioBox/foundation/dexkit/DexKitRepository.kt) 缓存写表；`:hook` 仅使用 `libs.dexkit` 的纯 JVM 包装类（`DexClass` / `DexMethod` / `DexField`）与 [`DexResolve`](../../../../hook/src/main/java/u9521/mioBox/hook/base/DexResolve.kt) 三级 ClassLoader 回退反射重建目标， **严禁在宿主进程加载 `libdexkit.so` 或调用 `DexKitBridge`**。
+    - `DexTable`（`FORMAT_VERSION = 1`）使用标准 JVM `descriptors: List<String>` 与 `QueryKind`，并与 `DexPackageSpec(packageName, schemaVersion, queryIds)` 同置 [`DexTable`](../../../../config/src/main/java/u9521/mioBox/config/deobfuscation/DexTable.kt)；各包查询由 [`DexQueryRegistry`](../../../../hook/src/main/java/u9521/mioBox/hook/dex/DexQueryRegistry.kt) 汇总派生（演进详情见 [`2026-12-01-hook-dex-rules-architecture.md`](2026-12-01-hook-dex-rules-architecture.md)）。`RemoteDexTableDataSource` 严格执行 **Fail-closed**：格式、包名、schema、`queryIds` 或 `DexCrc` 任一不符即拒绝返回 `null`，并通过进程内单次 Toast 提示。
+3. **纯 JVM 反混淆解析**：`:app` 侧 [`DexGenerator`](../../../../app/src/main/java/u9521/mioBox/foundation/dexkit/DexGenerator.kt) 负责原生扫描（区分 `Ambiguous` 与 `NotFound`；查询定义已按 [`2026-12-01-hook-dex-rules-architecture.md`](2026-12-01-hook-dex-rules-architecture.md) 下沉至 `:hook` `*DexQueries.kt`）并经 [`DexKitRepository`](../../../../app/src/main/java/u9521/mioBox/foundation/dexkit/DexKitRepository.kt) 缓存写表；`:hook` 运行时仅使用 `libs.dexkit` 的纯 JVM 包装类（`DexClass` / `DexMethod` / `DexField`）与 [`DexResolve`](../../../../hook/src/main/java/u9521/mioBox/hook/base/DexResolve.kt) 三级 ClassLoader 回退反射重建目标， **严禁在宿主进程加载 `libdexkit.so` 或调用 `DexKitBridge.create`**。
 4. **日志与用户提示分离**：[`HookLog`](../../../../hook/src/main/java/u9521/mioBox/hook/base/HookLog.kt) 只提供 `d/i/w/e(scope, msg)`（`MIOBox/<scope>: <msg>`）全英文输出：`INFO` 仅记框架生命周期与显式抓包日志，`DEBUG` 由 `BuildConfig.DEBUG || Keys.Android.debugLog` 热门控；`HookStrings` 仅限宿主 Toast 本地化文本。
 
 ## Alternatives considered
@@ -27,6 +27,6 @@ Status: implemented
 
 ## Consequences
 
-- 新增/修改反混淆查询必须同步对齐 `DexQueries`、`DexScopes`（递增对应包 `schemaVersion`）、`DexFeatureKeys` 与 `DexGenerator`，否则 `RemoteDexTableDataSource` 会 Fail-closed 拒载整表。
-- `:hook` 依赖 `libs.dexkit` 仅供编译期纯 JVM descriptor 解析，R8 会裁剪未用 native 桥接类，代码审查须严防误调 `DexKitBridge`。
+- （已由 [`2026-12-01-hook-dex-rules-architecture.md`](2026-12-01-hook-dex-rules-architecture.md) 演进）反混淆查询已收口至 `:hook` 侧 `*DexQueries.kt` 与 `DexQueryRegistry`，新增/修改查询仍须递增对应 `ScopeDexQuerySet.schemaVersion`，否则 `RemoteDexTableDataSource` 会 Fail-closed 拒载整表。
+- `:hook` 依赖 `libs.dexkit`：查询文件（`hook/dex/`、`*DexQueries.kt`）可使用 `DexKitBridge` 查询 DSL，插件运行时仅用纯 JVM 包装类；两端均严禁加载 `libdexkit.so` 或调用 `DexKitBridge.create`（由 `verify-arch-layers.mjs` 门控）。
 - 通过 `ctx.hook*` / `EffectScope` 登记的 Hook 与副作用由内核统一清理；绕过 `FeatureContext` 直接调 `XposedInterface` 会导致卸载泄漏。

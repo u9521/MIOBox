@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import org.json.JSONObject
 import u9521.mioBox.R
-import u9521.mioBox.config.deobfuscation.DexScopes
+import u9521.mioBox.config.deobfuscation.DexTable
 import u9521.mioBox.config.deobfuscation.QueryStatus
 import u9521.mioBox.foundation.dexkit.DexKitRepository
 import u9521.mioBox.foundation.dexkit.DexState
@@ -51,7 +51,7 @@ internal fun buildDexStatusMarkdown(
         return sb.toString()
     }
     val ready = installed.count { it.state == DexState.Ready }
-    sb.append(context.getString(R.string.dex_sheet_overview, installed.size, ready)).append("\n")
+    sb.append(context.getString(R.string.dex_sheet_overview, installed.size, ready, DexTable.FORMAT_VERSION)).append("\n")
 
     val df = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
     for (s in installed) {
@@ -72,7 +72,6 @@ internal fun buildDexStatusMarkdown(
             sb.append("- ").append(verText).append("\n")
             val schemaText = context.getString(
                 R.string.dex_sheet_schema,
-                table.formatVersion,
                 table.schemaVersion,
             )
             sb.append("- ").append(schemaText).append("\n")
@@ -116,7 +115,7 @@ internal fun buildDexDebugInfo(
     val packages = statuses
         .filter { it.state != DexState.NotInstalled }
         .map { it.packageName }
-        .ifEmpty { DexScopes.REQUIRING }
+        .ifEmpty { DexKitRepository.requiringPackages }
     for (pkg in packages) {
         val table = DexKitRepository.cachedTable(pkg) ?: store?.get(pkg)
         root.put(pkg, table?.let { JSONObject(it.toJson()) } ?: JSONObject.NULL)

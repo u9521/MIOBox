@@ -8,12 +8,10 @@ import android.graphics.Rect
 import android.util.AttributeSet
 import android.util.Pair
 import android.view.MotionEvent
-import u9521.mioBox.config.deobfuscation.DexQueries
 import u9521.mioBox.hook.base.HookHelpers
 import u9521.mioBox.hook.base.HookLog
-import u9521.mioBox.hook.ext.resolveClass
-import u9521.mioBox.hook.ext.resolveField
-import u9521.mioBox.hook.ext.resolveMethod
+import u9521.mioBox.hook.dex.DexQuery
+import u9521.mioBox.hook.ext.resolve
 import u9521.mioBox.hook.kernel.FeatureContext
 import java.lang.reflect.Constructor
 import java.lang.reflect.Field
@@ -97,30 +95,30 @@ internal class DrawerScrimHandles(
 /** Resolves all DexKit and fixed Launcher reflection handles; returns null on required misses. */
 internal fun resolveDrawerScrimHandles(ctx: FeatureContext, logTag: String): DrawerScrimHandles? {
     val cl = ctx.classLoader
-    val allAppsStateCls = ctx.resolveClass(DexQueries.LAUNCHER_ALL_APPS_STATE)
-        ?: return miss(logTag, DexQueries.LAUNCHER_ALL_APPS_STATE)
-    val stateManagerGetState = ctx.resolveMethod(DexQueries.LAUNCHER_STATE_MANAGER_GET_STATE)
-        ?: return miss(logTag, DexQueries.LAUNCHER_STATE_MANAGER_GET_STATE)
-    val stateManagerGetTargetState = ctx.resolveMethod(DexQueries.LAUNCHER_STATE_MANAGER_GET_TARGET_STATE)
-        ?: return miss(logTag, DexQueries.LAUNCHER_STATE_MANAGER_GET_TARGET_STATE)
-    val stateManagerGetStableState = ctx.resolveMethod(DexQueries.LAUNCHER_STATE_MANAGER_GET_STABLE_STATE)
-        ?: return miss(logTag, DexQueries.LAUNCHER_STATE_MANAGER_GET_STABLE_STATE)
-    val allAppsUpdateColors = ctx.resolveMethod(DexQueries.LAUNCHER_ALL_APPS_UPDATE_COLORS)
-        ?: return miss(logTag, DexQueries.LAUNCHER_ALL_APPS_UPDATE_COLORS)
-    val adapterStyleMethod = ctx.resolveMethod(DexQueries.LAUNCHER_ALL_APPS_ADAPTER_STYLE)
-        ?: return miss(logTag, DexQueries.LAUNCHER_ALL_APPS_ADAPTER_STYLE)
-    val adapterBindMethod = ctx.resolveMethod(DexQueries.LAUNCHER_ALL_APPS_ADAPTER_BIND)
-        ?: return miss(logTag, DexQueries.LAUNCHER_ALL_APPS_ADAPTER_BIND)
-    val mfvUtilsSysuiFlags = ctx.resolveMethod(DexQueries.LAUNCHER_MFV_UTILS_SYSUI_FLAGS)
-        ?: return miss(logTag, DexQueries.LAUNCHER_MFV_UTILS_SYSUI_FLAGS)
-    val textShadowHelper = ctx.resolveMethod(DexQueries.LAUNCHER_TEXT_SHADOW_HELPER)
-        ?: return miss(logTag, DexQueries.LAUNCHER_TEXT_SHADOW_HELPER)
-    val bubbleTextColorField = ctx.resolveField(DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_FIELD)
-        ?: return miss(logTag, DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_FIELD)
-    val bubbleTextColorListField = ctx.resolveField(DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_LIST_FIELD)
-        ?: return miss(logTag, DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_LIST_FIELD)
-    val bubbleTextAlphaField = ctx.resolveField(DexQueries.LAUNCHER_BUBBLE_TEXT_ALPHA_FIELD)
-        ?: return miss(logTag, DexQueries.LAUNCHER_BUBBLE_TEXT_ALPHA_FIELD)
+    val allAppsStateCls = ctx.resolve(DrawerScrimDexQueries.allAppsState)
+        ?: return miss(logTag, DrawerScrimDexQueries.allAppsState)
+    val stateManagerGetState = ctx.resolve(DrawerScrimDexQueries.stateManagerGetState)
+        ?: return miss(logTag, DrawerScrimDexQueries.stateManagerGetState)
+    val stateManagerGetTargetState = ctx.resolve(DrawerScrimDexQueries.stateManagerGetTargetState)
+        ?: return miss(logTag, DrawerScrimDexQueries.stateManagerGetTargetState)
+    val stateManagerGetStableState = ctx.resolve(DrawerScrimDexQueries.stateManagerGetStableState)
+        ?: return miss(logTag, DrawerScrimDexQueries.stateManagerGetStableState)
+    val allAppsUpdateColors = ctx.resolve(DrawerScrimDexQueries.allAppsUpdateColors)
+        ?: return miss(logTag, DrawerScrimDexQueries.allAppsUpdateColors)
+    val adapterStyleMethod = ctx.resolve(DrawerScrimDexQueries.allAppsAdapterStyle)
+        ?: return miss(logTag, DrawerScrimDexQueries.allAppsAdapterStyle)
+    val adapterBindMethod = ctx.resolve(DrawerScrimDexQueries.allAppsAdapterBind)
+        ?: return miss(logTag, DrawerScrimDexQueries.allAppsAdapterBind)
+    val mfvUtilsSysuiFlags = ctx.resolve(DrawerScrimDexQueries.mfvUtilsSysuiFlags)
+        ?: return miss(logTag, DrawerScrimDexQueries.mfvUtilsSysuiFlags)
+    val textShadowHelper = ctx.resolve(DrawerScrimDexQueries.textShadowHelper)
+        ?: return miss(logTag, DrawerScrimDexQueries.textShadowHelper)
+    val bubbleTextColorField = ctx.resolve(DrawerScrimDexQueries.bubbleTextColorField)
+        ?: return miss(logTag, DrawerScrimDexQueries.bubbleTextColorField)
+    val bubbleTextColorListField = ctx.resolve(DrawerScrimDexQueries.bubbleTextColorListField)
+        ?: return miss(logTag, DrawerScrimDexQueries.bubbleTextColorListField)
+    val bubbleTextAlphaField = ctx.resolve(DrawerScrimDexQueries.bubbleTextAlphaField)
+        ?: return miss(logTag, DrawerScrimDexQueries.bubbleTextAlphaField)
 
     val shelfScrimCls = HookHelpers.clazz(cl, CLASS_SHELF_SCRIM_VIEW)
         ?: return missClass(logTag, CLASS_SHELF_SCRIM_VIEW)
@@ -260,8 +258,8 @@ internal fun resolveDrawerScrimHandles(ctx: FeatureContext, logTag: String): Dra
     )
 }
 
-private fun <T> miss(logTag: String, queryId: String): T? {
-    HookLog.w(logTag, "target_miss query=$queryId")
+private fun <T> miss(logTag: String, query: DexQuery<*>): T? {
+    HookLog.w(logTag, "target_miss query=${query.id}")
     return null
 }
 

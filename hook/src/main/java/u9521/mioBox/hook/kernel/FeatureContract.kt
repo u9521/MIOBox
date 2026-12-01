@@ -1,6 +1,7 @@
 package u9521.mioBox.hook.kernel
 
 import io.github.libxposed.api.XposedInterface
+import u9521.mioBox.hook.dex.DexQuery
 
 /** Idempotent cleanup handle; repeated calls have no effect after the first. */
 fun interface Disposer {
@@ -35,8 +36,8 @@ interface FeaturePlugin<C : Any> {
     val reloadPolicy: ReloadPolicy get() = ReloadPolicy.HOT
     val configSpec: ConfigSpec<C>
 
-    /** Deobfuscation query IDs subscribed by this plugin; updates trigger runtime reconciliation. */
-    val dexQueries: Set<String> get() = emptySet()
+    /** Deobfuscation queries subscribed by this plugin; updates trigger runtime reconciliation. */
+    val dexQueries: Set<DexQuery<*>> get() = emptySet()
     fun isEnabled(config: C): Boolean
     fun apply(ctx: FeatureContext, config: ReadOnlySignal<C>)
 }

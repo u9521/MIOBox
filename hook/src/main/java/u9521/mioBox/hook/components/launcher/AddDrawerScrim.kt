@@ -7,10 +7,10 @@ import android.graphics.Rect
 import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
-import u9521.mioBox.config.deobfuscation.DexQueries
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.Deopt
 import u9521.mioBox.hook.components.launcher.drawerscrim.CLASS_SHELF_SCRIM_VIEW
+import u9521.mioBox.hook.components.launcher.drawerscrim.DrawerScrimDexQueries
 import u9521.mioBox.hook.components.launcher.drawerscrim.DrawerForegroundStyler
 import u9521.mioBox.hook.components.launcher.drawerscrim.DrawerScrimHandles
 import u9521.mioBox.hook.components.launcher.drawerscrim.DrawerScrimPalette
@@ -23,6 +23,7 @@ import u9521.mioBox.hook.kernel.ConfigSpec
 import u9521.mioBox.hook.kernel.FeatureContext
 import u9521.mioBox.hook.kernel.FeaturePlugin
 import u9521.mioBox.hook.kernel.KeyedConfigSpec
+import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.kernel.ReadOnlySignal
 import u9521.mioBox.hook.kernel.ReloadPolicy
 
@@ -37,20 +38,7 @@ object AddDrawerScrim : FeaturePlugin<ConfigSnapshot> {
     override val id: String = "AddDrawerScrim"
     override val reloadPolicy: ReloadPolicy = ReloadPolicy.RESTART_HOST
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.Launcher.addDrawerScrim)
-    override val dexQueries: Set<String> = setOf(
-        DexQueries.LAUNCHER_ALL_APPS_STATE,
-        DexQueries.LAUNCHER_STATE_MANAGER_GET_STATE,
-        DexQueries.LAUNCHER_STATE_MANAGER_GET_TARGET_STATE,
-        DexQueries.LAUNCHER_STATE_MANAGER_GET_STABLE_STATE,
-        DexQueries.LAUNCHER_ALL_APPS_UPDATE_COLORS,
-        DexQueries.LAUNCHER_ALL_APPS_ADAPTER_STYLE,
-        DexQueries.LAUNCHER_ALL_APPS_ADAPTER_BIND,
-        DexQueries.LAUNCHER_MFV_UTILS_SYSUI_FLAGS,
-        DexQueries.LAUNCHER_TEXT_SHADOW_HELPER,
-        DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_FIELD,
-        DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_LIST_FIELD,
-        DexQueries.LAUNCHER_BUBBLE_TEXT_ALPHA_FIELD,
-    )
+    override val dexQueries: Set<DexQuery<*>> = DrawerScrimDexQueries.all
 
     override fun isEnabled(config: ConfigSnapshot): Boolean = config[Keys.Launcher.addDrawerScrim]
 

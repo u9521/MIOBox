@@ -13,11 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import u9521.mioBox.config.deobfuscation.DexFeatureKeys
-import u9521.mioBox.config.deobfuscation.DexScopes
 import u9521.mioBox.config.help.toHelpMarkdown
 import u9521.mioBox.config.model.ConfigNode
-import u9521.mioBox.config.scopes.allScopes
 import u9521.mioBox.config.tree.ConfigTree
 import u9521.mioBox.foundation.dexkit.DexKitRepository
 import u9521.mioBox.ui.component.breeze.markdown.LazyMarkdownContent
@@ -48,20 +45,12 @@ fun HelpSheet(
     val dexStatuses by DexKitRepository.status.collectAsStateWithLifecycle()
 
     val failedDexQueries = remember(target, dexStatuses) {
-        val scopePkg = configTree.scopeOf(target.key)?.let { scopeId ->
-            allScopes.firstOrNull { it.scopeId == scopeId }?.packageName?.ifEmpty { null }
-        }
         val keys = when (target) {
             is ConfigNode.Field -> target.sources
             is ConfigNode.SubPage -> listOfNotNull(target.switchKey)
             is ConfigNode.Category -> emptyList()
         }
-        keys.flatMap { DexFeatureKeys.queriesFor(it) }
-            .distinct()
-            .filter { queryId ->
-                val pkg = DexScopes.packageOfQuery(queryId) ?: scopePkg ?: return@filter false
-                !DexKitRepository.isQueryOk(pkg, queryId)
-            }
+        keys.flatMap { DexKitRepository.failedQueriesFor(it) }.distinct()
     }
 
     BreezeOverlaySheet(

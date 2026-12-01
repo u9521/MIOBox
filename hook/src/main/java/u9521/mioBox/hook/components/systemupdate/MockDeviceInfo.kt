@@ -1,19 +1,17 @@
 package u9521.mioBox.hook.components.systemupdate
 
-import u9521.mioBox.config.deobfuscation.DexQueries
 import u9521.mioBox.config.model.BoolKey
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.config.model.StringKey
-import u9521.mioBox.hook.base.DexResolve
 import u9521.mioBox.hook.base.HookLog
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.MOCK_HOOK_PRIORITY
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.formatFieldForLog
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.invokeNoArg
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.invokeOneArg
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.maskImeiValue
+import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.ext.hook
-import u9521.mioBox.hook.ext.query
-import u9521.mioBox.hook.ext.resolveMethod
+import u9521.mioBox.hook.ext.resolve
 import u9521.mioBox.hook.kernel.ConfigSnapshot
 import u9521.mioBox.hook.kernel.ConfigSpec
 import u9521.mioBox.hook.kernel.FeatureContext
@@ -35,9 +33,9 @@ object MockDeviceInfo : FeaturePlugin<MockDeviceInfo.Config> {
     )
 
     override val id: String = "MockDeviceInfo"
-    override val dexQueries: Set<String> = setOf(
-        DexQueries.ZDM_MO_DISPATCH,
-        DexQueries.ZDM_LEGACY_SYNCML_SEND,
+    override val dexQueries: Set<DexQuery<*>> = setOf(
+        ZdmDexQueries.moDispatch,
+        ZdmDexQueries.legacySyncmlSend,
     )
 
     private class Fld(val sw: BoolKey, val vk: StringKey)
@@ -77,32 +75,27 @@ object MockDeviceInfo : FeaturePlugin<MockDeviceInfo.Config> {
     override fun isEnabled(config: Config): Boolean = config.overrides.isNotEmpty()
 
     override fun apply(ctx: FeatureContext, config: ReadOnlySignal<Config>) {
-        val moQuery = ctx.query(DexQueries.ZDM_MO_DISPATCH)
-        if (moQuery == null) {
-            HookLog.w("MockDeviceInfo", "query_missing id=${DexQueries.ZDM_MO_DISPATCH}")
+        val moMethods = ctx.resolve(ZdmDexQueries.moDispatch)
+        if (moMethods.isEmpty()) {
+            HookLog.w("MockDeviceInfo", "query_missing id=${ZdmDexQueries.moDispatch.id}")
         } else {
             HookLog.d(
                 "MockDeviceInfo",
-                "query_loaded id=${DexQueries.ZDM_MO_DISPATCH} descriptors=${moQuery.descriptors.size}",
+                "query_loaded id=${ZdmDexQueries.moDispatch.id} methods=${moMethods.size}",
             )
-            moQuery.descriptors.forEach { desc ->
-                val m = DexResolve.method(ctx, desc)
-                if (m != null) {
-                    HookLog.d("MockDeviceInfo", "hook_target target=$desc")
-                    hookMo(ctx, config, m)
-                } else {
-                    HookLog.w("MockDeviceInfo", "hook_target_missing target=$desc")
-                }
+            moMethods.forEach { m ->
+                HookLog.d("MockDeviceInfo", "hook_target target=${m.declaringClass.name}#${m.name}")
+                hookMo(ctx, config, m)
             }
         }
 
-        val legacySend = ctx.resolveMethod(DexQueries.ZDM_LEGACY_SYNCML_SEND)
+        val legacySend = ctx.resolve(ZdmDexQueries.legacySyncmlSend)
         if (legacySend == null) {
-            HookLog.w("MockDeviceInfo", "query_missing id=${DexQueries.ZDM_LEGACY_SYNCML_SEND}")
+            HookLog.w("MockDeviceInfo", "query_missing id=${ZdmDexQueries.legacySyncmlSend.id}")
         } else {
             HookLog.d(
                 "MockDeviceInfo",
-                "hook_target query=${DexQueries.ZDM_LEGACY_SYNCML_SEND} target=${legacySend.declaringClass.name}#${legacySend.name}",
+                "hook_target query=${ZdmDexQueries.legacySyncmlSend.id} target=${legacySend.declaringClass.name}#${legacySend.name}",
             )
             hookLegacySyncMl(ctx, config, legacySend)
         }

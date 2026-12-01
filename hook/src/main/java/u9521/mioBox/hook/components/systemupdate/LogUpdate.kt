@@ -1,14 +1,14 @@
 package u9521.mioBox.hook.components.systemupdate
 
-import u9521.mioBox.config.deobfuscation.DexQueries
 import u9521.mioBox.config.model.Keys
+import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.base.HookLog
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.LOG_HOOK_PRIORITY
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.marshalSyncMlXml
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.sanitizeSyncMlPayload
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.summarizeSyncMl
 import u9521.mioBox.hook.ext.hook
-import u9521.mioBox.hook.ext.resolveMethod
+import u9521.mioBox.hook.ext.resolve
 import u9521.mioBox.hook.kernel.ConfigSnapshot
 import u9521.mioBox.hook.kernel.ConfigSpec
 import u9521.mioBox.hook.kernel.FeatureContext
@@ -21,9 +21,9 @@ object LogUpdate : FeaturePlugin<LogUpdate.Config> {
     data class Config(val enabled: Boolean)
 
     override val id: String = "LogUpdate"
-    override val dexQueries: Set<String> = setOf(
-        DexQueries.ZDM_LOG_HTTP_EXEC,
-        DexQueries.ZDM_LEGACY_SYNCML_SEND,
+    override val dexQueries: Set<DexQuery<*>> = setOf(
+        ZdmDexQueries.logHttpExec,
+        ZdmDexQueries.legacySyncmlSend,
     )
     override val configSpec: ConfigSpec<Config> = object : ConfigSpec<Config> {
         override fun project(snapshot: ConfigSnapshot): Config =
@@ -35,9 +35,9 @@ object LogUpdate : FeaturePlugin<LogUpdate.Config> {
     override fun apply(ctx: FeatureContext, config: ReadOnlySignal<Config>) {
         if (!config.value.enabled) return
 
-        val httpExec = ctx.resolveMethod(DexQueries.ZDM_LOG_HTTP_EXEC)
+        val httpExec = ctx.resolve(ZdmDexQueries.logHttpExec)
         if (httpExec == null) {
-            HookLog.w("LogUpdate", "target_missing query=${DexQueries.ZDM_LOG_HTTP_EXEC}")
+            HookLog.w("LogUpdate", "target_missing query=${ZdmDexQueries.logHttpExec.id}")
         } else {
             ctx.hook(httpExec).intercept { chain ->
                 val r = chain.proceed()
@@ -46,9 +46,9 @@ object LogUpdate : FeaturePlugin<LogUpdate.Config> {
             }
         }
 
-        val legacySend = ctx.resolveMethod(DexQueries.ZDM_LEGACY_SYNCML_SEND)
+        val legacySend = ctx.resolve(ZdmDexQueries.legacySyncmlSend)
         if (legacySend == null) {
-            HookLog.w("LogUpdate", "target_missing query=${DexQueries.ZDM_LEGACY_SYNCML_SEND}")
+            HookLog.w("LogUpdate", "target_missing query=${ZdmDexQueries.legacySyncmlSend.id}")
         } else {
             hookLegacySyncMl(ctx, legacySend)
         }

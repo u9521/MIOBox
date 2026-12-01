@@ -24,6 +24,14 @@ data class QueryResult(
 
 data class PkgVersion(val versionName: String, val versionCode: Long, val lastUpdateTime: Long)
 
+/** Per-package deobfuscation schema version and expected query IDs. */
+data class DexPackageSpec(
+    val packageName: String,
+    /** Bump only this package's version when its query matchers change. */
+    val schemaVersion: Int,
+    val queryIds: Set<String>,
+)
+
 /** Precomputed deobfuscation result for one target package. */
 data class DexTable(
     val formatVersion: Int,

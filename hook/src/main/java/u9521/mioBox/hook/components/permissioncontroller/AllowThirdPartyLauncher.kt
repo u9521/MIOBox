@@ -1,11 +1,11 @@
 package u9521.mioBox.hook.components.permissioncontroller
 
-import u9521.mioBox.config.deobfuscation.DexQueries
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.HookHelpers
 import u9521.mioBox.hook.base.HookLog
+import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.ext.hook
-import u9521.mioBox.hook.ext.resolveMethod
+import u9521.mioBox.hook.ext.resolve
 import u9521.mioBox.hook.kernel.ConfigSnapshot
 import u9521.mioBox.hook.kernel.ConfigSpec
 import u9521.mioBox.hook.kernel.FeatureContext
@@ -17,7 +17,7 @@ import u9521.mioBox.hook.kernel.ReadOnlySignal
 object AllowThirdPartyLauncher : FeaturePlugin<ConfigSnapshot> {
     override val id: String = "AllowThirdPartyLauncher"
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.Other.allowThirdpartyLauncher)
-    override val dexQueries: Set<String> = setOf(DexQueries.PERMCTRL_THIRDPARTY_LAUNCHER)
+    override val dexQueries: Set<DexQuery<*>> = setOf(ThirdPartyLauncherDexQueries.thirdPartyLauncher)
 
     private const val ROLE_HOME = "android.app.role.HOME"
     private const val DEFAULT_APP_CHILD_FRAGMENT =
@@ -30,7 +30,7 @@ object AllowThirdPartyLauncher : FeaturePlugin<ConfigSnapshot> {
 
     override fun apply(ctx: FeatureContext, config: ReadOnlySignal<ConfigSnapshot>) {
         if (!config.value[Keys.Other.allowThirdpartyLauncher]) return
-        val m = ctx.resolveMethod(DexQueries.PERMCTRL_THIRDPARTY_LAUNCHER) ?: return
+        val m = ctx.resolve(ThirdPartyLauncherDexQueries.thirdPartyLauncher) ?: return
 
         val inHomeList = ThreadLocal<Boolean>()
         val cl = ctx.classLoader

@@ -1,12 +1,12 @@
 package u9521.mioBox.hook.components.launcher
 
-import u9521.mioBox.config.deobfuscation.DexQueries
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.Deopt
 import u9521.mioBox.hook.base.HookLog
+import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.ext.hook
+import u9521.mioBox.hook.ext.resolve
 import u9521.mioBox.hook.ext.resolveClassName
-import u9521.mioBox.hook.ext.resolveMethod
 import u9521.mioBox.hook.kernel.ConfigSnapshot
 import u9521.mioBox.hook.kernel.ConfigSpec
 import u9521.mioBox.hook.kernel.FeatureContext
@@ -24,7 +24,7 @@ import u9521.mioBox.hook.kernel.ReadOnlySignal
 object RestoreAssistantGesture : FeaturePlugin<ConfigSnapshot> {
     override val id: String = "RestoreAssistantGesture"
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.Launcher.restoreAssistantGesture)
-    override val dexQueries: Set<String> = setOf(DexQueries.LAUNCHER_ASSIST_GATE)
+    override val dexQueries: Set<DexQuery<*>> = setOf(LauncherCoreDexQueries.assistGate)
 
     override fun isEnabled(config: ConfigSnapshot): Boolean = config[Keys.Launcher.restoreAssistantGesture]
 
@@ -33,11 +33,11 @@ object RestoreAssistantGesture : FeaturePlugin<ConfigSnapshot> {
         val cl = ctx.classLoader
         // The gate method is tiny and gets inlined into its caller; deopt both so the hook stays observable.
         Deopt.methods(ctx.module, cl, "com.android.quickstep.RecentsAnimationDeviceState", "canTriggerAssistantAction")
-        ctx.resolveClassName(DexQueries.LAUNCHER_ASSIST_GATE)?.let { Deopt.all(ctx.module, cl, it) }
-        ctx.resolveMethod(DexQueries.LAUNCHER_ASSIST_GATE)?.let { m ->
+        ctx.resolveClassName(LauncherCoreDexQueries.assistGate)?.let { Deopt.all(ctx.module, cl, it) }
+        ctx.resolve(LauncherCoreDexQueries.assistGate)?.let { m ->
             ctx.hook(m).intercept { chain ->
                 if (config.value[Keys.Launcher.restoreAssistantGesture]) true else chain.proceed()
             }
-        } ?: HookLog.w(id, "target_method_miss query=${DexQueries.LAUNCHER_ASSIST_GATE}")
+        } ?: HookLog.w(id, "target_method_miss query=${LauncherCoreDexQueries.assistGate.id}")
     }
 }

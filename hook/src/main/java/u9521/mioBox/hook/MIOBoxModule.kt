@@ -6,7 +6,7 @@ import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam
 import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam
 import io.github.libxposed.api.XposedModuleInterface.SystemServerStartingParam
 import u9521.mioBox.config.PrefsGroups
-import u9521.mioBox.config.deobfuscation.DexScopes
+import u9521.mioBox.hook.dex.DexQueryRegistry
 import u9521.mioBox.config.deobfuscation.TableValidation
 import u9521.mioBox.config.i18n.HookStrings
 import u9521.mioBox.config.model.Keys
@@ -64,7 +64,7 @@ class MIOBoxModule : XposedModule() {
         val dataSource = RemotePrefsDataSource(configPrefs, pkg)
         HookLog.updateDebug(dataSource.loadInitial()[Keys.Android.debugLog])
 
-        val dexTableSource = if (DexScopes.specOf(pkg) != null) {
+        val dexTableSource = if (DexQueryRegistry.specOf(pkg) != null) {
             val dexPrefs = runCatching { getRemotePreferences(PrefsGroups.DEX_TABLE) }
                 .onFailure { HookLog.w("dex", "dex_prefs_unavailable pkg=$pkg", it) }
                 .getOrNull()

@@ -32,7 +32,7 @@ description: 新增或更新 MIOBox 的设备兼容性实测报告与机型索�
     - Xposed 框架（含 libxposed API 版本）
     - 最近测试日期（`YYYY-MM-DD`）
     - 总体结论
-2. `## 反混淆表状态` — 对齐 [DexScopes.kt](../../../config/src/main/java/u9521/mioBox/config/deobfuscation/DexScopes.kt) 中的 `DexScopes.REQUIRING` 全部包，列出目标作用域、查询项、状态与备注。
+2. `## 反混淆表状态` — 对齐 [DexQueryRegistry.kt](../../../hook/src/main/java/u9521/mioBox/hook/dex/DexQueryRegistry.kt) 中 [`DexQueryRegistry`](../../../hook/src/main/java/u9521/mioBox/hook/dex/DexQueryRegistry.kt) 注册的全部目标包，列出目标作用域、查询项、状态与备注。
 3. `## 分作用域功能测试结果` — 按 [ScopeRegistry.kt](../../../app/src/main/java/u9521/mioBox/config/scopes/ScopeRegistry.kt) 与 `com.zte.recommend` 分 H3 小节，逐项列出各主开关/独立功能（子参数如滑块/输入框可归入所属主功能行说明），每节用 `| 功能项 | 状态 | 备注 |` 表格记录。
 4. `## 已知问题与补充说明` — 记录异常现象、生效边界或待补测说明；无异常写「暂无」。
 

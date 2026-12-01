@@ -55,7 +55,7 @@ Covers: `:config`, `app/.../config/`, `app/.../ui/config/`, `app/.../ui/screen/{
 
 1. **标题与摘要**：节点名称与 `summary` 引文。
 2. **状态表**：当前值、默认值、生效方式与子项数量。
-3. **活动告警**：展示 `DisplayCondition.describe` 给出的禁用原因；同时通过 [`DexFeatureKeys`](../../config/src/main/java/u9521/mioBox/config/deobfuscation/DexFeatureKeys.kt) 查询关联 `dexQueries` 在 [`DexKitRepository`](../../app/src/main/java/u9521/mioBox/foundation/dexkit/DexKitRepository.kt) 中的状态，若有查询未就绪则自动插入告警。
+3. **活动告警**：展示 `DisplayCondition.describe` 给出的禁用原因；同时通过 [`DexKitRepository`](../../app/src/main/java/u9521/mioBox/foundation/dexkit/DexKitRepository.kt)（经 `hasFailedQuery` / `failedQueriesFor` 读取查询与 `PrefKey` 关联）查询功能所依赖反混淆查询的状态，若有查询未就绪则自动插入告警。
 4. **补充说明**：可选 `NodeMeta.helpNote` 正文。
 5. **技术详情页脚**：所属 `scopeId`、存储 `PrefKey` 名、祖先路径及可一键复制的 `miobox://` URL Scheme 代码块。
 
