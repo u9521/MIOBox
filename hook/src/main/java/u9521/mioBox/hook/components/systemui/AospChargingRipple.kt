@@ -1,7 +1,6 @@
 package u9521.mioBox.hook.components.systemui
 
 import android.content.Context
-import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
@@ -11,6 +10,7 @@ import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.Deopt
 import u9521.mioBox.hook.base.HookHelpers
 import u9521.mioBox.hook.base.HookLog
+import u9521.mioBox.hook.components.systemui.color.SystemUIColor
 import u9521.mioBox.hook.ext.hook
 import u9521.mioBox.hook.kernel.ConfigSnapshot
 import u9521.mioBox.hook.kernel.ConfigSpec
@@ -220,7 +220,7 @@ object AospChargingRipple : FeaturePlugin<AospChargingRipple.Config> {
             HookLog.w(id, "method_missing target=$CHARGING_FEATURE_CLASS#shouldShowMagicView")
         }
 
-        // Hook 7: Override updateRippleColor() to resolve system accent dynamically instead of #03DAC6.
+        // Hook 7: Override updateRippleColor() to use the SystemUIColor accent instead of #03DAC6.
         val updateRippleColorMethod = HookHelpers.method(cl, CONTROLLER_CLASS, "updateRippleColor")
             ?: HookHelpers.methodsNamed(cl, CONTROLLER_CLASS, "updateRippleColor")
                 .firstOrNull { it.parameterCount == 0 }
@@ -296,16 +296,8 @@ object AospChargingRipple : FeaturePlugin<AospChargingRipple.Config> {
     }
 
     private fun applyDynamicRippleColor(controller: Any): Boolean = runCatching {
-        val context = HookHelpers.getField(controller, "context") as? Context ?: return@runCatching false
         val rippleView = HookHelpers.getField(controller, "rippleView") ?: return@runCatching false
-        val isNight = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-        val colorRes = if (isNight) {
-            android.R.color.system_accent1_100
-        } else {
-            android.R.color.system_accent1_600
-        }
-        val accentColor = context.getColor(colorRes)
+        val accentColor = SystemUIColor.auto.primary
         val setColorMethod = findMethod(
             rippleView.javaClass,
             "setColor",
