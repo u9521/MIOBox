@@ -17,6 +17,7 @@ object AndroidHook : AppHook {
         RestoreNativeShareSheet,
         RemoveWindowReplyAppRestriction,
         RemoveWindowReplyCountRestriction,
+        EnableAospPip2Server,
         VolumeSteps,
         KeepWlanInAirplaneMode,
         WlanCountryCode,

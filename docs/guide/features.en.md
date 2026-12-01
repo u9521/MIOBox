@@ -131,6 +131,7 @@ Target package: `com.android.systemui`
 | Single-hand mode offset adjustment               | Customizes the vertical shift ratio in AOSP one-handed mode                                         | Instant |
 | AOSP wired charging ripple                       | Restores the AOSP wired charging ripple animation (with optional stock lockscreen animation hiding) | Instant |
 | Restore AOSP gesture navigation                  | Disables the OEM full-screen gesture so AOSP owns edge-back/predictive back and restores the four-colour assistant progress animation | Restart SystemUI |
+| Force AOSP PiP2 implementation                   | Enables AOSP PiP2 in both processes and restores native picture-in-picture style and behavior (including menu sizing and drag-to-dismiss) | Reboot required |
 
 ## Package Installer
 

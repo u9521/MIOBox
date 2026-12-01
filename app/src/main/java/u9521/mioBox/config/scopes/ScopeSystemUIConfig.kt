@@ -354,6 +354,15 @@ val scopeSystemUIConfig = buildConfig {
             summary = R.string.restore_aosp_gesture_navigation_tips.t,
         )
         switch(
+            key = Keys.SystemUI.enableAospPip2,
+            name = R.string.enable_aosp_pip2.t,
+            summary = R.string.enable_aosp_pip2_summary.t,
+            meta = NodeMeta(
+                applyEffect = ApplyEffect.RestartDevice,
+                helpNote = R.string.help_note_enable_aosp_pip2.t,
+            ),
+        )
+        switch(
             key = Keys.SystemUI.noVibrateVolKeyLongPress,
             name = R.string.no_vibrate_vol_key_long_press.t,
             summary = R.string.no_vibrate_vol_key_long_press_tips.t,

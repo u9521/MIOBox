@@ -125,6 +125,7 @@ object Keys {
         val aospIconSizeDp by intKey(16)
 
         // Features (SystemUI process)
+        val enableAospPip2 by boolKey()
         val gestureUseDefaultDigitalAssist by boolKey()
         val restoreAospGestureNavigation by boolKey()
         val noVibrateVolKeyLongPress by boolKey()

@@ -58,6 +58,9 @@
     <string name="gesture_use_default_digital_assist_tips">Replace the built-in voice assistant with the default digital assistant when using the gesture</string>
     <string name="restore_aosp_gesture_navigation">Restore AOSP gesture navigation</string>
     <string name="restore_aosp_gesture_navigation_tips">Disable the OEM full-screen gesture so AOSP handles the edge-back gesture and restores its back indicator (predictive back). Takes effect after SystemUI restarts.</string>
+    <string name="enable_aosp_pip2">Force AOSP PiP2 implementation</string>
+    <string name="enable_aosp_pip2_summary">Force the dual-process AOSP PiP2 implementation and restore AOSP picture-in-picture style and behavior (including menu sizing and drag-to-dismiss)</string>
+    <string name="help_note_enable_aosp_pip2">Dual-process switch. In LSPosed, enable both the System Framework (android) and System UI (com.android.systemui) scopes, then reboot the device. Enabling only one side leaves picture-in-picture in an inconsistent state.</string>
     <string name="hide_battery_percentage_icon">Hide \"%\" in battery percentage</string>
     <string name="hide_battery_percentage_icon_summary">Hides only the \"%\" symbol; requires outside-icon battery percentage enabled in system settings</string>
     <string name="hide_mobile_data_indicator">Hide mobile data indicator</string>
