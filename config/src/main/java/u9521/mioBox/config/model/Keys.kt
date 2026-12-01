@@ -151,6 +151,7 @@ object Keys {
         val forceSupportResizeActivity by boolKey()
         val forceShowBlacklistApps by boolKey()
         val allowRemoveMinorsIcon by boolKey()
+        val restoreAssistantGesture by boolKey()
     }
 
     // ==========================================

@@ -11,5 +11,6 @@ object LauncherHook : AppHook {
         UnhideBlacklistApps,
         AllowRemoveMinorsIcon,
         ForceSupportResizeActivity,
+        RestoreAssistantGesture,
     )
 }

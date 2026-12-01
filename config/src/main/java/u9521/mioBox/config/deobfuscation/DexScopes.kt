@@ -13,10 +13,11 @@ object DexScopes {
     val SPECS: List<DexPackageSpec> = listOf(
         DexPackageSpec(
             packageName = "com.zte.mifavor.launcher",
-            schemaVersion = 2,
+            schemaVersion = 3,
             queryIds = setOf(
                 DexQueries.LAUNCHER_UNHIDE_BLACKLIST,
                 DexQueries.LAUNCHER_ALLOW_REMOVE_MINORS,
+                DexQueries.LAUNCHER_ASSIST_GATE,
             ),
         ),
         DexPackageSpec(

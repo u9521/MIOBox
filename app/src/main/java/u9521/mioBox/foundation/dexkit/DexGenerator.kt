@@ -50,6 +50,7 @@ object DexGenerator {
                 "com.zte.mifavor.launcher" -> {
                     q[DexQueries.LAUNCHER_UNHIDE_BLACKLIST] = launcherUnhide(bridge)
                     q[DexQueries.LAUNCHER_ALLOW_REMOVE_MINORS] = launcherAllowRemoveMinors(bridge)
+                    q[DexQueries.LAUNCHER_ASSIST_GATE] = launcherAssistGate(bridge)
                 }
                 "com.android.permissioncontroller" ->
                     q[DexQueries.PERMCTRL_THIRDPARTY_LAUNCHER] = permctrl(bridge)
@@ -149,6 +150,41 @@ object DexGenerator {
         }
         return singleMethod(mds)
     }
+
+    /**
+     * Finds the OEM assistant gate flag: the tiny static `()Z` invoked by
+     * `RecentsAnimationDeviceState#canTriggerAssistantAction`. `f1.b` (FeatureFlagsInternalAbroad)
+     * returns constant false, which blocks the assistant input consumer.
+     */
+    private fun launcherAssistGate(bridge: DexKitBridge): QueryResult = runCatching {
+        val entry = bridge.findMethod {
+            searchPackages("com.android.quickstep")
+            matcher {
+                name = "canTriggerAssistantAction"
+                paramTypes("android.view.MotionEvent")
+                returnType(java.lang.Boolean.TYPE)
+            }
+        }.singleOrNull() ?: return@runCatching QueryResult(QueryKind.Method, QueryStatus.NotFound)
+
+        fun MethodData.isTinyBoolGate(): Boolean {
+            val dc = declaredClass ?: return false
+            val ret = returnTypeName
+            return (modifiers and Modifier.STATIC) != 0 &&
+                paramCount == 0 &&
+                (ret == "boolean" || ret == "Z") &&
+                dc.methodCount <= 2 &&
+                dc.fieldCount == 0
+        }
+
+        val tiny = entry.invokes.filter { it.isTinyBoolGate() }
+        val pick = tiny.singleOrNull { it.declaredClass?.sourceFile?.contains("FeatureFlagsInternalAbroad") == true }
+            ?: tiny.singleOrNull()
+            ?: return@runCatching QueryResult(
+                QueryKind.Method,
+                if (tiny.isEmpty()) QueryStatus.NotFound else QueryStatus.Ambiguous,
+            )
+        QueryResult(QueryKind.Method, QueryStatus.Ok, listOf(pick.toDexMethod().serialize()))
+    }.getOrElse { QueryResult(QueryKind.Method, QueryStatus.NotFound) }
 
     private fun permctrl(bridge: DexKitBridge): QueryResult {
         val classes = bridge.findClass {

@@ -31,5 +31,10 @@ val scopeLauncherConfig = buildConfig {
             name = R.string.launcher_allow_remove_minors_icon.t,
             summary = R.string.launcher_allow_remove_minors_icon_tips.t,
         )
+        switch(
+            key = Keys.Launcher.restoreAssistantGesture,
+            name = R.string.launcher_restore_assistant_gesture.t,
+            summary = R.string.launcher_restore_assistant_gesture_tips.t,
+        )
     }
 }

@@ -14,13 +14,13 @@
 | 内部构建号（`ro.build.version.incremental`） | `20260813.151005`                                                      |
 | Xposed 框架                                  | LSPosed（libxposed API 102）                                           |
 | 最近测试日期                                 | 2026-12-01                                                             |
-| 总体结论                                     | 共 72 项主功能，72 项正常，0 项失效，0 项待测 |
+| 总体结论                                     | 共 73 项主功能，73 项正常，0 项失效，0 项待测 |
 
 ## 反混淆表状态
 
 | 目标作用域                         | 查询项                                                           | 状态    | 备注                                                                                      |
 |:-----------------------------------|:-----------------------------------------------------------------|:--------|:------------------------------------------------------------------------------------------|
-| `com.zte.mifavor.launcher`         | `launcher_unhide_blacklist`                                      | ✅ 正常 | `schemaVersion = 1`，2026-11-29 真机实测验证通过（匹配「显示黑名单应用」）                 |
+| `com.zte.mifavor.launcher`         | `launcher_unhide_blacklist`、`launcher_assist_gate`               | ✅ 正常 | `schemaVersion = 3`；`launcher_unhide_blacklist` 2026-11-29 真机实测通过（匹配「显示黑名单应用」）；`launcher_assist_gate` 2026-12-01 真机实测通过（匹配「还原底部角落助理手势」） |
 | `com.android.permissioncontroller` | `permctrl_thirdparty_launcher`                                   | ✅ 正常 | `schemaVersion = 2`，2026-11-28 真机实测验证通过（匹配「允许修改第三方启动器为默认」）  |
 | `com.android.systemui`             | `systemui_netspeed_runner_class`                                 | ✅ 正常 | `schemaVersion = 1`，2026-11-28 随系统界面实测验证通过（匹配网速「每秒刷新」Runner 类） |
 | `com.zte.zdm`                      | `zdm_log_http_exec`、`zdm_mo_dispatch`、`zdm_legacy_syncml_send` | ✅ 正常 | `schemaVersion = 1`，2026-11-28 真机实测验证通过（匹配 HTTP 日志、MO 读分派与 SyncML）  |
@@ -109,12 +109,13 @@
 
 ### 桌面（`com.zte.mifavor.launcher`）
 
-> 共 2 项（2 项正常，0 项未测）。
+> 共 3 项（3 项正常，0 项未测）。
 
 | 功能项                       | 状态    | 备注                                    |
 |:-----------------------------|:--------|:----------------------------------------|
 | 伪装所有 Activity 可调整大小 | ✅ 正常 | 2026-11-29 真机验证通过                  |
 | 显示黑名单应用               | ✅ 正常 | 2026-11-29 真机验证通过；依赖 `launcher_unhide_blacklist` |
+| 还原底部角落助理手势 | ✅ 正常 | 2026-12-01 真机验证通过；依赖 `launcher_assist_gate`（仅 Android 16，需配合「手势打开默认数字助理」） |
 
 ### 系统设置（`com.android.settings`）
 
@@ -161,7 +162,8 @@
 ## 已知问题与补充说明
 
 - **2026-11-29 复测通过**：「长按电源键启动默认数字助理」「强制显示『快捷唤醒 Google 语音助手』入口（含卸载 OEM 助理场景）」及桌面两项均真机复测通过；对应的 `AssistManagerAdapt` 中和与 halo / 非 halo / `power_button_long_press` 三键同步已生效。
-- **已完成真机验证的作用域**：**系统框架**（`android`，19/19 项正常）、**系统界面**（`com.android.systemui`，34 项）、**应用安装程序**（`com.android.packageinstaller`，3 项）、**系统设置**（`com.android.settings`，4 项）、**系统更新**（`com.zte.zdm`，3 项）、**情景智能推荐**（`com.zte.recommend`，1 项）、**桌面**（`com.zte.mifavor.launcher`，2 项）与**其他系统组件**（`com.android.permissioncontroller`、`com.android.nfc`、`com.zte.cn.doubleapp`、`cn.nubia.filebrowser`，共 6 项），合计 72/72 项正常。
+- **已完成真机验证的作用域**：**系统框架**（`android`，19/19 项正常）、**系统界面**（`com.android.systemui`，34 项）、**应用安装程序**（`com.android.packageinstaller`，3 项）、**系统设置**（`com.android.settings`，4 项）、**系统更新**（`com.zte.zdm`，3 项）、**情景智能推荐**（`com.zte.recommend`，1 项）、**桌面**（`com.zte.mifavor.launcher`，3 项）与**其他系统组件**（`com.android.permissioncontroller`、`com.android.nfc`、`com.zte.cn.doubleapp`、`cn.nubia.filebrowser`，共 6 项），合计 73/73 项正常。
 - **其他已验证修复项**：MTP 共享进程开机挂载、下拉时钟宽度计算，以及系统界面启动期 `AospNotificationStyle`（`deopt_failed`）与 `AutoHideBluetoothIcon`（`Dependency.get` NPE）告警均已真机复测通过。
 - **2026-11-30 新增验证**：系统设置「WLAN 分享界面显示密码」真机验证通过（NX769J / RedMagicOS 11.0.8MR6 / Android 16，WLAN 二维码分享页正常显示明文密码并支持长按选择复制）。
 - **2026-12-01 新增验证**：系统界面「还原 AOSP 手势导航」真机验证通过（边缘返回、预测返回指示器动态取色与四色助理进度靠拢动画）。
+- **2026-12-01 桌面验证**：桌面「还原底部角落助理手势」真机验证通过；依赖 `launcher_assist_gate`（仅 Android 16，需配合「手势打开默认数字助理」）。
