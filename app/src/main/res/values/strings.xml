@@ -124,6 +124,8 @@
     <string name="lockscreen">Lock Screen</string>
     <string name="lockscreen_allow_adjust_volume">Allow volume adjustment on lock screen</string>
     <string name="lockscreen_allow_adjust_volume_tips">Allow adjusting volume directly on the lock screen even when no music is playing; still unavailable when the screen is off</string>
+    <string name="disable_screen_off_fingerprint">Disable fingerprint while screen is off</string>
+    <string name="disable_screen_off_fingerprint_summary">Stops fingerprint listening while the screen is off (including AOD); AOD screen-off fingerprint and double-tap-to-wake in the fingerprint area will not work</string>
     <string name="long_power_key_wakeup_assist">Long-press power key to launch default digital assistant</string>
     <string name="long_power_key_wakeup_assist_tips">Enable long-press power key to launch voice assistant in Settings and set a default digital assistant in Default apps</string>
     <string name="low_speed_hide_kilo_bytes">Hide network speed at low speed</string>

@@ -15,6 +15,7 @@ object SystemUIHook : AppHook {
         GestureDefaultDigitalAssist,
         RestoreAospGestureNavigation,
         EnableAospPip2Shell,
+        DisableScreenOffFingerprintShell,
         NoVibrateOnVolumeKeyLongPress,
         ToastSystemAppIcon,
         UnhideClipboardOverlay,

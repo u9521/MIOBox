@@ -118,6 +118,7 @@ object Keys {
         // Lock Screen
         val doubleTapToSleep by boolKey()
         val lockscreenAllowAdjustVolume by boolKey()
+        val disableScreenOffFingerprint by boolKey()
 
         // Extra features present in hooks
         val toastForceShowSystemAppIcon by boolKey()

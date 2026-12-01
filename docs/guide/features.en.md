@@ -120,6 +120,7 @@ Target package: `com.android.systemui`
 | Feature                                | Description                                                     | Effect  |
 |:---------------------------------------|:----------------------------------------------------------------|:--------|
 | Allow volume adjustment on lock screen | Allows hardware volume keys to adjust volume on the lock screen | Instant |
+| Disable fingerprint while screen is off | Stops fingerprint listening while the screen is off (including AOD); AOD screen-off fingerprint and double-tap-to-wake in the fingerprint area will not work | Instant |
 
 ### Features
 

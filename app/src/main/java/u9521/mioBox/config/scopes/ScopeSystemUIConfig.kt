@@ -336,6 +336,11 @@ val scopeSystemUIConfig = buildConfig {
             name = R.string.lockscreen_allow_adjust_volume.t,
             summary = R.string.lockscreen_allow_adjust_volume_tips.t,
         )
+        switch(
+            key = Keys.SystemUI.disableScreenOffFingerprint,
+            name = R.string.disable_screen_off_fingerprint.t,
+            summary = R.string.disable_screen_off_fingerprint_summary.t,
+        )
     }
 
     // ─── Features ────────────────────────────────────────────────

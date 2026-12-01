@@ -124,6 +124,8 @@
     <string name="lockscreen">锁屏</string>
     <string name="lockscreen_allow_adjust_volume">锁屏界面允许调整音量</string>
     <string name="lockscreen_allow_adjust_volume_tips">允许没有音乐在播放的情况下直接在锁屏界面调整音量，熄屏时依然无法直接调整音量</string>
+    <string name="disable_screen_off_fingerprint">熄屏时禁止指纹识别</string>
+    <string name="disable_screen_off_fingerprint_summary">熄屏（含 AOD）时停止指纹监听；熄屏显示指纹解锁失效，且无法在指纹区双击亮屏</string>
     <string name="long_power_key_wakeup_assist">长按电源键启动默认数字助理</string>
     <string name="long_power_key_wakeup_assist_tips">需要在设置中开启长按电源键启动语音助手，并在默认设置中设置默认数字助理</string>
     <string name="low_speed_hide_kilo_bytes">低速时隐藏网速信息</string>
