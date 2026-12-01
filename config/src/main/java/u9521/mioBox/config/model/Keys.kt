@@ -155,6 +155,7 @@ object Keys {
         val allowRemoveMinorsIcon by boolKey()
         val restoreAssistantGesture by boolKey()
         val fixPredictiveBackHomeScale by boolKey()
+        val addDrawerScrim by boolKey()
     }
 
     // ==========================================

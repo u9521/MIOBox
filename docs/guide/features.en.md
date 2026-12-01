@@ -154,6 +154,7 @@ Target package: `com.zte.mifavor.launcher`
 | Show blacklisted apps              | Shows apps hidden by the launcher's built-in blacklist (e.g., Files, DTS Sound, depending on ROM version) | Instant |
 | Restore bottom-corner assistant gesture | Re-enables the AOSP bottom-corner swipe to invoke the default assistant (Android 16 only) | Instant |
 | Fix launcher layout staying shrunk after predictive back | Smoothly restores launcher layout scale and background depth after committing predictive back to Home (Android 16 only) | Instant |
+| Add AOSP-style app drawer scrim | Adds an AOSP-style frosted/semi-transparent rounded app drawer scrim, 34dp blur radius, contrasting foreground/status bar colors, and full-header drag-to-dismiss (Android 16 only) | Restart Launcher |
 
 ## Settings
 

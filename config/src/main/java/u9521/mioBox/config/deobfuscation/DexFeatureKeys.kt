@@ -16,6 +16,23 @@ object DexFeatureKeys {
         put(Keys.Launcher.forceShowBlacklistApps.name, listOf(DexQueries.LAUNCHER_UNHIDE_BLACKLIST))
         put(Keys.Launcher.allowRemoveMinorsIcon.name, listOf(DexQueries.LAUNCHER_ALLOW_REMOVE_MINORS))
         put(Keys.Launcher.restoreAssistantGesture.name, listOf(DexQueries.LAUNCHER_ASSIST_GATE))
+        put(
+            Keys.Launcher.addDrawerScrim.name,
+            listOf(
+                DexQueries.LAUNCHER_ALL_APPS_STATE,
+                DexQueries.LAUNCHER_STATE_MANAGER_GET_STATE,
+                DexQueries.LAUNCHER_STATE_MANAGER_GET_TARGET_STATE,
+                DexQueries.LAUNCHER_STATE_MANAGER_GET_STABLE_STATE,
+                DexQueries.LAUNCHER_ALL_APPS_UPDATE_COLORS,
+                DexQueries.LAUNCHER_ALL_APPS_ADAPTER_STYLE,
+                DexQueries.LAUNCHER_ALL_APPS_ADAPTER_BIND,
+                DexQueries.LAUNCHER_MFV_UTILS_SYSUI_FLAGS,
+                DexQueries.LAUNCHER_TEXT_SHADOW_HELPER,
+                DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_FIELD,
+                DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_LIST_FIELD,
+                DexQueries.LAUNCHER_BUBBLE_TEXT_ALPHA_FIELD,
+            ),
+        )
         put(Keys.Other.allowThirdpartyLauncher.name, listOf(DexQueries.PERMCTRL_THIRDPARTY_LAUNCHER))
         put(Keys.SystemUI.networkSpeedRefreshSpeed.name, listOf(DexQueries.SYSTEMUI_NETSPEED_RUNNER))
         put(

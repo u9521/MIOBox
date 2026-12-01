@@ -5,6 +5,7 @@ import android.util.Log
 import org.luckypray.dexkit.DexKitBridge
 import org.luckypray.dexkit.query.enums.StringMatchType
 import org.luckypray.dexkit.result.ClassData
+import org.luckypray.dexkit.result.FieldData
 import org.luckypray.dexkit.result.MethodData
 import u9521.mioBox.R
 import u9521.mioBox.config.deobfuscation.DexCrc
@@ -51,6 +52,21 @@ object DexGenerator {
                     q[DexQueries.LAUNCHER_UNHIDE_BLACKLIST] = launcherUnhide(bridge)
                     q[DexQueries.LAUNCHER_ALLOW_REMOVE_MINORS] = launcherAllowRemoveMinors(bridge)
                     q[DexQueries.LAUNCHER_ASSIST_GATE] = launcherAssistGate(bridge)
+                    q[DexQueries.LAUNCHER_ALL_APPS_STATE] = launcherAllAppsState(bridge)
+                    val (stateGetter, targetGetter, stableGetter) = launcherStateManagerGetters(bridge)
+                    q[DexQueries.LAUNCHER_STATE_MANAGER_GET_STATE] = stateGetter
+                    q[DexQueries.LAUNCHER_STATE_MANAGER_GET_TARGET_STATE] = targetGetter
+                    q[DexQueries.LAUNCHER_STATE_MANAGER_GET_STABLE_STATE] = stableGetter
+                    q[DexQueries.LAUNCHER_ALL_APPS_UPDATE_COLORS] = launcherAllAppsUpdateColors(bridge)
+                    val (adapterStyle, adapterBind) = launcherAllAppsAdapterMethods(bridge)
+                    q[DexQueries.LAUNCHER_ALL_APPS_ADAPTER_STYLE] = adapterStyle
+                    q[DexQueries.LAUNCHER_ALL_APPS_ADAPTER_BIND] = adapterBind
+                    q[DexQueries.LAUNCHER_MFV_UTILS_SYSUI_FLAGS] = launcherMfvUtilsSysuiFlags(bridge)
+                    q[DexQueries.LAUNCHER_TEXT_SHADOW_HELPER] = launcherTextShadowHelper(bridge)
+                    val (colorField, colorListField, alphaField) = launcherBubbleTextFields(bridge)
+                    q[DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_FIELD] = colorField
+                    q[DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_LIST_FIELD] = colorListField
+                    q[DexQueries.LAUNCHER_BUBBLE_TEXT_ALPHA_FIELD] = alphaField
                 }
                 "com.android.permissioncontroller" ->
                     q[DexQueries.PERMCTRL_THIRDPARTY_LAUNCHER] = permctrl(bridge)
@@ -92,6 +108,12 @@ object DexGenerator {
         0 -> QueryResult(QueryKind.Method, QueryStatus.NotFound)
         1 -> QueryResult(QueryKind.Method, QueryStatus.Ok, listOf(list[0].toDexMethod().serialize()))
         else -> QueryResult(QueryKind.Method, QueryStatus.Ambiguous)
+    }
+
+    private fun singleField(list: List<FieldData>): QueryResult = when (list.size) {
+        0 -> QueryResult(QueryKind.Field, QueryStatus.NotFound)
+        1 -> QueryResult(QueryKind.Field, QueryStatus.Ok, listOf(list[0].toDexField().serialize()))
+        else -> QueryResult(QueryKind.Field, QueryStatus.Ambiguous)
     }
 
     private fun launcherUnhide(bridge: DexKitBridge): QueryResult {
@@ -185,6 +207,208 @@ object DexGenerator {
             )
         QueryResult(QueryKind.Method, QueryStatus.Ok, listOf(pick.toDexMethod().serialize()))
     }.getOrElse { QueryResult(QueryKind.Method, QueryStatus.NotFound) }
+
+    private fun launcherAllAppsState(bridge: DexKitBridge): QueryResult {
+        val classes = bridge.findClass {
+            matcher {
+                methods {
+                    add { name = "getTransitionDuration" }
+                    add { usingNumbers(89L) }
+                    add {
+                        returnType = "java.lang.String"
+                        invokeMethods { add { name = "getAppsView" } }
+                    }
+                }
+            }
+        }
+        return singleClass(classes)
+    }
+
+    private fun launcherStateManagerGetters(bridge: DexKitBridge): Triple<QueryResult, QueryResult, QueryResult> {
+        val notFound = QueryResult(QueryKind.Method, QueryStatus.NotFound)
+        val setBg = bridge.findMethod {
+            matcher {
+                declaredClass = "com.android.quickstep.views.ShelfScrimView"
+                name = "setBackgroundColor"
+                paramTypes(Integer.TYPE)
+            }
+        }.singleOrNull() ?: return Triple(notFound, notFound, notFound)
+
+        val stateGetters = setBg.invokes.filter { m ->
+            m.declaredClassName.startsWith("com.android.launcher3.statemanager.") &&
+                m.paramCount == 0 &&
+                m.returnTypeName != "void" &&
+                m.returnTypeName != "boolean" &&
+                m.returnTypeName != "android.util.Pair"
+        }.distinctBy { it.toDexMethod().serialize() }
+        val stateGetterResult = singleMethod(stateGetters)
+        val stateGetter = stateGetters.singleOrNull() ?: return Triple(stateGetterResult, notFound, notFound)
+
+        val stateManagerCls = stateGetter.declaredClass ?: return Triple(stateGetterResult, notFound, notFound)
+        val baseStateType = stateGetter.returnTypeName
+        val targetGetters = stateManagerCls.findMethod {
+            matcher {
+                modifiers = Modifier.PUBLIC
+                paramCount = 0
+                returnType = baseStateType
+            }
+        }.filter { m ->
+            m.usingFields.any { uf -> uf.field.declaredClassName != stateManagerCls.name }
+        }
+
+        val logLaunchMethods = bridge.findMethod {
+            matcher {
+                declaredClass = "com.android.launcher3.uioverrides.QuickstepLauncher"
+                name = "logAppLaunch"
+            }
+        }
+        val stableGetters = logLaunchMethods.flatMap { it.invokes }.filter { m ->
+            m.declaredClassName == stateManagerCls.name &&
+                m.paramCount == 0 &&
+                m.returnTypeName == baseStateType
+        }.distinctBy { it.toDexMethod().serialize() }
+
+        return Triple(stateGetterResult, singleMethod(targetGetters), singleMethod(stableGetters))
+    }
+
+    private fun launcherAllAppsUpdateColors(bridge: DexKitBridge): QueryResult {
+        val classes = bridge.findClass {
+            searchPackages("com.android.launcher3.allapps")
+            matcher { usingStrings(listOf("ActivityAllAppsContainerView", "initMatcher"), EQ) }
+        }
+        val cd = when (classes.size) {
+            0 -> return QueryResult(QueryKind.Method, QueryStatus.NotFound)
+            1 -> classes[0]
+            else -> return QueryResult(QueryKind.Method, QueryStatus.Ambiguous)
+        }
+        val mds = cd.findMethod {
+            matcher {
+                modifiers = Modifier.PUBLIC
+                paramTypes(java.lang.Boolean.TYPE)
+                returnType(Void.TYPE)
+                invokeMethods {
+                    add { name = "setHintTextColor" }
+                    add { name = "setBackgroundTintList" }
+                }
+            }
+        }
+        return singleMethod(mds)
+    }
+
+    private fun launcherAllAppsAdapterMethods(bridge: DexKitBridge): Pair<QueryResult, QueryResult> {
+        val notFound = QueryResult(QueryKind.Method, QueryStatus.NotFound)
+        val classes = bridge.findClass {
+            searchPackages("com.android.launcher3.allapps")
+            matcher {
+                modifiers = Modifier.ABSTRACT
+                methods { add { usingStrings(listOf("Unexpected view type"), EQ) } }
+            }
+        }
+        val cd = when (classes.size) {
+            0 -> return notFound to notFound
+            1 -> classes[0]
+            else -> {
+                val amb = QueryResult(QueryKind.Method, QueryStatus.Ambiguous)
+                return amb to amb
+            }
+        }
+        val styleMds = cd.findMethod {
+            matcher {
+                paramTypes(android.widget.TextView::class.java, java.lang.Boolean.TYPE)
+                returnType(Void.TYPE)
+            }
+        }
+        val bindMds = cd.findMethod {
+            matcher {
+                modifiers = Modifier.PUBLIC
+                paramTypes(null, Integer.TYPE)
+                returnType(Void.TYPE)
+                invokeMethods { add { name = "setPrivateSpaceItem" } }
+            }
+        }
+        return singleMethod(styleMds) to singleMethod(bindMds)
+    }
+
+    private fun launcherMfvUtilsSysuiFlags(bridge: DexKitBridge): QueryResult {
+        val classes = bridge.findClass {
+            matcher {
+                usingStrings(listOf("MFVUtils", "updateInspiredWallpaperShortcutState run exist="), EQ)
+            }
+        }
+        val cd = when (classes.size) {
+            0 -> return QueryResult(QueryKind.Method, QueryStatus.NotFound)
+            1 -> classes[0]
+            else -> return QueryResult(QueryKind.Method, QueryStatus.Ambiguous)
+        }
+        val mds = cd.findMethod {
+            matcher {
+                modifiers = Modifier.PUBLIC or Modifier.STATIC
+                paramTypes(java.lang.Boolean.TYPE, Integer.TYPE, null)
+                returnType(Integer.TYPE)
+            }
+        }
+        return singleMethod(mds)
+    }
+
+    private fun launcherTextShadowHelper(bridge: DexKitBridge): QueryResult {
+        val classes = bridge.findClass {
+            searchPackages("com.android.launcher3")
+            matcher { usingStrings(listOf("WorkspaceTextColorTask"), EQ) }
+        }
+        val cd = when (classes.size) {
+            0 -> return QueryResult(QueryKind.Method, QueryStatus.NotFound)
+            1 -> classes[0]
+            else -> return QueryResult(QueryKind.Method, QueryStatus.Ambiguous)
+        }
+        val mds = cd.findMethod {
+            matcher {
+                modifiers = Modifier.PUBLIC or Modifier.STATIC
+                paramTypes(android.graphics.Paint::class.java, java.lang.Boolean.TYPE)
+                returnType(Void.TYPE)
+                usingNumbers(1157627904L)
+            }
+        }
+        return singleMethod(mds)
+    }
+
+    private fun launcherBubbleTextFields(bridge: DexKitBridge): Triple<QueryResult, QueryResult, QueryResult> {
+        val notFound = QueryResult(QueryKind.Field, QueryStatus.NotFound)
+        val btv = bridge.findClass {
+            matcher { className = "com.android.launcher3.BubbleTextView" }
+        }.singleOrNull() ?: return Triple(notFound, notFound, notFound)
+
+        val setColorMethod = btv.findMethod {
+            matcher {
+                name = "setTextColor"
+                paramTypes(Integer.TYPE)
+                returnType(Void.TYPE)
+            }
+        }.singleOrNull() ?: return Triple(notFound, notFound, notFound)
+
+        val colorFields = setColorMethod.usingFields
+            .map { it.field }
+            .filter { it.declaredClassName == btv.name && it.typeName == "int" }
+            .distinctBy { it.toDexField().serialize() }
+        val colorListFields = setColorMethod.usingFields
+            .map { it.field }
+            .filter { it.declaredClassName == btv.name && it.typeName == "android.content.res.ColorStateList" }
+            .distinctBy { it.toDexField().serialize() }
+
+        val setAlphaMethod = btv.findMethod {
+            matcher {
+                name = "setTextAlpha"
+                paramTypes(java.lang.Float.TYPE)
+                returnType(Void.TYPE)
+            }
+        }.singleOrNull() ?: return Triple(singleField(colorFields), singleField(colorListFields), notFound)
+
+        val alphaFields = setAlphaMethod.usingFields
+            .map { it.field }
+            .filter { it.declaredClassName == btv.name && it.typeName == "float" }
+            .distinctBy { it.toDexField().serialize() }
+
+        return Triple(singleField(colorFields), singleField(colorListFields), singleField(alphaFields))
+    }
 
     private fun permctrl(bridge: DexKitBridge): QueryResult {
         val classes = bridge.findClass {

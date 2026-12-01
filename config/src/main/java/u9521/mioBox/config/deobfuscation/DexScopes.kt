@@ -13,11 +13,23 @@ object DexScopes {
     val SPECS: List<DexPackageSpec> = listOf(
         DexPackageSpec(
             packageName = "com.zte.mifavor.launcher",
-            schemaVersion = 3,
+            schemaVersion = 5,
             queryIds = setOf(
                 DexQueries.LAUNCHER_UNHIDE_BLACKLIST,
                 DexQueries.LAUNCHER_ALLOW_REMOVE_MINORS,
                 DexQueries.LAUNCHER_ASSIST_GATE,
+                DexQueries.LAUNCHER_ALL_APPS_STATE,
+                DexQueries.LAUNCHER_STATE_MANAGER_GET_STATE,
+                DexQueries.LAUNCHER_STATE_MANAGER_GET_TARGET_STATE,
+                DexQueries.LAUNCHER_STATE_MANAGER_GET_STABLE_STATE,
+                DexQueries.LAUNCHER_ALL_APPS_UPDATE_COLORS,
+                DexQueries.LAUNCHER_ALL_APPS_ADAPTER_STYLE,
+                DexQueries.LAUNCHER_ALL_APPS_ADAPTER_BIND,
+                DexQueries.LAUNCHER_MFV_UTILS_SYSUI_FLAGS,
+                DexQueries.LAUNCHER_TEXT_SHADOW_HELPER,
+                DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_FIELD,
+                DexQueries.LAUNCHER_BUBBLE_TEXT_COLOR_LIST_FIELD,
+                DexQueries.LAUNCHER_BUBBLE_TEXT_ALPHA_FIELD,
             ),
         ),
         DexPackageSpec(

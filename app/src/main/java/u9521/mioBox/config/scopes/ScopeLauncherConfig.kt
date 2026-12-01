@@ -3,7 +3,9 @@ package u9521.mioBox.config.scopes
 import u9521.mioBox.R
 import u9521.mioBox.config.dsl.buildConfig
 import u9521.mioBox.config.dsl.switch
+import u9521.mioBox.config.model.ApplyEffect
 import u9521.mioBox.config.model.Keys
+import u9521.mioBox.config.model.NodeMeta
 import u9521.mioBox.config.model.t
 
 /**
@@ -40,6 +42,12 @@ val scopeLauncherConfig = buildConfig {
             key = Keys.Launcher.fixPredictiveBackHomeScale,
             name = R.string.launcher_fix_predictive_back_home_scale.t,
             summary = R.string.launcher_fix_predictive_back_home_scale_tips.t,
+        )
+        switch(
+            key = Keys.Launcher.addDrawerScrim,
+            name = R.string.launcher_add_drawer_scrim.t,
+            summary = R.string.launcher_add_drawer_scrim_tips.t,
+            meta = NodeMeta(applyEffect = ApplyEffect.RestartScope),
         )
     }
 }
