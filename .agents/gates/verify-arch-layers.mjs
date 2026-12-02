@@ -12,7 +12,7 @@ const SOURCE_SETS = ['main', 'debug', 'release']
 const IMPORT = /^\s*import\s+([A-Za-z0-9_.*]+)/
 
 /** `ui/BreezeApp.kt` / `ui/BreezeShell.kt` own the composition root; lower layers never import it. */
-const UI_ROOT = /^dev\.breeze\.example\.ui\.[A-Za-z0-9_*]+$/
+const UI_ROOT = /^u9521\.mioBox\.ui\.[A-Za-z0-9_*]+$/
 const MATERIAL3 = /^androidx\.compose\.material3(?:\.|$)/
 const COMPOSE = /^androidx\.compose\./
 

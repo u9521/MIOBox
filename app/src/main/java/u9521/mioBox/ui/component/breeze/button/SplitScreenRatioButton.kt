@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MenuDefaults
@@ -21,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
+import u9521.mioBox.ui.component.breeze.menu.BreezeDropdownMenuPopup
 import u9521.mioBox.ui.icons.MaterialSymbols
 import u9521.mioBox.ui.util.LocalPaneSlot
 import u9521.mioBox.ui.util.LocalSplitRatio
@@ -78,7 +78,7 @@ fun SplitScreenRatioButton(
             )
         }
 
-        DropdownMenuPopup(
+        BreezeDropdownMenuPopup(
             expanded = expanded,
             modifier = Modifier.padding(end = 16.dp),
             onDismissRequest = { expanded = false },

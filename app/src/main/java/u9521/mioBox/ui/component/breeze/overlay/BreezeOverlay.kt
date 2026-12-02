@@ -3,7 +3,6 @@ package u9521.mioBox.ui.component.breeze.overlay
 import android.view.View
 import android.view.ViewParent
 import android.view.Window
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -31,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.util.lerp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -201,7 +201,9 @@ fun Modifier.overlayBackdrop(zIndex: Float = 1f): Modifier {
  *   [OverlayProgress.External] to tie it to a gesture or to the card's own animation.
  * @param backdrop what is painted behind the card; [OverlayBackdrop.Unspecified] follows
  *   [BreezeOverlayHost], and a layer with no host in scope paints [OverlayBackdrop.Blur].
- * @param surfaceColor tints the system bar icons while this layer is topmost.
+ * @param surfaceColor tints the system bar icons while this layer is topmost, or
+ *   [Color.Unspecified] to fall through to lower layers or the app background.
+ * @param onBack optional override for back navigation; defaults to [onDismissRequest].
  */
 @Composable
 fun BreezeOverlay(
@@ -213,6 +215,7 @@ fun BreezeOverlay(
     progress: OverlayProgress = OverlayProgress.Fade(visible = visible),
     backdrop: OverlayBackdrop = OverlayBackdrop.Unspecified,
     surfaceColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    onBack: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val host = LocalBreezeOverlayHost.current
@@ -220,6 +223,7 @@ fun BreezeOverlay(
 
     // Read through rememberUpdatedState so the remembered entry updates without re-registering.
     val currentOnDismiss by rememberUpdatedState(onDismissRequest)
+    val currentOnBack by rememberUpdatedState(onBack ?: onDismissRequest)
     val currentModifier by rememberUpdatedState(modifier)
     val currentDismissOnClickOutside by rememberUpdatedState(dismissOnClickOutside)
     val currentDismissOnBackPress by rememberUpdatedState(dismissOnBackPress)
@@ -231,12 +235,11 @@ fun BreezeOverlay(
         val visibleState = MutableTransitionState(false)
         BreezeOverlayEntry(visibleState) { isTopmost, isBottomLayer ->
             OverlayLayer(
-                visibleTransition = visibleState,
                 progress = currentProgress,
                 backdrop = currentBackdrop,
                 modifier = currentModifier,
                 onClickOutside = if (currentDismissOnClickOutside) currentOnDismiss else null,
-                onBack = if (currentDismissOnBackPress) currentOnDismiss else null,
+                onBack = if (currentDismissOnBackPress) currentOnBack else null,
                 isTopmost = isTopmost,
                 isBottomLayer = isBottomLayer,
                 content = currentContent,
@@ -287,11 +290,12 @@ private fun OverlayWindow(
             onDispose {}
         }
 
-        // Derive system-bar icon contrast from the topmost layer's surface color.
+        // Skip transparent layers (such as dropdown menus) so they do not flip system bars.
         val window = view.findDialogWindow()
-        val topSurface = layers.lastOrNull { it.isVisible }?.surfaceColor
-            ?.takeIf { it != Color.Unspecified }
-            ?: MaterialTheme.colorScheme.surfaceContainerHigh
+        val topSurface = layers
+            .lastOrNull { it.isVisible && it.surfaceColor != Color.Unspecified }
+            ?.surfaceColor
+            ?: MaterialTheme.colorScheme.background
         val lightBars = remember(topSurface) { topSurface.luminance() > 0.5f }
         SideEffect {
             window?.let {
@@ -357,7 +361,6 @@ private fun OverlayStack(
  */
 @Composable
 private fun OverlayLayer(
-    visibleTransition: MutableTransitionState<Boolean>,
     progress: OverlayProgress,
     backdrop: OverlayBackdrop,
     modifier: Modifier,
@@ -367,12 +370,13 @@ private fun OverlayLayer(
     isBottomLayer: Boolean,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    if (onBack != null && isTopmost) {
-        // Only bind BackHandler on the topmost layer so back order follows stack order, not composition.
-        BackHandler(enabled = visibleTransition.targetState, onBack = onBack)
-    }
-
-    val value = progress.resolve()
+    // Only enable predictive back on the topmost layer so back order follows stack order, not composition.
+    val backController = rememberOverlayBackController(
+        enabled = isTopmost && onBack != null,
+        onBack = { onBack?.invoke() },
+    )
+    val baseProgress = progress.resolve()
+    val value = baseProgress * lerp(1f, OverlayBackBackdropMinFactor, backController.state.progress)
 
     val hazeState = LocalOverlayHazeState.current
     val resolved = backdrop.onHost(LocalBreezeOverlayBackdrop.current)
@@ -391,9 +395,16 @@ private fun OverlayLayer(
 
     // Modifier stays outside the backdrop: it is the caller's sizing, not part of what gets painted.
     Box(modifier = modifier.fillMaxSize()) {
-        resolved.Backdrop(scope) { content() }
+        CompositionLocalProvider(
+            LocalOverlayBackState provides backController.state,
+            LocalOverlayBackController provides backController,
+        ) {
+            resolved.Backdrop(scope) { content() }
+        }
     }
 }
+
+private const val OverlayBackBackdropMinFactor = 0.72f
 
 /**
  * Resolves [OverlayProgress] to a clamped `0f..1f` fraction.

@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.IntSize
 
 private const val MaxOffsetFraction = 1f / 6f
@@ -67,6 +68,11 @@ private data class PageOvershootElement(
     override fun create(): PageOvershootNode = PageOvershootNode(effect)
 
     override fun update(node: PageOvershootNode) = Unit
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "pageOvershoot"
+        properties["effect"] = effect
+    }
 }
 
 internal fun Modifier.pageOvershoot(effect: BreezePagerOverscroll): Modifier =

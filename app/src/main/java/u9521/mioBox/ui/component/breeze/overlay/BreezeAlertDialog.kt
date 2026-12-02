@@ -1,12 +1,6 @@
 package u9521.mioBox.ui.component.breeze.overlay
 
 import android.annotation.SuppressLint
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -46,6 +41,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import androidx.compose.ui.util.lerp
+import androidx.navigationevent.NavigationEvent
 
 /**
  * An M3 `AlertDialog` laid out inside [BreezeOverlay].
@@ -79,67 +76,67 @@ fun BreezeAlertDialog(
     dismissOnBackPress: Boolean = true,
     backdrop: OverlayBackdrop = OverlayBackdrop.Unspecified,
 ) {
-    // Keep the layer mounted via `present` until the card transition finishes its exit.
-    val motion = state.motion
+    // Keep the layer mounted via `present` until `visibilityProgress` settles back to 0f.
     var present by remember { mutableStateOf(state.isVisible) }
-
     if (state.isVisible) present = true
-    motion.targetState = state.isVisible
-
-    if (present && !state.isVisible && !motion.currentState && !motion.targetState) present = false
-
+    if (present && !state.isVisible && state.visibilityProgress <= 0f && !state.isAnimating) {
+        present = false
+    }
     if (!present) return
 
     BreezeOverlay(
         onDismissRequest = onDismissRequest,
         visible = true,
-        progress = OverlayProgress.Fade(visible = state.isVisible),
+        progress = OverlayProgress.External { state.visibilityProgress },
         dismissOnClickOutside = dismissOnClickOutside,
-        dismissOnBackPress = dismissOnBackPress,
+        dismissOnBackPress = dismissOnBackPress && state.isVisible,
         backdrop = backdrop,
         surfaceColor = containerColor,
     ) {
-        val slidePx = with(LocalDensity.current) { DialogEnterOffset.toPx() }
+        val backState = LocalOverlayBackState.current
+        val enterOffsetPx = with(LocalDensity.current) { DialogEnterOffset.toPx() }
+        val backShiftPx = with(LocalDensity.current) { DialogBackShift.toPx() }
         val insets = WindowInsets.safeDrawing.asPaddingValues()
-        AnimatedVisibility(
-            visibleState = motion,
-            modifier = Modifier.fillMaxSize(),
-            enter = fadeIn(tween(OverlayEnterMillis, easing = OverlayEnterEasing)) +
-                slideInVertically(tween(OverlayEnterMillis, easing = OverlayEnterEasing)) {
-                    slidePx.toInt()
-                },
-            exit = fadeOut(tween(OverlayExitMillis, easing = OverlayExitEasing)) +
-                slideOutVertically(tween(OverlayExitMillis, easing = OverlayExitEasing)) {
-                    slidePx.toInt()
-                },
-        ) {
-            // Restore BoxScope inside AnimatedVisibilityScope so Modifier.align centers the card.
-            Box(modifier = Modifier.fillMaxSize()) {
-                Surface(
-                    modifier = modifier
-                        .align(Alignment.Center)
-                        .padding(insets)
-                        .sizeIn(
-                            minWidth = DialogMinWidth,
-                            maxWidth = minOf(DialogMaxWidth, platformDialogWidthCap()),
-                        )
-                        .semantics { paneTitle = DialogPaneTitle }
-                        // Consume taps on the card so they do not reach the scrim behind it.
-                        .pointerInput(Unit) {},
-                    shape = shape,
-                    color = containerColor,
-                    tonalElevation = tonalElevation,
-                ) {
-                    AlertDialogContent(
-                        buttons = { AlertDialogButtons(confirmButton, dismissButton) },
-                        icon = icon,
-                        title = title,
-                        text = text,
-                        iconContentColor = iconContentColor,
-                        titleContentColor = titleContentColor,
-                        textContentColor = textContentColor,
+        Box(modifier = Modifier.fillMaxSize()) {
+            Surface(
+                modifier = modifier
+                    .align(Alignment.Center)
+                    .padding(insets)
+                    .sizeIn(
+                        minWidth = DialogMinWidth,
+                        maxWidth = minOf(DialogMaxWidth, platformDialogWidthCap()),
                     )
-                }
+                    .graphicsLayer {
+                        val v = state.visibilityProgress
+                        val b = backState.progress
+                        val edgeSign = when (backState.swipeEdge) {
+                            NavigationEvent.EDGE_LEFT -> 1f
+                            NavigationEvent.EDGE_RIGHT -> -1f
+                            else -> 0f
+                        }
+                        val scale = lerp(1f, DialogBackMinScale, b)
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = edgeSign * backShiftPx * b
+                        translationY = (1f - v) * enterOffsetPx * (1f - b)
+                        alpha = v * lerp(1f, DialogBackMinAlpha, b)
+                    }
+                    .semantics { paneTitle = DialogPaneTitle }
+                    // Consume taps on the card so they do not reach the scrim behind it.
+                    .pointerInput(Unit) {},
+                shape = shape,
+                color = containerColor,
+                tonalElevation = tonalElevation,
+            ) {
+                AlertDialogContent(
+                    buttons = { AlertDialogButtons(confirmButton, dismissButton) },
+                    icon = icon,
+                    title = title,
+                    text = text,
+                    iconContentColor = iconContentColor,
+                    titleContentColor = titleContentColor,
+                    textContentColor = textContentColor,
+                )
             }
         }
     }
@@ -266,6 +263,9 @@ private fun platformDialogWidthCap(): Dp {
 private val DialogMinWidth = 280.dp
 private val DialogMaxWidth = 560.dp
 private val DialogEnterOffset = 20.dp
+private val DialogBackShift = 14.dp
+private const val DialogBackMinScale = 0.88f
+private const val DialogBackMinAlpha = 0.85f
 private val DialogPadding = PaddingValues(24.dp)
 private val TextPadding = PaddingValues(bottom = 24.dp)
 private val IconPadding = PaddingValues(bottom = 16.dp)

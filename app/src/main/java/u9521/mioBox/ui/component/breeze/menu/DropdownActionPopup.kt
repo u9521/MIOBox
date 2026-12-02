@@ -2,7 +2,6 @@ package u9521.mioBox.ui.component.breeze.menu
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MenuAnchorPosition
@@ -24,7 +23,7 @@ data class DropdownAction(
     val onClick: () -> Unit,
 )
 
-/** Icon button that opens a grouped Material 3 [DropdownMenuPopup]. */
+/** Icon button that opens a grouped [BreezeDropdownMenuPopup]. */
 @Composable
 fun DropdownActionPopup(
     actions: List<DropdownAction>,
@@ -35,13 +34,13 @@ fun DropdownActionPopup(
 
     if (expanded) PopupFeedBack()
 
-    // Wrap in Box so DropdownMenuPopup's 0x0 anchor probe binds to the icon cell rather than an enclosing Row.
+    // Wrap in Box so BreezeDropdownMenuPopup's 0x0 anchor probe binds to the icon cell rather than an enclosing Row.
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(imageVector = icon, contentDescription = contentDescription)
         }
 
-        DropdownMenuPopup(
+        BreezeDropdownMenuPopup(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             // Anchor to End so trailing overflow menus open inward.

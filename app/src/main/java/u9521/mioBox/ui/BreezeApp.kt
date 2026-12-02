@@ -26,18 +26,15 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.SinglePaneSceneStrategy
-import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.launch
 import u9521.mioBox.MIOBoxApp
 import u9521.mioBox.R
 import u9521.mioBox.config.tree.ConfigTree
 import u9521.mioBox.foundation.system.LspServiceState
-import u9521.mioBox.ui.animation.navPopTransitionSpec
-import u9521.mioBox.ui.animation.navPredictivePopTransitionSpec
-import u9521.mioBox.ui.animation.navTransitionSpec
 import u9521.mioBox.ui.nav.BreezeIntentRouter
 import u9521.mioBox.ui.nav.BreezeMainHostContentKey
+import u9521.mioBox.ui.nav.BreezeNavHost
 import u9521.mioBox.ui.nav.BreezeNavigator
 import u9521.mioBox.ui.nav.BreezeRoute
 import u9521.mioBox.ui.nav.LocalBreezeNavigator
@@ -45,7 +42,6 @@ import u9521.mioBox.ui.nav.currentPageIndex
 import u9521.mioBox.ui.nav.paneMarkers
 import u9521.mioBox.ui.nav.rememberBreezeListDetailSceneStrategy
 import u9521.mioBox.ui.nav.rememberBreezeNavigator
-import u9521.mioBox.ui.nav.withDimmedUnderneath
 import u9521.mioBox.ui.screen.about.AboutEntry
 import u9521.mioBox.ui.screen.colorpalette.ColorPaletteEntry
 import u9521.mioBox.ui.screen.main.MainEntry
@@ -90,7 +86,7 @@ fun BreezeApp(
     val settings by settingsRepository.settings.collectAsStateWithLifecycle()
 
     val navigator = rememberBreezeNavigator(BreezeRoute.TabRoute.Home)
-    // Owned above NavDisplay: replacing the tab entry must not recreate the pager.
+    // Owned above BreezeNavHost: replacing the tab entry must not recreate the pager.
     val pagerState = rememberPagerState(
         initialPage = navigator.currentPageIndex() ?: 0,
         pageCount = { BreezeRoute.TabRoute.entries.size },
@@ -176,13 +172,10 @@ private fun AppNavHost(
     }
 
     val listDetailStrategy = rememberBreezeListDetailSceneStrategy<NavKey>()
-    // Both strategies are dimmed so no screen is ever reached without an edge. This is a visual
-    // decision only: the scene class is identical for every tab because every tab publishes
-    // `PaneGroup.MainHost`, not because this wrapper makes them look the same.
     val sceneStrategies = remember(listDetailStrategy) {
         listOf(
-            listDetailStrategy.withDimmedUnderneath(),
-            SinglePaneSceneStrategy<NavKey>().withDimmedUnderneath(),
+            listDetailStrategy,
+            SinglePaneSceneStrategy<NavKey>(),
         )
     }
     // Cold and warm `miobox://` links land on the navigator from here.
@@ -193,7 +186,7 @@ private fun AppNavHost(
         playgroundTree = playgroundTree,
     )
 
-    NavDisplay(
+    BreezeNavHost(
         backStack = navigator.backStack,
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
@@ -202,9 +195,6 @@ private fun AppNavHost(
         sceneStrategies = sceneStrategies,
         entryProvider = provider,
         onBack = { navigator.pop() },
-        transitionSpec = navTransitionSpec(),
-        popTransitionSpec = navPopTransitionSpec(),
-        predictivePopTransitionSpec = navPredictivePopTransitionSpec(),
     )
 
     SideEffect { onContentReady() }

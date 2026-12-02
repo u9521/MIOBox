@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
@@ -59,6 +58,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import u9521.mioBox.ui.component.breeze.expressive.ExpressiveSwitch
+import u9521.mioBox.ui.component.breeze.menu.BreezeDropdownMenuPopup
 import u9521.mioBox.ui.component.common.AppIconImage
 import u9521.mioBox.ui.icons.MaterialSymbols
 import u9521.mioBox.ui.util.AppIconCache
@@ -364,7 +364,7 @@ fun SegmentedMenuRow(
             )
         }
         Box(modifier = Modifier.offset { IntOffset(pressPoint.x.toInt(), pressPoint.y.toInt()) }) {
-            DropdownMenuPopup(expanded = expanded, onDismissRequest = dismissMenu) {
+            BreezeDropdownMenuPopup(expanded = expanded, onDismissRequest = dismissMenu) {
                 PopupFeedBack()
                 menuContent(dismissMenu)
             }

@@ -124,7 +124,6 @@ fun BreezeHorizontalScrollbar(
     )
 }
 
-@Suppress("unused")
 @Composable
 fun BreezeHorizontalScrollbar(
     scrollState: ScrollState,

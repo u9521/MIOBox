@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Density
@@ -164,10 +166,20 @@ fun BreezeOverlaySheet(
         }
     }
 
+    val backControllerRef = remember { SheetBackControllerRef() }
+    val handleBack: () -> Unit = {
+        if (sheetState.currentValue == SheetValue.Expanded && sheetState.hasPartiallyExpandedState) {
+            backControllerRef.current?.releaseToIdle()
+            scope.launch { sheetState.partialExpand() }
+        } else {
+            dismiss()
+        }
+    }
+
     val sheetWindowInsets = remember(sheetState) { SheetWindowInsets(sheetState) }
 
     // Every visible frame of the sheet comes from one offset: drag, show(), hide() and the anchors
-    // settling all move it. Driving the backdrop from it is what keeps the two in step.
+    // settle against `windowHeight` right from frame one.
     val fraction = remember(sheetState, windowHeight) {
         SheetFraction(
             state = sheetState,
@@ -180,11 +192,16 @@ fun BreezeOverlaySheet(
         onDismissRequest = dismiss,
         visible = true,
         dismissOnClickOutside = properties.shouldDismissOnClickOutside,
-        dismissOnBackPress = properties.shouldDismissOnBackPress,
+        dismissOnBackPress = properties.shouldDismissOnBackPress &&
+            sheetState.targetValue != SheetValue.Hidden,
         progress = OverlayProgress.External { fraction.value() },
         backdrop = backdrop.resolveSheet(scrimColor, LocalBreezeOverlayBackdrop.current),
         surfaceColor = containerColor,
+        onBack = handleBack,
     ) {
+        backControllerRef.current = LocalOverlayBackController.current
+        val backState = LocalOverlayBackState.current
+
         // The surface reaches the window edge; only the handle and content are inset. Consuming the
         // offset keeps a partially expanded sheet from leaving a status-bar-high strip above it.
         BottomSheet(
@@ -196,12 +213,26 @@ fun BreezeOverlaySheet(
                 .align(Alignment.TopCenter)
                 .then(modifier)
                 .alpha(if (shown) 1f else 0f)
+                .graphicsLayer {
+                    val b = backState.progress
+                    if (b <= 0f || !shown || windowHeight <= 0 || size.width <= 0f || size.height <= 0f) {
+                        return@graphicsLayer
+                    }
+                    // Guard offset access even after `shown`; skip scaling cleanly if anchors aren't ready.
+                    val offset = if (sheetState.hasExpandedState) sheetState.requireOffset() else Float.NaN
+                    if (offset.isNaN()) return@graphicsLayer
+                    val maxShrinkPx = minOf(SheetPredictiveBackMaxScaleX.toPx(), size.width)
+                    val scale = 1f - (maxShrinkPx * b / size.width)
+                    scaleX = scale
+                    scaleY = scale
+                    transformOrigin = TransformOrigin(0.5f, windowHeight.toFloat() / size.height)
+                }
                 .onSizeChanged { sheetHeight = it.height }
                 .consumeWindowInsets(sheetWindowInsets),
             state = sheetState,
             onDismissRequest = dismiss,
             maxWidth = sheetMaxWidth,
-            gesturesEnabled = sheetGesturesEnabled,
+            gesturesEnabled = sheetGesturesEnabled && !backState.isGesturing,
             // Back is handled by OverlayLayer so stacked modals pop top-down; the sheet's own back
             // toggle lives in `properties.shouldDismissOnBackPress` and is wired through BreezeOverlay.
             backHandlerEnabled = false,
@@ -216,3 +247,9 @@ fun BreezeOverlaySheet(
         )
     }
 }
+
+private class SheetBackControllerRef {
+    var current: OverlayBackController? = null
+}
+
+private val SheetPredictiveBackMaxScaleX = 48.dp

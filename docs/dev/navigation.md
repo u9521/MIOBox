@@ -19,7 +19,7 @@ Covers: `ui/nav/`, `ui/animation/`, `ui/BreezeApp.kt`, `ui/BreezeShell.kt`, `ui/
 
 切换 tab 会替换栈底 `NavEntry`，因此 `PagerState` 在 `BreezeApp` 创建，并通过 `movableContentOf` 渲染 [`MainEntry`](../../app/src/main/java/u9521/mioBox/ui/screen/main/MainEntry.kt)（切勿移入普通 entry lambda）。
 
-所有 `TabRoute` 在 `entryProvider` 的 `fallback` 中共用 [`BreezeMainHostContentKey`](../../app/src/main/java/u9521/mioBox/ui/nav/NavExt.kt)，Navigation 3 将全部 tab 视为同一 Scene，切页不触发 `NavDisplay` 场景转场。
+所有 `TabRoute` 在 `entryProvider` 的 `fallback` 中共用 [`BreezeMainHostContentKey`](../../app/src/main/java/u9521/mioBox/ui/nav/NavExt.kt)，Navigation 3 将全部 tab 视为同一 Scene，切页不触发 `BreezeNavHost` 场景转场。
 
 ## Pager 与路由双向同步
 
@@ -43,13 +43,23 @@ Covers: `ui/nav/`, `ui/animation/`, `ui/BreezeApp.kt`, `ui/BreezeShell.kt`, `ui/
 
 [`MainScreenBreeze`](../../app/src/main/java/u9521/mioBox/ui/screen/main/MainScreenBreeze.kt) 在 `isTopRoute` 且满足 `tabRouteIndex != 0 || selectedPage != 0 || isNavigating` 时拦截返回键并跳回 `Home`，避免非首页 tab 或切页动画中途按返回直接退出 Activity。
 
+## 连续深度宿主与预测返回
+
+[`BreezeNavHost`](../../app/src/main/java/u9521/mioBox/ui/nav/BreezeNavHost.kt) 保留 Navigation 3 Runtime（`NavKey` / `NavEntry` / `rememberDecoratedNavEntries` / `SceneStrategy`），沿 `scene.previousEntries` 迭代构建 `sceneStack`（同 `(scene::class, scene.key)` 跳过重复入栈，防止宽屏分栏连续弹出时外层深度跳变），并以单轴 `animatedTop` 统一驱动：
+
+- **线性深度绘制**：相对深度 `d = animatedTop - index` 在 `graphicsLayer` 与 `drawWithContent` 阶段延迟读取，分别控制推入/弹出位移、[`drawCoveredPageDim`](../../app/src/main/java/u9521/mioBox/ui/nav/BreezeDimScene.kt) 遮盖暗幕与 [`drawPageLeadingShadow`](../../app/src/main/java/u9521/mioBox/ui/nav/BreezeDimScene.kt) 左边缘阴影。
+- **退场保留与碰撞驱逐**：退出场景标记 `isRemoving` 并保留原 `index`，直到手势结束且 `d <= -1f` 再卸载以保全状态；窄/宽屏切换或同一 `entry.contentKey` 碰撞时立即驱逐旧场景并同帧 `snapTo`。
+- **统一手势驱动**：外层 `BreezeNavHost` 与内层分栏共用 [`PredictiveBackController`](../../app/src/main/java/u9521/mioBox/ui/nav/NavDepthDriver.kt) 的 `NavigationEventHandler`。`onBackStarted` 递增奇偶代际、原子 `stop()` 并抓取当前 `anchor`，经无界 `Channel` 顺序收集进度与估算速度；`onBackCompleted` 排空尾帧后再 `onBack()`；取消时走 `updateBounds` 保护的临界阻尼弹簧（`DEPTH_CANCEL_STIFFNESS = 800f`）。Settle 静止满步走 `NAV_TRANSITION_DURATION`（500ms）`IosPageEasing` `tween`，带速或中途抢占切换临界阻尼 `spring`（`DEPTH_SETTLE_STIFFNESS = 700f`）并以 `-sqrt(stiffness) * remainingDistance` 钳位提交速度防过冲。
+- **生命周期封顶与触摸隔离**：仅非移除、位于栈顶、无手势且 `|d| <= 1e-3f` 的稳态页面由 `rememberLifecycleOwner` 升至 `RESUMED`，其余可见页封顶 `STARTED`；`|d| > 0.02f` 或手势期间在 `PointerEventPass.Initial` 拦截触摸；`LocalNavSceneActive` 与 `LocalNavBackCallback` 防止被覆盖的分栏场景抢占返回键。
+
 ## 列表 / 详情分栏
 
-[`BreezeListDetailSceneStrategy`](../../app/src/main/java/u9521/mioBox/ui/nav/BreezeScene.kt) 按栈尾连续 entry 的 [`PaneGroup`](../../app/src/main/java/u9521/mioBox/ui/nav/PaneGroup.kt) 配对：旧项 `hostGroups` 与新项 `detailGroups` 有交集时在宽屏（Rail 模式）并排展示，窄屏退回单栏覆盖。配对元数据通过 `NavKey.paneMarkers()` 写入 `NavEntry.metadata`：
+[`BreezeListDetailSceneStrategy`](../../app/src/main/java/u9521/mioBox/ui/nav/BreezeScene.kt) 按栈尾连续 entry 的 [`PaneGroup`](../../app/src/main/java/u9521/mioBox/ui/nav/PaneGroup.kt) 配对：旧项 `hostGroups` 与新项 `detailGroups` 有交集且 `contentKey` 不同时在宽屏（Rail 模式）并排展示，窄屏退回单栏覆盖。配对元数据通过 `NavKey.paneMarkers()` 写入 `NavEntry.metadata`：
 
 - `PaneGroup.MainHost` 仅标记「归属主场景」，严禁放入 `detailGroups`。
 - `TabRoute.Scope`、`Scope` 与 `Playground` 均主持 `PaneGroup.Scope`；`SubPage` 同时作为 `Scope` / `SubPage` 的详情与下级 `SubPage` 的宿主，因此子页可连续多级分栏。
-- 分栏比例与列位由 [SplitPaneLocals.kt](../../app/src/main/java/u9521/mioBox/ui/util/SplitPaneLocals.kt) 与 [PaneSlot.kt](../../app/src/main/java/u9521/mioBox/ui/util/PaneSlot.kt) 下发；[`SplitScreenRatioButton`](../../app/src/main/java/u9521/mioBox/ui/component/breeze/button/SplitScreenRatioButton.kt) 自动绑定两者。在左列（`LocalPaneSlot == PaneSlot.Start`）点击同级子项时 `replace` 栈顶，右列或单页时 `push` 下钻。
+- 分栏比例与列位由 [SplitPaneLocals.kt](../../app/src/main/java/u9521/mioBox/ui/util/SplitPaneLocals.kt) 与 [PaneSlot.kt](../../app/src/main/java/u9521/mioBox/ui/util/PaneSlot.kt) 下发；[`SplitScreenRatioButton`](../../app/src/main/java/u9521/mioBox/ui/component/breeze/button/SplitScreenRatioButton.kt) 自动绑定两者。[`StripPane`](../../app/src/main/java/u9521/mioBox/ui/nav/BreezeScene.kt) 在 `lone`（`stack.size == 1` 单栏全屏）时提供 `LocalPaneSlot = null`，供 `ScopeListBreeze` 隐藏 `PaneBackButton`；在左列（`LocalPaneSlot == PaneSlot.Start`）点击同级子项时 `replace` 栈顶，右列或单页时 `push` 下钻。
+- 宽屏轨道 [`BreezeStripLayout`](../../app/src/main/java/u9521/mioBox/ui/nav/BreezeScene.kt) 维护 `cursor`、`seam`、`cover` 三条独立 `Animatable` 通道与 `snapVersion`，组合前按 `contentKey` 去重：换右栏时新页以 `coveringKey` 从右侧覆盖旧页，若覆盖途中有弹出操作会保留 `coveringKey` 随被覆盖页协同滑出，直到三条通道全部落稳再裁剪多余页；内层预测返回同样经 `PredictiveBackController` 接管当前活动通道（`Cursor` 或 `Seam`），仅锁定手势通道而不冻结其余收敛动画。
 
 ## 路由表与 `miobox://` 深链
 

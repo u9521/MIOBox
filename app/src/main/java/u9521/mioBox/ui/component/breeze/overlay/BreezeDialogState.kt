@@ -1,6 +1,7 @@
 package u9521.mioBox.ui.component.breeze.overlay
 
-import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -8,8 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.first
+import kotlin.math.roundToInt
 
 /** Whether a [BreezeAlertDialog] is shown or hidden. */
 enum class DialogValue { Hidden, Visible }
@@ -17,59 +17,93 @@ enum class DialogValue { Hidden, Visible }
 /**
  * Show/hide state of a [BreezeAlertDialog], the dialog counterpart of Material3's `SheetState`.
  *
- * The dialog keeps its card animation: [show] and [hide] flip [isVisible], which the dialog's
- * `AnimatedVisibility` already tracks, so callers drive the same fade/slide with a suspending API
- * instead of a `visible` parameter. Hold a state and call [show] / [hide] to animate; drop the state
- * (or let [hide] return) to let the dialog unmount once its exit finishes.
- *
- * [isVisible] is a snapshot-backed `State`, so a caller flipping it inside composition (via
- * [rememberBreezeDialogState]'s boolean form) recomposes the dialog exactly like the old parameter.
+ * Uses a continuous `0f..1f` [visibilityProgress] axis so interrupted enters/exits resume smoothly
+ * from the current frame without restarting. [isVisible] flips immediately on [show] / [hide],
+ * while the dialog keeps itself mounted until [visibilityProgress] settles at `0f`.
  */
 @Stable
 class BreezeDialogState internal constructor(initialVisible: Boolean) {
-    /** Card transition the dialog feeds to its `AnimatedVisibility`; shared with the caller. */
-    internal val motion = MutableTransitionState(initialVisible)
+    private val visibilityAnim = Animatable(if (initialVisible) 1f else 0f)
+    private var transitionToken: Int = 0
 
-    /** Whether the dialog should be shown; read by the dialog to gate mounting and the backdrop. */
+    /** Continuous `0f..1f` dialog visibility fraction used by card motion and backdrop fade. */
+    val visibilityProgress: Float
+        get() = visibilityAnim.value
+
+    internal val isAnimating: Boolean
+        get() = visibilityAnim.isRunning
+
+    /** Whether the dialog should be shown; read by the dialog to gate mounting and back presses. */
     var isVisible: Boolean by mutableStateOf(initialVisible)
         private set
 
     /** Settled value; [DialogValue.Visible] only once the enter animation finished. */
-    var currentValue: DialogValue = if (initialVisible) DialogValue.Visible else DialogValue.Hidden
+    var currentValue: DialogValue by mutableStateOf(
+        if (initialVisible) DialogValue.Visible else DialogValue.Hidden,
+    )
         private set
 
     /** Requested value; follows [show] / [hide] immediately. */
-    var targetValue: DialogValue = currentValue
+    var targetValue: DialogValue by mutableStateOf(currentValue)
         private set
 
-    /** Animate in and suspend until the enter transition settles. */
+    /** Animate in from current progress and suspend until settled. */
     suspend fun show() {
-        if (isVisible) return
+        if (isVisible && targetValue == DialogValue.Visible) return
+        val token = ++transitionToken
         targetValue = DialogValue.Visible
         isVisible = true
-        motion.targetState = true
-        snapshotFlow { motion.isIdle }.first { it }
-        currentValue = DialogValue.Visible
+        val remaining = (1f - visibilityAnim.value).coerceIn(0f, 1f)
+        val duration = if (remaining <= 0f) {
+            0
+        } else {
+            (OverlayEnterMillis * remaining).roundToInt().coerceAtLeast(1)
+        }
+        if (duration > 0) {
+            visibilityAnim.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = duration, easing = OverlayEnterEasing),
+            )
+        } else {
+            visibilityAnim.snapTo(1f)
+        }
+        if (transitionToken == token) {
+            currentValue = DialogValue.Visible
+        }
     }
 
-    /** Animate out and suspend until the exit transition settles. */
+    /** Animate out from current progress and suspend until settled. */
     suspend fun hide() {
-        if (!isVisible) return
+        if (!isVisible && targetValue == DialogValue.Hidden && visibilityAnim.value <= 0f) return
+        val token = ++transitionToken
         targetValue = DialogValue.Hidden
         isVisible = false
-        motion.targetState = false
-        snapshotFlow { motion.isIdle }.first { it }
-        currentValue = DialogValue.Hidden
+        val remaining = visibilityAnim.value.coerceIn(0f, 1f)
+        val duration = if (remaining <= 0f) {
+            0
+        } else {
+            (OverlayExitMillis * remaining).roundToInt().coerceAtLeast(1)
+        }
+        if (duration > 0) {
+            visibilityAnim.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(durationMillis = duration, easing = OverlayExitEasing),
+            )
+        } else {
+            visibilityAnim.snapTo(0f)
+        }
+        if (transitionToken == token) {
+            currentValue = DialogValue.Hidden
+        }
     }
 }
 
 /**
  * Remembers a [BreezeDialogState] and keeps it in sync with [visible].
  *
- * The boolean form is the ergonomic replacement for the old `visible` parameter: callers keep a
- * plain `Boolean` and the dialog still animates out, because the dialog stays composed and only its
- * card transition flips. Pass `visible = false` (the default) and drive the returned state with
- * [BreezeDialogState.show] / [BreezeDialogState.hide] for imperative control.
+ * The boolean form lets callers keep a plain `Boolean` while still animating out on close. Pass
+ * `visible = false` (the default) and drive [BreezeDialogState.show] / [BreezeDialogState.hide]
+ * for imperative control.
  */
 @Composable
 fun rememberBreezeDialogState(visible: Boolean = false): BreezeDialogState {
