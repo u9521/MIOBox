@@ -25,8 +25,9 @@ object HideWifiDataIndicator : FeaturePlugin<ConfigSnapshot> {
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.SystemUI.hideWifiDataIndicator)
 
     private const val MODERN_WIFI_VIEW = "com.android.systemui.statusbar.pipeline.wifi.ui.view.ModernStatusBarWifiView"
-    private const val WIFI_ACTIVITY_EMITTER = "com.android.systemui.statusbar.pipeline.wifi.ui.binder.WifiViewBinder\$bind\$1\$1\$5\$1"
-    private const val ICON_RESOURCE_CLASS = "com.android.systemui.common.shared.model.Icon\$Resource"
+    private const val WIFI_ACTIVITY_EMITTER =
+        $$"com.android.systemui.statusbar.pipeline.wifi.ui.binder.WifiViewBinder$bind$1$1$5$1"
+    private const val ICON_RESOURCE_CLASS = $$"com.android.systemui.common.shared.model.Icon$Resource"
     private const val CONTINUATION_CLASS = "kotlin.coroutines.Continuation"
     private const val INDICATOR_ID_NAME = "wifi_inout"
 

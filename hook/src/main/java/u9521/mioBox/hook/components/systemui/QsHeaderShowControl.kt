@@ -7,6 +7,7 @@ import android.os.Message
 import android.view.View
 import android.view.ViewStub
 import android.widget.TextView
+import androidx.core.view.isVisible
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.HookHelpers
 import u9521.mioBox.hook.base.HookLog
@@ -52,7 +53,7 @@ object QsHeaderShowControl : FeaturePlugin<QsHeaderShowControl.Config> {
     private const val CLS_CC_HEADER_VIEW = "com.zte.controlcenter.widget.CCHeaderView"
     private const val CLS_CC_HEADER_CONTROLLER = "com.zte.controlcenter.widget.CCHeaderViewController"
     private const val CLS_CARRIER_TEXT_MANAGER = "com.android.keyguard.CarrierTextManager"
-    private const val CLS_CARRIER_TEXT_CALLBACK = "com.android.keyguard.CarrierTextManager\$CarrierTextCallback"
+    private const val CLS_CARRIER_TEXT_CALLBACK = $$"com.android.keyguard.CarrierTextManager$CarrierTextCallback"
 
     private val REFRESH_TOKEN = Any()
 
@@ -199,8 +200,7 @@ object QsHeaderShowControl : FeaturePlugin<QsHeaderShowControl.Config> {
                 .getOrNull()
         }
         if (searchButton != null) {
-            @Suppress("UseKtx")
-            if (searchButton.visibility == View.VISIBLE) {
+            if (searchButton.isVisible) {
                 searchButton.setOnClickListener(header as? View.OnClickListener)
             } else {
                 searchButton.setOnClickListener(null)

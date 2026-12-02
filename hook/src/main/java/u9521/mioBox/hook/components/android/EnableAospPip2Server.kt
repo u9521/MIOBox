@@ -1,9 +1,11 @@
 package u9521.mioBox.hook.components.android
 
+import android.annotation.SuppressLint
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.Deopt
 import u9521.mioBox.hook.base.HookHelpers
 import u9521.mioBox.hook.base.HookLog
+import u9521.mioBox.hook.components.android.EnableAospPip2Server.ATMS
 import u9521.mioBox.hook.ext.hook
 import u9521.mioBox.hook.kernel.ConfigSnapshot
 import u9521.mioBox.hook.kernel.ConfigSpec
@@ -83,6 +85,7 @@ object EnableAospPip2Server : FeaturePlugin<ConfigSnapshot> {
     }
 
     // The field feeds inlined copies that read it directly; set it before any gate evaluation.
+    @SuppressLint("PrivateApi")
     private fun forceFlagField(cl: ClassLoader) {
         runCatching {
             val cls = Class.forName(ATMS, false, cl)

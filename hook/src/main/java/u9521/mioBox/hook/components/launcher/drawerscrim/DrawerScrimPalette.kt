@@ -1,8 +1,10 @@
 package u9521.mioBox.hook.components.launcher.drawerscrim
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
+import android.os.Build
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.WindowManager
@@ -34,6 +36,7 @@ internal class DrawerScrimPalette(private val handles: DrawerScrimHandles) {
     fun dpToPx(context: Context, dp: Float): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, context.resources.displayMetrics)
 
+    @SuppressLint("DiscouragedApi")
     fun resId(context: Context, name: String, defType: String, pkgName: String = context.packageName): Int {
         val key = "$pkgName:$defType:$name"
         synchronized(resCache) {
@@ -46,6 +49,7 @@ internal class DrawerScrimPalette(private val handles: DrawerScrimHandles) {
         return id
     }
 
+    @SuppressLint("DiscouragedApi")
     fun resolveMaxBlurRadiusPx(context: Context): Int {
         val res = context.resources
         val id = res.getIdentifier("max_depth_blur_radius_enhanced", "dimen", context.packageName)
@@ -57,6 +61,7 @@ internal class DrawerScrimPalette(private val handles: DrawerScrimHandles) {
         }
     }
 
+    @SuppressLint("PrivateApi")
     fun isBlurActive(context: Context, depthController: Any?): Boolean {
         val crossWindow = runCatching {
             context.getSystemService(WindowManager::class.java)?.isCrossWindowBlurEnabled == true
@@ -84,6 +89,7 @@ internal class DrawerScrimPalette(private val handles: DrawerScrimHandles) {
             Configuration.UI_MODE_NIGHT_YES
 
     fun resolveOpaqueSurfaceDim(context: Context, night: Boolean): Int {
+        if(Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) throw Throwable("unsupported version")
         val dimId = resId(context, "materialColorSurfaceDim", "color")
         if (dimId != 0) {
             return setAlphaComponent(context.getColor(dimId), 255)
@@ -140,8 +146,7 @@ internal class DrawerScrimPalette(private val handles: DrawerScrimHandles) {
         val blurActive = isBlurActive(context, depthController)
         val night = isNightMode(context)
         val outer = resolveOuterScrimColor(context, blurActive, night)
-        if (Color.alpha(outer) < 255) return true
-        return Color.luminance(outer) < 0.5f
+        return Color.alpha(outer) < 255 || Color.luminance(outer) < 0.5f
     }
 
     fun isBackgroundFullyOpaque(context: Context, depthController: Any? = null): Boolean {

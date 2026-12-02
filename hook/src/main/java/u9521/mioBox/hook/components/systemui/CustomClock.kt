@@ -12,6 +12,8 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
+import androidx.core.view.isEmpty
+import androidx.core.view.isGone
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.HookHelpers
 import u9521.mioBox.hook.base.HookLog
@@ -710,7 +712,7 @@ object CustomClock : FeaturePlugin<CustomClock.Config> {
         var fallback: View? = null
         for (i in 0 until header.childCount) {
             val child = header.getChildAt(i)
-            if (child === timeGroup || child.visibility == View.GONE) continue
+            if (child === timeGroup || child.isGone) continue
             if (dateViewId != 0 && child.id == dateViewId) continue
             val rlLp = child.layoutParams as? RelativeLayout.LayoutParams
             if (rlLp != null) {
@@ -731,12 +733,12 @@ object CustomClock : FeaturePlugin<CustomClock.Config> {
     }
 
     private fun estimateContentWidth(view: View): Int {
-        if (view.visibility == View.GONE) return 0
+        if (view.isGone) return 0
         if (view.javaClass.name == STATUS_ICON_CONTAINER && view is ViewGroup) {
             return estimateStatusIconContainerWidth(view)
         }
         val lpWidth = view.layoutParams?.width ?: ViewGroup.LayoutParams.WRAP_CONTENT
-        if (view !is ViewGroup || view.childCount == 0) {
+        if (view !is ViewGroup || view.isEmpty()) {
             // INVISIBLE leaf views (e.g. footer_actions_spacer) and MATCH_PARENT spacers have no
             // intrinsic width and must not feed rightContainer.width back into clock.maxWidth.
             if (view.visibility != View.VISIBLE) return 0
@@ -755,7 +757,7 @@ object CustomClock : FeaturePlugin<CustomClock.Config> {
             var sum = 0
             for (i in 0 until view.childCount) {
                 val child = view.getChildAt(i)
-                if (child.visibility == View.GONE) continue
+                if (child.isGone) continue
                 sum += estimateContentWidth(child) + horizontalMargins(child)
             }
             return sum + paddingH
@@ -767,7 +769,7 @@ object CustomClock : FeaturePlugin<CustomClock.Config> {
         val laidOut = ArrayList<View>(view.childCount)
         for (i in 0 until view.childCount) {
             val child = view.getChildAt(i)
-            if (child.visibility == View.GONE) continue
+            if (child.isGone) continue
             val childTotal = estimateContentWidth(child) + horizontalMargins(child)
             if (childTotal > maxChild) maxChild = childTotal
             if (child.width > 0 && child.height > 0) {
@@ -818,7 +820,7 @@ object CustomClock : FeaturePlugin<CustomClock.Config> {
     }
 
     private fun isActiveStatusIcon(child: View): Boolean {
-        if (child.visibility == View.GONE) return false
+        if (child.isGone) return false
         val cls = child.javaClass
         val visible = runCatching { cls.getMethod("isIconVisible").invoke(child) as? Boolean }.getOrNull()
         if (visible == false) return false
@@ -1011,8 +1013,7 @@ object CustomClock : FeaturePlugin<CustomClock.Config> {
 
     private fun isAmPmView(clock: TextView): Boolean {
         resolveSystemUiIds(clock)
-        if (amPmViewId != 0 && clock.id == amPmViewId) return true
-        return (HookHelpers.getField(clock, "mAmPmStyle") as? Int) == 3
+        return amPmViewId != 0 && clock.id == amPmViewId || (HookHelpers.getField(clock, "mAmPmStyle") as? Int) == 3
     }
 
     private fun enableSeconds(clock: TextView) {

@@ -67,7 +67,13 @@ object StatusBarFontRestore : FeaturePlugin<ConfigSnapshot> {
                     reapply = {
                         if (!tracker.isActive(activeGen)) return@wrapResourceRefresh
                         runCatching { applyToInstance(PHONE_STATUS_BAR_VIEW, owner) }
-                            .onFailure { HookLog.w(id, "apply_hook_failed target=$PHONE_STATUS_BAR_VIEW_ADAPT#updateClockView", it) }
+                            .onFailure {
+                                HookLog.w(
+                                    id,
+                                    "apply_hook_failed target=$PHONE_STATUS_BAR_VIEW_ADAPT#updateClockView",
+                                    it,
+                                )
+                            }
                     },
                 )
             }

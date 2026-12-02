@@ -38,7 +38,7 @@ object KeepWlanInAirplaneMode : FeaturePlugin<ConfigSnapshot> {
             }
 
             Deopt.method(ctx.module, loader, storeCls.name, "updateAirplaneModeTracker")
-            Deopt.method(ctx.module, loader, "com.android.server.wifi.ActiveModeWarden\$2", "onReceive")
+            Deopt.method(ctx.module, loader, $$"com.android.server.wifi.ActiveModeWarden$2", "onReceive")
         }
     }
 }

@@ -108,14 +108,14 @@ internal class FontRestoreTracker(private val scope: String) {
         }
         val result = proceed()
         runCatching {
-            for (snap in snapshots) {
-                val orig = originals[snap.tv] ?: continue
-                val currentTypeface = snap.tv.typeface
-                val currentFeature = snap.tv.fontFeatureSettings
-                val nextTypeface = if (currentTypeface !== snap.beforeTypeface) currentTypeface else orig.typeface
-                val nextFeature = if (currentFeature != snap.beforeFeature) currentFeature else orig.fontFeatureSettings
+            for ((tv, beforeTypeface, beforeFeature) in snapshots) {
+                val orig = originals[tv] ?: continue
+                val currentTypeface = tv.typeface
+                val currentFeature = tv.fontFeatureSettings
+                val nextTypeface = if (currentTypeface !== beforeTypeface) currentTypeface else orig.typeface
+                val nextFeature = if (currentFeature != beforeFeature) currentFeature else orig.fontFeatureSettings
                 if (nextTypeface !== orig.typeface || nextFeature != orig.fontFeatureSettings) {
-                    originals[snap.tv] = orig.copy(
+                    originals[tv] = orig.copy(
                         typeface = nextTypeface,
                         fontFeatureSettings = nextFeature,
                     )

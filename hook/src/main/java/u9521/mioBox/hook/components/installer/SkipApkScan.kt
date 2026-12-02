@@ -23,8 +23,8 @@ object SkipApkScan : FeaturePlugin<ConfigSnapshot> {
     override fun apply(ctx: FeatureContext, config: ReadOnlySignal<ConfigSnapshot>) {
         if (!config.value[Keys.Installer.skipApkScan]) return
         val cl = ctx.classLoader
-        val sessionInfo = HookHelpers.clazz(cl, "android.content.pm.PackageInstaller\$SessionInfo")
-        val staging = HookHelpers.clazz(cl, "com.android.packageinstaller.InstallStaging\$StagingAsyncTask")
+        val sessionInfo = HookHelpers.clazz(cl, $$"android.content.pm.PackageInstaller$SessionInfo")
+        val staging = HookHelpers.clazz(cl, $$"com.android.packageinstaller.InstallStaging$StagingAsyncTask")
         val m = if (sessionInfo != null && staging != null) HookHelpers.method(
             cl,
             staging.name,

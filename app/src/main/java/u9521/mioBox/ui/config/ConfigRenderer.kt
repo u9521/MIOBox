@@ -521,15 +521,14 @@ private fun Modifier.drawCategoryHighlight(
         val hInsetPx = horizontalInset.toPx()
         val topPx = topInset.toPx()
         val bottomPx = size.height + bottomBleed.toPx()
-        val left = hInsetPx
         val right = size.width - hInsetPx
-        if (right <= left || bottomPx <= topPx) return@drawBehind
+        if (right <= hInsetPx || bottomPx <= topPx) return@drawBehind
         val topRadius = if (roundTop) CornerRadius(CategoryHighlightCorner.toPx()) else CornerRadius.Zero
         val bottomRadius = if (roundBottom) CornerRadius(CategoryHighlightCorner.toPx()) else CornerRadius.Zero
         drawOutline(
             outline = Outline.Rounded(
                 RoundRect(
-                    left = left,
+                    left = hInsetPx,
                     top = topPx,
                     right = right,
                     bottom = bottomPx,

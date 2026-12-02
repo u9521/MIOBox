@@ -34,7 +34,7 @@ object AospNotificationStyle : FeaturePlugin<AospNotificationStyle.Config> {
     private const val MFV_NOTIF_EXT = "com.zte.feature.notification.MfvNotificationExtKt"
     private const val STATUS_BAR_ICON_VIEW = "com.android.systemui.statusbar.StatusBarIconView"
     private const val NOTIFICATION_ENTRY = "com.android.systemui.statusbar.notification.collection.NotificationEntry"
-    private const val STATUS_BAR_ICON_TYPE = "com.android.internal.statusbar.StatusBarIcon\$Type"
+    private const val STATUS_BAR_ICON_TYPE = $$"com.android.internal.statusbar.StatusBarIcon$Type"
     private const val SEQUENCE_CLASS = "kotlin.sequences.Sequence"
     private const val NOTIFICATION_UTIL = "com.zte.feature.notification.NotificationUtil"
 
@@ -57,11 +57,11 @@ object AospNotificationStyle : FeaturePlugin<AospNotificationStyle.Config> {
     private val MFV_EXT_CALLERS = listOf(
         STATUS_BAR_ICON_VIEW,
         "com.android.systemui.statusbar.notification.icon.IconManager",
-        "com.android.systemui.statusbar.notification.icon.domain.interactor.NotificationIconsInteractor\$filteredNotifSet\$1",
-        "com.android.systemui.statusbar.notification.icon.ui.viewbinder.StatusBarIconViewBinder\$bindIconColors\$\$inlined\$collectTracingEach\$1",
+        $$"com.android.systemui.statusbar.notification.icon.domain.interactor.NotificationIconsInteractor$filteredNotifSet$1",
+        $$$"com.android.systemui.statusbar.notification.icon.ui.viewbinder.StatusBarIconViewBinder$bindIconColors$$inlined$collectTracingEach$1",
         "com.android.systemui.statusbar.notification.icon.ui.viewbinder.NotificationIconContainerViewBinder",
-        "com.android.systemui.statusbar.notification.icon.ui.viewbinder.NotificationIconContainerViewBinder\$bindIcons\$3\$layoutParams\$1",
-        "com.android.systemui.statusbar.notification.icon.ui.viewbinder.NotificationIconContainerViewBinder\$bindIcons\$5\$invokeSuspend\$\$inlined\$collectTracingEach\$1",
+        $$"com.android.systemui.statusbar.notification.icon.ui.viewbinder.NotificationIconContainerViewBinder$bindIcons$3$layoutParams$1",
+        $$$"com.android.systemui.statusbar.notification.icon.ui.viewbinder.NotificationIconContainerViewBinder$bindIcons$5$invokeSuspend$$inlined$collectTracingEach$1",
         "com.zte.adapt.mifavor.statusbar.StatusBarIconViewAdapt",
     )
 

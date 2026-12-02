@@ -39,7 +39,7 @@ object BatteryIconAdjust : FeaturePlugin<ConfigSnapshot> {
     private const val BATTERY_LAYOUT_CLASS = "com.zte.mifavor.views.MFVBatteryViewLayout"
     private const val BATTERY_METER_CLASS = "com.zte.mifavor.views.MFVBatteryMeterView"
     private const val CHARGE_INDICATOR_CLASS = "com.zte.mifavor.views.ChargeIndicator"
-    private const val BATTERY_COLORS_CLASS = "com.zte.mifavor.views.MFVBatteryViewLayout\$BatteryColors"
+    private const val BATTERY_COLORS_CLASS = $$"com.zte.mifavor.views.MFVBatteryViewLayout$BatteryColors"
     private const val VIEW_TYPE_CLASS = "com.zte.mifavor.views.MFVViewType"
     private const val BATTERY_CONTROLLER_IFACE = "com.android.systemui.statusbar.policy.BatteryController"
     private const val BATTERY_CONTROLLER_IMPL = "com.android.systemui.statusbar.policy.BatteryControllerImpl"

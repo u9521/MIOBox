@@ -18,7 +18,7 @@ object HidePurifySwitch : FeaturePlugin<ConfigSnapshot> {
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.Installer.hidePurifySwitch)
 
     private const val ACTIVITY_CLASS = "com.android.packageinstaller.PackageInstallerActivity"
-    private const val COOK_TOOL_CLASS = "com.android.packageinstaller.PackageInstallerActivity\$UICookTool"
+    private const val COOK_TOOL_CLASS = $$"com.android.packageinstaller.PackageInstallerActivity$UICookTool"
 
     override fun isEnabled(config: ConfigSnapshot): Boolean =
         config[Keys.Installer.hidePurifySwitch]

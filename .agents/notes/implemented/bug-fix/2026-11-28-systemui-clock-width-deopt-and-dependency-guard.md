@@ -11,14 +11,14 @@ Status: implemented
 ## Decision
 
 1. **[`CustomClock`](../../../../hook/src/main/java/u9521/mioBox/hook/components/systemui/CustomClock.kt) 右侧宽度估算与监听收敛**：
-   - `estimateContentWidth` 对非 `VISIBLE` 叶子/空容器返回 `0`，对 `MATCH_PARENT` 叶子/空容器仅采纳 `minimumWidth`，切断 `footer_actions_spacer` 反馈循环；对固定像素宽度的非空容器（如 `MultiUserSwitch`）保留其显式宽度以免内部 `MATCH_PARENT` 子视图丢宽。
-   - 新增 `estimateStatusIconContainerWidth`，基于 `StatusIconDisplayable`（`isIconVisible()`、`!isIconBlocked()`、`getVisibleState() != 2`）过滤活跃图标；已布局时按 `child.left + child.translationX` 计算实际占用边界（兼容 LTR/RTL），未布局时回退累加活跃子项 `measuredWidth`。
-   - `ensureHeaderLayoutWatchers` 增加监听 `qs_footer_actions_container`。
+    - `estimateContentWidth` 对非 `VISIBLE` 叶子/空容器返回 `0`，对 `MATCH_PARENT` 叶子/空容器仅采纳 `minimumWidth`，切断 `footer_actions_spacer` 反馈循环；对固定像素宽度的非空容器（如 `MultiUserSwitch`）保留其显式宽度以免内部 `MATCH_PARENT` 子视图丢宽。
+    - 新增 `estimateStatusIconContainerWidth`，基于 `StatusIconDisplayable`（`isIconVisible()`、`!isIconBlocked()`、`getVisibleState() != 2`）过滤活跃图标；已布局时按 `child.left + child.translationX` 计算实际占用边界（兼容 LTR/RTL），未布局时回退累加活跃子项 `measuredWidth`。
+    - `ensureHeaderLayoutWatchers` 增加监听 `qs_footer_actions_container`。
 2. **[`AospNotificationStyle`](../../../../hook/src/main/java/u9521/mioBox/hook/components/systemui/AospNotificationStyle.kt) 更新 Android 16 目标**：
-   - 将 `MFV_EXT_CALLERS` 中的 `bindIcons\$5\$2\$1` 直接替换为 `NotificationIconContainerViewBinder\$bindIcons\$5\$invokeSuspend\$\$inlined\$collectTracingEach\$1`。
-   - 通过 `Deopt.methods` 精准反优化 `PermanentIslandManager` 的 `resetNotificationContainerWidth` 与 `updateNotificationContainerWidthFullScreen`。
+    - 将 `MFV_EXT_CALLERS` 中的 `bindIcons\$5\$2\$1` 直接替换为 `NotificationIconContainerViewBinder\$bindIcons\$5\$invokeSuspend\$\$inlined\$collectTracingEach\$1`。
+    - 通过 `Deopt.methods` 精准反优化 `PermanentIslandManager` 的 `resetNotificationContainerWidth` 与 `updateNotificationContainerWidthFullScreen`。
 3. **[`AutoHideBluetoothIcon`](../../../../hook/src/main/java/u9521/mioBox/hook/components/systemui/AutoHideBluetoothIcon.kt) 增加 `sDependency` 守卫**：
-   - 提取 `resolveDependency(cl, targetCls)`，在调用 `Dependency.get` 前先检查 `Dependency.sDependency != null`，统一用于 Hook 拦截与 `refreshBluetoothIcon`，冷启动期静默跳过而热重载期正常刷新。
+    - 提取 `resolveDependency(cl, targetCls)`，在调用 `Dependency.get` 前先检查 `Dependency.sDependency != null`，统一用于 Hook 拦截与 `refreshBluetoothIcon`，冷启动期静默跳过而热重载期正常刷新。
 
 ## Alternatives considered
 

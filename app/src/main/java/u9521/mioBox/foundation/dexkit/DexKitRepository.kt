@@ -60,7 +60,6 @@ object DexKitRepository {
         _status.value = map
     }
 
-    @Suppress("UNUSED_PARAMETER")
     fun mark(context: Context, pkg: String, state: DexState, message: String = "") {
         _status.value += (pkg to DexStatus(pkg, state, message))
     }

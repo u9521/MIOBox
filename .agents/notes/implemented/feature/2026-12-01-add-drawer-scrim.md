@@ -4,7 +4,7 @@ Status: implemented
 
 ## Problem
 
-RedMagicOS 11（API 36）开启 `sysui_water_drop`（`p146y1.Q.v() == true`）后，`ShelfScrimView` 构造将 `mEndScrim` 硬编码为 `0` 并误判 `mIsScrimDark = true`；`BaseDepthController.mMaxBlurRadius` 因 `C1548y0.b()` 未命中回退 `200px`；抽屉图标、搜索栏、索引条、标题、空提示、工作暂停卡片及系统栏反色（`p146y1.Q#U`）均读取壁纸前景色 `Launcher.getForeColor()`。此外：(1) 打断退出动画经 `goToTargetState(ALL_APPS, animated=false)` 回退后 `mFromState` 残留 `NORMAL`，再次下拉时 `onAnimationStart` 将 `cur` 与 `animPair` 设为 `NORMAL` 导致首帧丢失 Scrim；(2) 原生 `drawBackground` 在 `mProgress <= 0` 时平涂全屏并将 `mShelfTop` 顶进 `-mRadius`；(3) `surface_effect_0/1_color` 原 0.50/0.54 alpha 叠外层过浓发灰/偏粉，且列表滚动后 `ActivityAllAppsContainerView#z0(MotionEvent)` 仅放行内层搜索框胶囊导致头部留白与搜索栏周边无法下拉退出。
+RedMagicOS 11（API 36）开启 `sysui_water_drop`（`p146y1.Q.v() == true`）后，`ShelfScrimView` 构造将 `mEndScrim` 硬编码为 `0` 并误判 `mIsScrimDark = true`；`BaseDepthController.mMaxBlurRadius` 因 `C1548y0.b()` 未命中回退 `200px`；抽屉图标、搜索栏、索引条、标题、空提示、工作暂停卡片及系统栏反色（`p146y1.Q#U`）均读取壁纸前景色 `Launcher.getForeColor()`。此外： (1) 打断退出动画经 `goToTargetState(ALL_APPS, animated=false)` 回退后 `mFromState` 残留 `NORMAL`，再次下拉时 `onAnimationStart` 将 `cur` 与 `animPair` 设为 `NORMAL` 导致首帧丢失 Scrim； (2) 原生 `drawBackground` 在 `mProgress <= 0` 时平涂全屏并将 `mShelfTop` 顶进 `-mRadius`； (3) `surface_effect_0/1_color` 原 0.50/0.54 alpha 叠外层过浓发灰/偏粉，且列表滚动后 `ActivityAllAppsContainerView#z0(MotionEvent)` 仅放行内层搜索框胶囊导致头部留白与搜索栏周边无法下拉退出。
 
 ## Decision
 

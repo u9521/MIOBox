@@ -1,5 +1,6 @@
 package u9521.mioBox.hook.components.systemui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Rect
 import android.util.Size
@@ -35,9 +36,9 @@ object EnableAospPip2Shell : FeaturePlugin<ConfigSnapshot> {
     private const val PIP_UTILS = "com.android.wm.shell.common.pip.PipUtils"
     private const val PIP_MENU_VIEW2 = "com.android.wm.shell.pip2.phone.PipMenuView"
     private const val PIP2_DISMISS = "com.android.wm.shell.pip2.phone.PipDismissTargetHandler"
-    private const val PIP2_DISMISS_INNER = "com.android.wm.shell.pip2.phone.PipDismissTargetHandler\$1"
+    private const val PIP2_DISMISS_INNER = $$"com.android.wm.shell.pip2.phone.PipDismissTargetHandler$1"
     private const val PIP2_TOUCH = "com.android.wm.shell.pip2.phone.PipTouchHandler"
-    private const val PIP2_TOUCH_GESTURE = "com.android.wm.shell.pip2.phone.PipTouchHandler\$DefaultPipTouchGesture"
+    private const val PIP2_TOUCH_GESTURE = $$"com.android.wm.shell.pip2.phone.PipTouchHandler$DefaultPipTouchGesture"
     private const val AOSP_PIP_ACTION_SIZE_DP = 48
 
     override fun isEnabled(config: ConfigSnapshot): Boolean = config[Keys.SystemUI.enableAospPip2]
@@ -88,7 +89,7 @@ object EnableAospPip2Shell : FeaturePlugin<ConfigSnapshot> {
         Deopt.method(
             ctx.module,
             cl,
-            "com.android.wm.shell.recents.RecentsTransitionHandler\$RecentsController",
+            $$"com.android.wm.shell.recents.RecentsTransitionHandler$RecentsController",
             "finishInner",
         )
         Deopt.all(ctx.module, cl, PIP2_DISMISS, PIP2_DISMISS_INNER)
@@ -140,6 +141,7 @@ object EnableAospPip2Shell : FeaturePlugin<ConfigSnapshot> {
         ctx.hook(method).intercept { true }
     }
 
+    @SuppressLint("PrivateApi")
     private fun resetPipUtilsCache(cl: ClassLoader) {
         runCatching {
             val cls = Class.forName(PIP_UTILS, false, cl)
@@ -179,6 +181,7 @@ object EnableAospPip2Shell : FeaturePlugin<ConfigSnapshot> {
         } ?: HookLog.w(id, "target_method_miss target=$PIP_MENU_VIEW2#updateActionViews")
     }
 
+    @SuppressLint("DiscouragedApi")
     private fun actionSizeFactor(view: View): Float {
         val res = view.resources
         val id = res.getIdentifier("pip_action_size", "dimen", PKG)
@@ -187,6 +190,7 @@ object EnableAospPip2Shell : FeaturePlugin<ConfigSnapshot> {
         return (AOSP_PIP_ACTION_SIZE_DP * res.displayMetrics.density) / actual
     }
 
+    @SuppressLint("DiscouragedApi")
     private fun applyAospActionSize(root: View) {
         val res = root.resources
         val size = (AOSP_PIP_ACTION_SIZE_DP * res.displayMetrics.density).toInt()
@@ -210,6 +214,7 @@ object EnableAospPip2Shell : FeaturePlugin<ConfigSnapshot> {
         root.requestLayout()
     }
 
+    @SuppressLint("DiscouragedApi")
     private fun resizeById(root: View, name: String, width: Int, height: Int, minWidth: Int) {
         val id = root.resources.getIdentifier(name, "id", PKG)
         if (id == 0) return
@@ -245,6 +250,7 @@ object EnableAospPip2Shell : FeaturePlugin<ConfigSnapshot> {
         }
     }
 
+    @SuppressLint("DiscouragedApi", "PrivateApi")
     private fun logPip2Config(cl: ClassLoader) {
         val dismissDrag = runCatching {
             val activityThread = Class.forName("android.app.ActivityThread", false, cl)

@@ -24,9 +24,11 @@ object HideMobileDataIndicator : FeaturePlugin<ConfigSnapshot> {
     override val id: String = "HideMobileDataIndicator"
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.SystemUI.hideMobileDataIndicator)
 
-    private const val MODERN_MOBILE_VIEW = "com.android.systemui.statusbar.pipeline.mobile.ui.view.ModernStatusBarMobileView"
-    private const val MOBILE_ACTIVITY_EMITTER = "com.android.systemui.statusbar.pipeline.mobile.ui.binder.MobileIconBinder\$bind\$1\$2\$1\$7\$1"
-    private const val ICON_RESOURCE_CLASS = "com.android.systemui.common.shared.model.Icon\$Resource"
+    private const val MODERN_MOBILE_VIEW =
+        "com.android.systemui.statusbar.pipeline.mobile.ui.view.ModernStatusBarMobileView"
+    private const val MOBILE_ACTIVITY_EMITTER =
+        $$"com.android.systemui.statusbar.pipeline.mobile.ui.binder.MobileIconBinder$bind$1$2$1$7$1"
+    private const val ICON_RESOURCE_CLASS = $$"com.android.systemui.common.shared.model.Icon$Resource"
     private const val CONTINUATION_CLASS = "kotlin.coroutines.Continuation"
     private val INDICATOR_ID_NAMES = arrayOf("data_inout", "inout_container")
 

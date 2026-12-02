@@ -6,7 +6,6 @@ import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam
 import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam
 import io.github.libxposed.api.XposedModuleInterface.SystemServerStartingParam
 import u9521.mioBox.config.PrefsGroups
-import u9521.mioBox.hook.dex.DexQueryRegistry
 import u9521.mioBox.config.deobfuscation.TableValidation
 import u9521.mioBox.config.i18n.HookStrings
 import u9521.mioBox.config.model.Keys
@@ -16,6 +15,7 @@ import u9521.mioBox.hook.base.HostToast
 import u9521.mioBox.hook.base.ProcessRuntime
 import u9521.mioBox.hook.datasource.RemoteDexTableDataSource
 import u9521.mioBox.hook.datasource.RemotePrefsDataSource
+import u9521.mioBox.hook.dex.DexQueryRegistry
 import u9521.mioBox.hook.kernel.EmptyDexTableDataSource
 import java.util.concurrent.atomic.AtomicBoolean
 

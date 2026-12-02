@@ -1,12 +1,12 @@
 package u9521.mioBox.hook.components.systemupdate
 
 import u9521.mioBox.config.model.Keys
-import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.base.HookLog
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.LOG_HOOK_PRIORITY
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.marshalSyncMlXml
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.sanitizeSyncMlPayload
 import u9521.mioBox.hook.components.systemupdate.LegacySyncMlSupport.summarizeSyncMl
+import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.ext.hook
 import u9521.mioBox.hook.ext.resolve
 import u9521.mioBox.hook.kernel.ConfigSnapshot

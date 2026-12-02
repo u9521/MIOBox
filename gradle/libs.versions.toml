@@ -1,5 +1,6 @@
 [versions]
-agp = "9.5.2"
+agp = "9.5.3"
+coreKtx = "1.19.1"
 kotlin = "2.4.21"
 compose-bom = "2026.11.01"
 compose-ui = "1.13.0"
@@ -15,7 +16,7 @@ haze = "2.1.0"
 markdown = "0.46.0"
 animationGraphics = "1.13.0"
 libxposed = "102.0.0"
-dexkit = "2.3.0"
+dexkit = "2.3.1"
 
 [plugins]
 agp-app = { id = "com.android.application", version.ref = "agp" }
@@ -26,6 +27,7 @@ agp-lib = { id = "com.android.library", version.ref = "agp" }
 
 [libraries]
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity-compose" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "core-splashscreen" }
 
 androidx-compose-animation-graphics = { group = "androidx.compose.animation", name = "animation-graphics", version.ref = "animationGraphics" }

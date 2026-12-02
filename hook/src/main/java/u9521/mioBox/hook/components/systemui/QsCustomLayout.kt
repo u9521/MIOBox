@@ -62,7 +62,7 @@ object QsCustomLayout : FeaturePlugin<QsCustomLayout.Config> {
 
     override fun isEnabled(config: Config): Boolean = config.enabled
 
-    private const val CLS_QS_DIMEN_COMPANION = "com.zte.utils.QsDimenUtils\$Companion"
+    private const val CLS_QS_DIMEN_COMPANION = $$"com.zte.utils.QsDimenUtils$Companion"
     private const val CLS_QS_CUSTOMIZER_MODULE = "com.zte.feature.qs.layout.QsCustomizerModule"
     private const val CLS_MFV_TILE_LAYOUT_ADAPT = "com.zte.adapt.mifavor.qs.MfvTileLayoutAdapt"
     private const val CLS_TILE_LAYOUT_TYPE = "com.zte.mifavor.qs.TileLayoutType"
@@ -81,9 +81,9 @@ object QsCustomLayout : FeaturePlugin<QsCustomLayout.Config> {
     private const val CLS_TILE_ADAPTER = "com.android.systemui.qs.customize.TileAdapter"
     private const val CLS_VIEW_PAGER = "androidx.viewpager.widget.ViewPager"
     private const val CLS_RECYCLER_VIEW = "androidx.recyclerview.widget.RecyclerView"
-    private const val CLS_RV_ADAPTER = "androidx.recyclerview.widget.RecyclerView\$Adapter"
+    private const val CLS_RV_ADAPTER = $$"androidx.recyclerview.widget.RecyclerView$Adapter"
     private const val CLS_GRID_LAYOUT_MANAGER = "androidx.recyclerview.widget.GridLayoutManager"
-    private const val CLS_SPAN_SIZE_LOOKUP = "androidx.recyclerview.widget.GridLayoutManager\$SpanSizeLookup"
+    private const val CLS_SPAN_SIZE_LOOKUP = $$"androidx.recyclerview.widget.GridLayoutManager$SpanSizeLookup"
 
     private val SCAN_TARGET_CLASSES = setOf(
         CLS_MFV_QS_CONTAINER_IMPL,
@@ -892,7 +892,7 @@ object QsCustomLayout : FeaturePlugin<QsCustomLayout.Config> {
         val adaptCls = HookHelpers.clazz(cl, CLS_MFV_TILE_LAYOUT_ADAPT)
         val tileLayoutTypeCls = HookHelpers.clazz(cl, CLS_TILE_LAYOUT_TYPE)
         val tileLayoutCls = HookHelpers.clazz(cl, CLS_MFV_TILE_LAYOUT)
-        val headerTileLayoutCls = HookHelpers.clazz(cl, "com.zte.mifavor.qs.MfvQuickQSPanel\$HeaderTileLayout")
+        val headerTileLayoutCls = HookHelpers.clazz(cl, $$"com.zte.mifavor.qs.MfvQuickQSPanel$HeaderTileLayout")
         val ccTileLayoutCls = HookHelpers.clazz(cl, CLS_CC_TILE_LAYOUT)
         val pagedCls = HookHelpers.clazz(cl, CLS_MFV_PAGED_TILE_LAYOUT)
         val qsPanelCls = HookHelpers.clazz(cl, CLS_MFV_QS_PANEL)

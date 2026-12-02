@@ -1,5 +1,6 @@
 package u9521.mioBox.hook.components.settings
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -55,6 +56,7 @@ object WifiShareShowPassword : FeaturePlugin<ConfigSnapshot> {
         }
     }
 
+    @SuppressLint("DiscouragedApi")
     private fun revealPassword(rootView: View?) {
         if (rootView == null) return
         runCatching {

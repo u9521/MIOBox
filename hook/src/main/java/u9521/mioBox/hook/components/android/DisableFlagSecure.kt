@@ -57,8 +57,8 @@ object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
     private fun deoptSystemServer(ctx: FeatureContext, cl: ClassLoader) {
         Deopt.method(ctx.module, cl, "com.android.server.wm.WindowStateAnimator", "createSurfaceLocked")
         Deopt.methods(ctx.module, cl, "com.android.server.wm.WindowManagerService", "relayoutWindow", "isSecureLocked")
-        Deopt.method(ctx.module, cl, "android.view.SurfaceControl\$Transaction", "setSkipScreenshot")
-        Deopt.method(ctx.module, cl, "android.view.SurfaceControl", "-\$\$Nest\$smnativeSetFlags")
+        Deopt.method(ctx.module, cl, $$"android.view.SurfaceControl$Transaction", "setSkipScreenshot")
+        Deopt.method(ctx.module, cl, "android.view.SurfaceControl", $$$"-$$Nest$smnativeSetFlags")
         Deopt.method(ctx.module, cl, "com.android.server.wm.RootWindowContainer", "refreshSecureSurfaceState")
         Deopt.method(ctx.module, cl, "com.android.server.wm.DisplayContent", "hasSecureWindowOnScreen")
         Deopt.method(ctx.module, cl, "com.android.server.wm.ActivityRecord", "shouldUseAppThemeSnapshot")
@@ -67,7 +67,7 @@ object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
         for (i in 0 until 100) {
             runCatching {
                 val c = Class.forName(
-                    "com.android.server.wm.RootWindowContainer\$\$ExternalSyntheticLambda$i",
+                    $$$"com.android.server.wm.RootWindowContainer$$ExternalSyntheticLambda$$$i",
                     false,
                     cl,
                 )
@@ -77,7 +77,7 @@ object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
             }
             runCatching {
                 val c = Class.forName(
-                    "com.android.server.wm.DisplayContent\$\$ExternalSyntheticLambda$i",
+                    $$$"com.android.server.wm.DisplayContent$$ExternalSyntheticLambda$$$i",
                     false,
                     cl,
                 )
@@ -86,7 +86,7 @@ object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
                 }
             }
             runCatching {
-                val c = Class.forName("com.android.server.wm.DisplayContent\$$i", false, cl)
+                val c = Class.forName($$"com.android.server.wm.DisplayContent$$$i", false, cl)
                 if (Predicate::class.java.isAssignableFrom(c) || BiPredicate::class.java.isAssignableFrom(c)) {
                     Deopt.method(ctx.module, cl, c.name, "test")
                 }
@@ -94,7 +94,7 @@ object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
             if (toBooleanFnCls != null) {
                 runCatching {
                     val c = Class.forName(
-                        "com.android.server.wm.ActivityRecord\$\$ExternalSyntheticLambda$i",
+                        $$$"com.android.server.wm.ActivityRecord$$ExternalSyntheticLambda$$$i",
                         false,
                         cl,
                     )
@@ -117,7 +117,7 @@ object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
 
     private fun hookScreenCapture(ctx: FeatureContext, config: ReadOnlySignal<ConfigSnapshot>, cl: ClassLoader) {
         val scCls = HookHelpers.clazz(cl, "android.window.ScreenCapture") ?: return
-        val capArgs = HookHelpers.clazz(cl, "android.window.ScreenCapture\$CaptureArgs") ?: return
+        val capArgs = HookHelpers.clazz(cl, $$"android.window.ScreenCapture$CaptureArgs") ?: return
         val fCapture =
             runCatching { capArgs.getDeclaredField("mCaptureSecureLayers").apply { isAccessible = true } }.getOrNull()
         val fAllow =
@@ -206,7 +206,7 @@ object DisableFlagSecure : FeaturePlugin<ConfigSnapshot> {
         config: ReadOnlySignal<ConfigSnapshot>,
         cl: ClassLoader,
     ) {
-        val m = HookHelpers.method(cl, "android.window.ScreenCapture\$ScreenshotHardwareBuffer", "containsSecureLayers")
+        val m = HookHelpers.method(cl, $$"android.window.ScreenCapture$ScreenshotHardwareBuffer", "containsSecureLayers")
             ?: return
         ctx.hook(m).intercept { chain -> if (enabled(config)) false else chain.proceed() }
     }

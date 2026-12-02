@@ -41,9 +41,9 @@ import java.util.WeakHashMap
 object FixPredictiveBackHomeScale : FeaturePlugin<ConfigSnapshot> {
     private const val CLASS_CONTROLLER = "com.android.quickstep.LauncherBackAnimationController"
     private const val CLASS_CALLBACK_STUB =
-        "com.android.quickstep.LauncherBackAnimationController\$OnBackInvokedCallbackStub"
+        $$"com.android.quickstep.LauncherBackAnimationController$OnBackInvokedCallbackStub"
     private const val CLASS_RUNNER_STUB =
-        "com.android.quickstep.LauncherBackAnimationController\$RemoteAnimationRunnerStub"
+        $$"com.android.quickstep.LauncherBackAnimationController$RemoteAnimationRunnerStub"
     private const val CLASS_WORKSPACE = "com.android.launcher3.Workspace"
     private const val CLASS_HOTSEAT = "com.android.launcher3.Hotseat"
     private const val CLASS_BASE_DEPTH_CONTROLLER = "com.android.quickstep.util.BaseDepthController"
@@ -207,36 +207,38 @@ object FixPredictiveBackHomeScale : FeaturePlugin<ConfigSnapshot> {
                             handles.setStateDepth(launcher, startDepth * (1.0f - fraction))
                         }
                     }
-                    addListener(object : AnimatorListenerAdapter() {
-                        private var cancelled = false
+                    addListener(
+                        object : AnimatorListenerAdapter() {
+                            private var cancelled = false
 
-                        override fun onAnimationCancel(animation: Animator) {
-                            cancelled = true
-                            synchronized(lock) {
-                                if (activeAnimators[controller] === animation) {
-                                    activeAnimators.remove(controller)
+                            override fun onAnimationCancel(animation: Animator) {
+                                cancelled = true
+                                synchronized(lock) {
+                                    if (activeAnimators[controller] === animation) {
+                                        activeAnimators.remove(controller)
+                                    }
                                 }
                             }
-                        }
 
-                        override fun onAnimationEnd(animation: Animator) {
-                            val isCurrent = synchronized(lock) {
-                                if (activeAnimators[controller] === animation) {
-                                    activeAnimators.remove(controller)
-                                    true
-                                } else {
-                                    false
+                            override fun onAnimationEnd(animation: Animator) {
+                                val isCurrent = synchronized(lock) {
+                                    if (activeAnimators[controller] === animation) {
+                                        activeAnimators.remove(controller)
+                                        true
+                                    } else {
+                                        false
+                                    }
+                                }
+                                // Never write 1.0f when cancelled (e.g., preempted by a new tryStartBackAnimation).
+                                if (!cancelled && isCurrent && !disposed) {
+                                    handles.applyScale(controller, launcher, 1.0f)
+                                    if (shouldRestoreDepth) {
+                                        handles.setStateDepth(launcher, 0.0f)
+                                    }
                                 }
                             }
-                            // Never write 1.0f when cancelled (e.g., preempted by a new tryStartBackAnimation).
-                            if (!cancelled && isCurrent && !disposed) {
-                                handles.applyScale(controller, launcher, 1.0f)
-                                if (shouldRestoreDepth) {
-                                    handles.setStateDepth(launcher, 0.0f)
-                                }
-                            }
-                        }
-                    })
+                        },
+                    )
                 }
                 synchronized(lock) {
                     activeAnimators[controller] = animator
@@ -387,6 +389,7 @@ object FixPredictiveBackHomeScale : FeaturePlugin<ConfigSnapshot> {
                     enclosing.getDeclaredField("MULTI_PROPERTY_VALUE").apply { isAccessible = true }.get(null)
                 }.getOrNull()
             }
+
             @Suppress("UNCHECKED_CAST")
             val floatProp = multiProp as? FloatProperty<Any>
             val resolved = if (floatProp != null) {

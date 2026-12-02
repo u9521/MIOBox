@@ -8,7 +8,7 @@ This page lists recorded devices and OS builds only. Open an individual report f
 
 ## Tested Devices
 
-| Device (Model)            | OS          | OS Version                   | Internal Version            | Android             | Summary Status                                   | Detailed Report                                                                         |
-|:--------------------------|:------------|:-----------------------------|:----------------------------|:--------------------|:-------------------------------------------------|:----------------------------------------------------------------------------------------|
+| Device (Model)            | OS          | OS Version                   | Internal Version            | Android             | Summary Status                           | Detailed Report                                                                           |
+|:--------------------------|:------------|:-----------------------------|:----------------------------|:--------------------|:-----------------------------------------|:------------------------------------------------------------------------------------------|
 | RedMagic 9 Pro (`NX769J`) | RedMagic OS | `RedMagicOS11.0.8MR6`        | `GEN_CN_NX769SV3.0.0B08MR6` | Android 16 (API 36) | 76/77 verified working (1 partial issue) | [NX769J_RedMagicOS11.0.8MR6.md](../compatibility/NX769J_RedMagicOS11.0.8MR6.md) (Chinese) |
-| RedMagic 9 Pro (`NX769J`) | RedMagic OS | `RedMagicOS9.5.25_NX769J_NY` | `GEN_CN_NX769SV1.5.0B25`    | Android 14 (API 34) | 73/73 items verified working                     | [NX769J_RedMagicOS9.5.25.md](../compatibility/NX769J_RedMagicOS9.5.25.md) (Chinese)     |
+| RedMagic 9 Pro (`NX769J`) | RedMagic OS | `RedMagicOS9.5.25_NX769J_NY` | `GEN_CN_NX769SV1.5.0B25`    | Android 14 (API 34) | 73/73 items verified working             | [NX769J_RedMagicOS9.5.25.md](../compatibility/NX769J_RedMagicOS9.5.25.md) (Chinese)       |

@@ -140,7 +140,7 @@ object SingleHandModeOffset : FeaturePlugin<SingleHandModeOffset.Config> {
     private fun installHooks(ctx: FeatureContext, config: ReadOnlySignal<Config>) {
         val cl = ctx.classLoader
 
-        Deopt.method(ctx.module, cl, CLS_ONE_HANDED_CONTROLLER_ZTE, "startAospOneHanded\$lambda\$0")
+        Deopt.method(ctx.module, cl, CLS_ONE_HANDED_CONTROLLER_ZTE, $$"startAospOneHanded$lambda$0")
 
         HookHelpers.method(cl, CLS_ONE_HANDED_CONTROLLER, "startOneHanded")?.let { m ->
             ctx.hook(m).intercept { chain ->

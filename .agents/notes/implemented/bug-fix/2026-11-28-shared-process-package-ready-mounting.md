@@ -11,11 +11,11 @@ Status: implemented
 ## Decision
 
 1. **进程级 `system_server` 守卫替代全局首包拦截**：
-   - [`MIOBoxModule`](../../../../hook/src/main/java/u9521/mioBox/hook/MIOBoxModule.kt) 在 `onModuleLoaded` 中以 `@Volatile` 记录 `isSystemServer` 与 `processName`。
-   - `onPackageReady` 改为仅跳过 `isSystemServer`（防止 `system_server` 通过 `createPackageContext(..., CONTEXT_INCLUDE_CODE)` 加载应用包时误挂载），并将 `isFirstPackage` 透传给 `install(...)`；同时用 `synchronized(runtimes)` 保护多包/多线程回调下的 `ProcessRuntime` 启停。
+    - [`MIOBoxModule`](../../../../hook/src/main/java/u9521/mioBox/hook/MIOBoxModule.kt) 在 `onModuleLoaded` 中以 `@Volatile` 记录 `isSystemServer` 与 `processName`。
+    - `onPackageReady` 改为仅跳过 `isSystemServer`（防止 `system_server` 通过 `createPackageContext(..., CONTEXT_INCLUDE_CODE)` 加载应用包时误挂载），并将 `isFirstPackage` 透传给 `install(...)`；同时用 `synchronized(runtimes)` 保护多包/多线程回调下的 `ProcessRuntime` 启停。
 2. **收紧 [`AppHook.processes`](../../../../hook/src/main/java/u9521/mioBox/hook/base/AppHook.kt) 与 [`HookRegistry.forPackage`](../../../../hook/src/main/java/u9521/mioBox/hook/base/HookRegistry.kt) 过滤契约**：
-   - 声明非空 `processes` 时，要求 `processName in hook.processes`，允许共享进程中 `isFirstPackage == false` 时挂载；
-   - `processes` 为空（默认）时，仍要求 `isFirstPackage == true`，防止某个作用域进程（如 `com.android.settings`）因 `createPackageContext` 加载其他作用域包（如 `com.android.systemui`）而误挂载对方 Hook。
+    - 声明非空 `processes` 时，要求 `processName in hook.processes`，允许共享进程中 `isFirstPackage == false` 时挂载；
+    - `processes` 为空（默认）时，仍要求 `isFirstPackage == true`，防止某个作用域进程（如 `com.android.settings`）因 `createPackageContext` 加载其他作用域包（如 `com.android.systemui`）而误挂载对方 Hook。
 3. **显式声明 MTP 共享进程**：[`MtpHook`](../../../../hook/src/main/java/u9521/mioBox/hook/components/filebrowser/MtpHook.kt) 声明 `processes = listOf("android.process.media")`。
 
 ## Alternatives considered

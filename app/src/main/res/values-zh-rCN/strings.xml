@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">MIOBox</string>
     <!-- framework -->
     <string name="tab_home">首页</string>
     <string name="tab_settings">设置</string>

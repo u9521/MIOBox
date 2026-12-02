@@ -51,18 +51,19 @@ internal fun buildDexStatusMarkdown(
         return sb.toString()
     }
     val ready = installed.count { it.state == DexState.Ready }
-    sb.append(context.getString(R.string.dex_sheet_overview, installed.size, ready, DexTable.FORMAT_VERSION)).append("\n")
+    sb.append(context.getString(R.string.dex_sheet_overview, installed.size, ready, DexTable.FORMAT_VERSION))
+        .append("\n")
 
     val df = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-    for (s in installed) {
-        sb.append("\n## ").append(s.packageName).append("\n\n")
+    for ((packageName, state, message) in installed) {
+        sb.append("\n## ").append(packageName).append("\n\n")
         sb.append("- ")
-            .append(context.getString(R.string.dex_sheet_state, context.getString(dexStateRes(s.state))))
+            .append(context.getString(R.string.dex_sheet_state, context.getString(dexStateRes(state))))
             .append("\n")
-        if (s.message.isNotEmpty()) {
-            sb.append("- ").append(context.getString(R.string.dex_sheet_message, s.message)).append("\n")
+        if (message.isNotEmpty()) {
+            sb.append("- ").append(context.getString(R.string.dex_sheet_message, message)).append("\n")
         }
-        val table = DexKitRepository.cachedTable(s.packageName) ?: store?.get(s.packageName)
+        val table = DexKitRepository.cachedTable(packageName) ?: store?.get(packageName)
         if (table != null) {
             val verText = context.getString(
                 R.string.dex_sheet_version,

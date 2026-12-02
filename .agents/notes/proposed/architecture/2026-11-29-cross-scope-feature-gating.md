@@ -16,18 +16,18 @@ Status: proposed
 ## Proposal
 
 1. **`:config` 的 `FeatureGate` 与 `FeatureGates`**：
-   - `FeatureGate(id, hostPackage, mode: ANY | ALL, keys: List<BoolKey>)` 校验字段非空且键无重复（防 `emptyList().all` 空真）；仅支持 `true` 激活（反向键为非目标）；提供 `isActive(read)` 与 `activeKeys(read)`。
-   - `FeatureGates` 仿 `DexScopes`/`DexFeatureKeys` 用静态 `register(...)` 汇入 `all` 并提供 `gatesFor(key)` 反向索引，登记 `defaultDigitalAssist`（`com.android.systemui`，`ANY`）与 `windowReplyIconLimit`（`com.zte.recommend`，`ANY`）。
+    - `FeatureGate(id, hostPackage, mode: ANY | ALL, keys: List<BoolKey>)` 校验字段非空且键无重复（防 `emptyList().all` 空真）；仅支持 `true` 激活（反向键为非目标）；提供 `isActive(read)` 与 `activeKeys(read)`。
+    - `FeatureGates` 仿 `DexScopes`/`DexFeatureKeys` 用静态 `register(...)` 汇入 `all` 并提供 `gatesFor(key)` 反向索引，登记 `defaultDigitalAssist`（`com.android.systemui`，`ANY`）与 `windowReplyIconLimit`（`com.zte.recommend`，`ANY`）。
 2. **`:hook` 正交拆分 `gate` 与 `configSpec`**：
-   - `FeaturePlugin<C>` 增加可选 `gate: FeatureGate? = null`（保持 `isEnabled` 抽象防漏写）；新增 `GatedFeaturePlugin<C>`（默认 `isEnabled = true`）与 `EmptyConfigSpec`；`KeyedConfigSpec` 增加 `remountOnChange: Boolean = true`。
-   - **不自动将 gate keys 并入 `configSpec`**：`ProcessRuntime.reconcile()` 直接基于全量 `snapshot` 评估 `gate`，兼容泛型 `ConfigSpec<C>` 与 `RESTART_HOST`，避免无谓重挂或误报 `pendingRestart`。需按具体键分支的插件显式声明 `KeyedConfigSpec(gate.keys, remountOnChange = false)` 原地推 `ReadOnlySignal`。
-   - `boot()` 校验 `gate.hostPackage == packageName`，不符即告警。
+    - `FeaturePlugin<C>` 增加可选 `gate: FeatureGate? = null`（保持 `isEnabled` 抽象防漏写）；新增 `GatedFeaturePlugin<C>`（默认 `isEnabled = true`）与 `EmptyConfigSpec`；`KeyedConfigSpec` 增加 `remountOnChange: Boolean = true`。
+    - **不自动将 gate keys 并入 `configSpec`**：`ProcessRuntime.reconcile()` 直接基于全量 `snapshot` 评估 `gate`，兼容泛型 `ConfigSpec<C>` 与 `RESTART_HOST`，避免无谓重挂或误报 `pendingRestart`。需按具体键分支的插件显式声明 `KeyedConfigSpec(gate.keys, remountOnChange = false)` 原地推 `ReadOnlySignal`。
+    - `boot()` 校验 `gate.hostPackage == packageName`，不符即告警。
 3. **排障日志**：`ProcessRuntime` 保留 `prevConfig`，在生命周期日志追加 `gate=<id> active=[...] changed=[...]`。
 4. **`:app` 零 DSL 样板接入 `HelpSheet`**：
-   - `ConfigTree.build()` 增建 `PrefKey` 反查索引（覆盖 `Field.sources` 与 `SubPage.switchKey`，`PlaygroundConfig` 缺失静默降级），不改 `NodeLookup` 与 `Scope*Config.kt`。
-   - 不塞入 2 行截断的 `summary` 或 `DisplayCondition`，由 `NodeHelpMarkdown` 按 `FeatureGates.gatesFor(key)` 派生：
-     - **LSPosed 漏勾告警**：复用 `failedDexQueries` 告警块，比对 `XposedService.scope`（`android` ↔ `system`），未勾 `hostPackage` 即高亮提示；
-     - **语义区分文案**：`ALL` 为前置依赖；`ANY` 为共享 `<hostPackage>` 联动（任一开启生效）；单键跨宿主为「同时作用于 `<hostPackage>`」。
+    - `ConfigTree.build()` 增建 `PrefKey` 反查索引（覆盖 `Field.sources` 与 `SubPage.switchKey`，`PlaygroundConfig` 缺失静默降级），不改 `NodeLookup` 与 `Scope*Config.kt`。
+    - 不塞入 2 行截断的 `summary` 或 `DisplayCondition`，由 `NodeHelpMarkdown` 按 `FeatureGates.gatesFor(key)` 派生：
+        - **LSPosed 漏勾告警**：复用 `failedDexQueries` 告警块，比对 `XposedService.scope`（`android` ↔ `system`），未勾 `hostPackage` 即高亮提示；
+        - **语义区分文案**：`ALL` 为前置依赖；`ANY` 为共享 `<hostPackage>` 联动（任一开启生效）；单键跨宿主为「同时作用于 `<hostPackage>`」。
 5. **静态闸门**：在 `verify-arch-layers.mjs` 校验 `hostPackage ∈ scope.list`，且 `hook/components/` 跨分组引用 `Keys`（除 `other` 子包用 `Keys.Other`）必须经 `FeatureGates` 声明。
 
 ## Alternatives considered

@@ -270,8 +270,8 @@ class ProcessRuntime(
             }
         } else {
             val reason = when {
-                !baseline.enabled && enabled -> "enabled"
-                baseline.enabled && !enabled -> "disabled"
+                !baseline.enabled -> "enabled"
+                !enabled -> "disabled"
                 baseline.config != projected && baseline.dexSnapshot != projectedDex -> "config_and_dex_changed"
                 baseline.dexSnapshot != projectedDex -> "dex_updated"
                 else -> "config_changed"

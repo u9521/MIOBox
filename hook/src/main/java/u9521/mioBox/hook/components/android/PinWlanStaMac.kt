@@ -44,11 +44,11 @@ object PinWlanStaMac : FeaturePlugin<ConfigSnapshot> {
                 "setCurrentMacToFactoryMac",
                 "updateWifiConfigOnStartConnection",
             )
-            Deopt.method(ctx.module, loader, "com.android.server.wifi.ClientModeImpl\$ConnectableState", "enterImpl")
+            Deopt.method(ctx.module, loader, $$"com.android.server.wifi.ClientModeImpl$ConnectableState", "enterImpl")
             Deopt.method(
                 ctx.module,
                 loader,
-                "com.android.server.wifi.ClientModeImpl\$ConnectingOrConnectedState",
+                $$"com.android.server.wifi.ClientModeImpl$ConnectingOrConnectedState",
                 "exitImpl",
             )
         }

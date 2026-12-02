@@ -27,7 +27,7 @@ object UsbInstallSkipVerify : FeaturePlugin<ConfigSnapshot> {
         val absCls = HookHelpers.clazz(cl, "com.android.settingslib.core.AbstractPreferenceController")
         val prefCls = HookHelpers.clazz(cl, "androidx.preference.Preference")
         val twoCls = HookHelpers.clazz(cl, "androidx.preference.TwoStatePreference")
-        val sysCls = HookHelpers.clazz(cl, "android.provider.Settings\$System")
+        val sysCls = HookHelpers.clazz(cl, $$"android.provider.Settings$System")
         if (adbCls != null && absCls != null && prefCls != null && twoCls != null && sysCls != null) {
             val handle = HookHelpers.method(cl, adbCls.name, "handlePreferenceTreeClick", prefCls)
             if (handle != null) {

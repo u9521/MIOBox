@@ -106,33 +106,33 @@ Target package: `com.android.systemui`
 
 ### Quick Settings Panel
 
-| Feature                               | Description                                                           | Effect  |
-|:--------------------------------------|:----------------------------------------------------------------------|:--------|
-| Custom rows and columns               | Customizes portrait, landscape, and edit-mode QS tile grid dimensions | Instant |
-| Show carrier in Quick Settings        | Toggles carrier label visibility in the QS header                     | Instant |
+| Feature                               | Description                                                                              | Effect  |
+|:--------------------------------------|:-----------------------------------------------------------------------------------------|:--------|
+| Custom rows and columns               | Customizes portrait, landscape, and edit-mode QS tile grid dimensions                    | Instant |
+| Show carrier in Quick Settings        | Toggles carrier label visibility in the QS header                                        | Instant |
 | Show search button in Quick Settings  | Forces the QS header search button shown or hidden regardless of search app installation | Instant |
-| Tap date to open third-party calendar | Redirects QS header date taps to a third-party calendar app           | Instant |
-| Tap search to open browser            | Redirects QS search button taps to the default browser                | Instant |
-| Restore 5G QS tile                    | Restores the hidden 5G quick settings tile                            | Instant |
+| Tap date to open third-party calendar | Redirects QS header date taps to a third-party calendar app                              | Instant |
+| Tap search to open browser            | Redirects QS search button taps to the default browser                                   | Instant |
+| Restore 5G QS tile                    | Restores the hidden 5G quick settings tile                                               | Instant |
 
 ### Lock Screen
 
-| Feature                                | Description                                                     | Effect  |
-|:---------------------------------------|:----------------------------------------------------------------|:--------|
-| Allow volume adjustment on lock screen | Allows hardware volume keys to adjust volume on the lock screen | Instant |
+| Feature                                 | Description                                                                                                                                                  | Effect  |
+|:----------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------|
+| Allow volume adjustment on lock screen  | Allows hardware volume keys to adjust volume on the lock screen                                                                                              | Instant |
 | Disable fingerprint while screen is off | Stops fingerprint listening while the screen is off (including AOD); AOD screen-off fingerprint and double-tap-to-wake in the fingerprint area will not work | Instant |
 
 ### Features
 
-| Feature                                          | Description                                                                                         | Effect  |
-|:-------------------------------------------------|:----------------------------------------------------------------------------------------------------|:--------|
-| Use default digital assistant for gesture        | Redirects the assistant gesture to the system default digital assistant                             | Instant |
-| Disable vibration when long-pressing volume keys | Suppresses haptic feedback during volume key long-press                                             | Instant |
-| Restore Android native clipboard overlay         | Restores the AOSP bottom-left clipboard preview overlay                                             | Instant |
-| Single-hand mode offset adjustment               | Customizes the vertical shift ratio in AOSP one-handed mode                                         | Instant |
-| AOSP wired charging ripple                       | Restores the AOSP wired charging ripple animation (with optional stock lockscreen animation hiding) | Instant |
-| Restore AOSP gesture navigation                  | Disables the OEM full-screen gesture so AOSP owns edge-back/predictive back and restores the four-colour assistant progress animation | Restart SystemUI |
-| Force AOSP PiP2 implementation                   | Enables AOSP PiP2 in both processes and restores native picture-in-picture style and behavior (including menu sizing and drag-to-dismiss) | Reboot required |
+| Feature                                          | Description                                                                                                                               | Effect           |
+|:-------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------|:-----------------|
+| Use default digital assistant for gesture        | Redirects the assistant gesture to the system default digital assistant                                                                   | Instant          |
+| Disable vibration when long-pressing volume keys | Suppresses haptic feedback during volume key long-press                                                                                   | Instant          |
+| Restore Android native clipboard overlay         | Restores the AOSP bottom-left clipboard preview overlay                                                                                   | Instant          |
+| Single-hand mode offset adjustment               | Customizes the vertical shift ratio in AOSP one-handed mode                                                                               | Instant          |
+| AOSP wired charging ripple                       | Restores the AOSP wired charging ripple animation (with optional stock lockscreen animation hiding)                                       | Instant          |
+| Restore AOSP gesture navigation                  | Disables the OEM full-screen gesture so AOSP owns edge-back/predictive back and restores the four-colour assistant progress animation     | Restart SystemUI |
+| Force AOSP PiP2 implementation                   | Enables AOSP PiP2 in both processes and restores native picture-in-picture style and behavior (including menu sizing and drag-to-dismiss) | Reboot required  |
 
 ## Package Installer
 
@@ -148,24 +148,24 @@ Target package: `com.android.packageinstaller`
 
 Target package: `com.zte.mifavor.launcher`
 
-| Feature                            | Description                                                                                               | Effect  |
-|:-----------------------------------|:----------------------------------------------------------------------------------------------------------|:--------|
-| Spoof all activities as resizable  | Makes the launcher treat all activities as freeform-capable (subject to framework limits)                 | Instant |
-| Show blacklisted apps              | Shows apps hidden by the launcher's built-in blacklist (e.g., Files, DTS Sound, depending on ROM version) | Instant |
-| Restore bottom-corner assistant gesture | Re-enables the AOSP bottom-corner swipe to invoke the default assistant (Android 16 only) | Instant |
-| Fix launcher layout staying shrunk after predictive back | Smoothly restores launcher layout scale and background depth after committing predictive back to Home (Android 16 only) | Instant |
-| Add AOSP-style app drawer scrim | Adds an AOSP-style frosted/semi-transparent rounded app drawer scrim, 34dp blur radius, contrasting foreground/status bar colors, and full-header drag-to-dismiss (Android 16 only) | Restart Launcher |
+| Feature                                                  | Description                                                                                                                                                                         | Effect           |
+|:---------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-----------------|
+| Spoof all activities as resizable                        | Makes the launcher treat all activities as freeform-capable (subject to framework limits)                                                                                           | Instant          |
+| Show blacklisted apps                                    | Shows apps hidden by the launcher's built-in blacklist (e.g., Files, DTS Sound, depending on ROM version)                                                                           | Instant          |
+| Restore bottom-corner assistant gesture                  | Re-enables the AOSP bottom-corner swipe to invoke the default assistant (Android 16 only)                                                                                           | Instant          |
+| Fix launcher layout staying shrunk after predictive back | Smoothly restores launcher layout scale and background depth after committing predictive back to Home (Android 16 only)                                                             | Instant          |
+| Add AOSP-style app drawer scrim                          | Adds an AOSP-style frosted/semi-transparent rounded app drawer scrim, 34dp blur radius, contrasting foreground/status bar colors, and full-header drag-to-dismiss (Android 16 only) | Restart Launcher |
 
 ## Settings
 
 Target package: `com.android.settings`
 
-| Feature                                                      | Description                                                                                       | Effect  |
-|:-------------------------------------------------------------|:--------------------------------------------------------------------------------------------------|:--------|
-| Disable USB install switch account verification              | Skips account verification when enabling USB installation                                         | Instant |
-| Force show Quick Wake Google Assistant entry                 | Exposes the Quick Wake entry under Practical Assistance to pair with the framework power-key hook | Instant |
-| Modify maximum year in time settings                         | Lifts the year 2099 cap in date/time settings (fun option)                                        | Instant |
-| Show password on WLAN share screen                           | Shows the plaintext password on the System Settings WLAN QR share page and allows long-press selection/copy | Instant |
+| Feature                                         | Description                                                                                                 | Effect  |
+|:------------------------------------------------|:------------------------------------------------------------------------------------------------------------|:--------|
+| Disable USB install switch account verification | Skips account verification when enabling USB installation                                                   | Instant |
+| Force show Quick Wake Google Assistant entry    | Exposes the Quick Wake entry under Practical Assistance to pair with the framework power-key hook           | Instant |
+| Modify maximum year in time settings            | Lifts the year 2099 cap in date/time settings (fun option)                                                  | Instant |
+| Show password on WLAN share screen              | Shows the plaintext password on the System Settings WLAN QR share page and allows long-press selection/copy | Instant |
 
 ## System Update
 

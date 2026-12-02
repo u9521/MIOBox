@@ -65,7 +65,10 @@ object QsHeaderFontRestore : FeaturePlugin<ConfigSnapshot> {
         return buildList(3) {
             (HookHelpers.getField(headerView, "mDateView") as? TextView)?.let { add(it to BOLD_SPEC) }
             (HookHelpers.getField(headerView, "mClockView") as? TextView)?.let { add(it to CLOCK_SPEC) }
-            ((HookHelpers.getField(headerView, "carrierText") ?: HookHelpers.getField(headerView, "mCarrierText")) as? TextView)?.let { add(it to BOLD_SPEC) }
+            ((HookHelpers.getField(headerView, "carrierText") ?: HookHelpers.getField(
+                headerView,
+                "mCarrierText",
+            )) as? TextView)?.let { add(it to BOLD_SPEC) }
         }
     }
 }

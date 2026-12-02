@@ -335,7 +335,10 @@ private class QsScrollHookSession(private val scope: String) {
             if (controlCenterMethodCache.containsKey(cls)) {
                 controlCenterMethodCache[cls]
             } else {
-                (findMethod(cls, "getIsUseControlCenter") ?: findMethod(cls, "isUseControlCenter")).also { controlCenterMethodCache[cls] = it }
+                (findMethod(cls, "getIsUseControlCenter") ?: findMethod(
+                    cls,
+                    "isUseControlCenter",
+                )).also { controlCenterMethodCache[cls] = it }
             }
         } ?: return false
         return runCatching { method.invoke(controller) as? Boolean ?: false }.getOrDefault(false)

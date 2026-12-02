@@ -25,9 +25,9 @@ fun ConfigTree.searchNodes(context: Context, query: String): List<SearchHitUiMod
     if (trimmed.isEmpty()) return emptyList()
 
     val hits = mutableListOf<SearchHitUiModel>()
-    for (scope in allScopes) {
-        val scopeTitle = scope.title.resolve(context)
-        ConfigTree.walkNodesWithPath(scope.nodes) { node, path ->
+    for ((scopeId, title1, _, nodes) in allScopes) {
+        val scopeTitle = title1.resolve(context)
+        ConfigTree.walkNodesWithPath(nodes) { node, path ->
             if (hits.size >= MaxSearchResults) return@walkNodesWithPath
             if (node is ConfigNode.Category) {
                 val title = node.name.resolve(context)
@@ -36,7 +36,7 @@ fun ConfigTree.searchNodes(context: Context, query: String): List<SearchHitUiMod
                 }
                 hits += SearchHitUiModel(
                     nodeKey = node.key,
-                    scopeId = scope.scopeId,
+                    scopeId = scopeId,
                     scopeTitle = scopeTitle,
                     sectionTitle = if (path.isNotEmpty()) {
                         path.last().name.resolve(context)
@@ -58,7 +58,7 @@ fun ConfigTree.searchNodes(context: Context, query: String): List<SearchHitUiMod
             }
             hits += SearchHitUiModel(
                 nodeKey = node.key,
-                scopeId = scope.scopeId,
+                scopeId = scopeId,
                 scopeTitle = scopeTitle,
                 sectionTitle = path.lastOrNull()?.name?.resolve(context).orEmpty(),
                 title = node.name.resolve(context),

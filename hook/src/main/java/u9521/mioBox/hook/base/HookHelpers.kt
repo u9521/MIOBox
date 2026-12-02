@@ -28,7 +28,6 @@ object HookHelpers {
             }
             .getOrNull()
 
-    @Suppress("unused")
     fun methodsNamed(cl: ClassLoader, className: String, methodName: String): List<Method> =
         runCatching {
             Class.forName(className, false, cl).declaredMethods
@@ -73,7 +72,6 @@ object HookHelpers {
             .getOrNull()
     }
 
-    @Suppress("unused")
     fun setField(instance: Any?, name: String, value: Any?) {
         val f = fieldOf(instance, name) ?: return
         runCatching { f.set(instance, value) }

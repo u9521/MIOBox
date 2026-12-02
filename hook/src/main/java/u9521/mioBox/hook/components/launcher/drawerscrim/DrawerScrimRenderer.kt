@@ -111,12 +111,11 @@ internal class DrawerScrimRenderer(
             ?: scrim.rootWindowInsets?.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars())?.top?.toFloat()
                 ?.takeIf { it > 0.0f }
             ?: palette.dpToPx(ctx, 24f)
-        val restingTop = topInset
         val radius = handles.scrimRadiusField?.getFloat(scrim)?.takeIf { it > 0.0f }
             ?: palette.dpToPx(ctx, SCRIM_RADIUS_FALLBACK_DP)
         val shiftRange = handles.scrimShiftRangeField?.getFloat(scrim)?.takeIf { it > 0.0f }
-            ?: (scrim.height.toFloat() - restingTop).coerceAtLeast(0.0f)
-        val sheetTop = restingTop + shiftRange * progress.coerceIn(0.0f, 1.0f)
+            ?: (scrim.height.toFloat() - topInset).coerceAtLeast(0.0f)
+        val sheetTop = topInset + shiftRange * progress.coerceIn(0.0f, 1.0f)
 
         val sheetBase = palette.resolveSheetScrimColor(ctx, blurActive, night)
         val sheetAlpha = (Color.alpha(sheetBase) * t).roundToInt().coerceIn(0, 255)

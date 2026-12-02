@@ -28,7 +28,7 @@ class MapConfigSnapshot(values: Map<String, Any?>) : ConfigSnapshot {
         values.forEach { (k, v) ->
             put(
                 k,
-                if (v is Set<*>) v.mapNotNull { it as? String }.toSet() else v,
+                if (v is Set<*>) v.filterIsInstance<String>().toSet() else v,
             )
         }
     }

@@ -31,7 +31,7 @@ object BlockNotificationSoundScreenOn : FeaturePlugin<ConfigSnapshot> {
         val cl = ctx.classLoader
         val helperCls = HookHelpers.clazz(cl, HELPER_CLASS) ?: return
         val recordCls = HookHelpers.clazz(cl, "com.android.server.notification.NotificationRecord") ?: return
-        val signalsCls = HookHelpers.clazz(cl, "$HELPER_CLASS\$Signals") ?: return
+        val signalsCls = HookHelpers.clazz(cl, $$"$$HELPER_CLASS$Signals") ?: return
         val shouldMute = HookHelpers.method(
             cl,
             helperCls.name,
@@ -44,7 +44,8 @@ object BlockNotificationSoundScreenOn : FeaturePlugin<ConfigSnapshot> {
         val mContext = runCatching { helperCls.getDeclaredField("mContext").apply { isAccessible = true } }.getOrNull()
         val mKeyguardManager =
             runCatching { helperCls.getDeclaredField("mKeyguardManager").apply { isAccessible = true } }.getOrNull()
-        val mScreenOn = runCatching { helperCls.getDeclaredField("mScreenOn").apply { isAccessible = true } }.getOrNull()
+        val mScreenOn =
+            runCatching { helperCls.getDeclaredField("mScreenOn").apply { isAccessible = true } }.getOrNull()
         if (mScreenOn == null && mContext == null) return
 
         val cachedKm = AtomicReference<KeyguardManager?>(null)

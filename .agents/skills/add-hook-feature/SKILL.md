@@ -24,7 +24,7 @@ description: 在 MIOBox 中新增或重构 Hook 功能与对应配置项时使�
     1. 在对应 `hook/components/<target>/**/*DexQueries.kt` 使用顶层属性委托定义持久化 [`DexQuery`](../../../hook/src/main/java/u9521/mioBox/hook/dex/DexQuery.kt)（`classQuery` / `methodQuery` / `fieldQuery` / `*ListQuery` / `*OutcomeQuery`）并关联 `PrefKey`（`camelToSnakeCase()` 派生包内唯一蛇形 ID）；中间共用类/方法锚点可定义瞬态 [`DexAnchor`](../../../hook/src/main/java/u9521/mioBox/hook/dex/DexQuery.kt)（`*Anchor`），并在 `DexScanContext` 中通过 `dep(node)`（失败短路）或 `depOutcome(node)`（取 `DexScanOutcome`）组合 DAG 依赖；
     2. 将新增的非 `private` 持久化 `DexQuery` 挂入同包 `*Hook.kt` 中顶层 [`ScopeDexQuerySet`](../../../hook/src/main/java/u9521/mioBox/hook/dex/ScopeDexQuerySet.kt) 的 `queries` 列表（瞬态 `*Anchor` 由 DAG 自动收集，不加入 `queries`）；
     3. 递增同包 `*Hook.kt` 中 `ScopeDexQuerySet` 的 `schemaVersion`；
-    4. **仅当新增全新目标包时**，才在对应 `*Hook.kt` 声明独立**顶层** `object <Scope>DexQueries : ScopeDexQuerySet(...)`（严禁嵌套在 `AppHook` 内，`*Hook.kt` 仍禁导 `org.luckypray.dexkit.*`）并注册到 [`DexQueryRegistry`](../../../hook/src/main/java/u9521/mioBox/hook/dex/DexQueryRegistry.kt)；
+    4. **仅当新增全新目标包时**，才在对应 `*Hook.kt` 声明独立 **顶层** `object <Scope>DexQueries : ScopeDexQuerySet(...)`（严禁嵌套在 `AppHook` 内，`*Hook.kt` 仍禁导 `org.luckypray.dexkit.*`）并注册到 [`DexQueryRegistry`](../../../hook/src/main/java/u9521/mioBox/hook/dex/DexQueryRegistry.kt)；
     5. `*DexQueries.kt` 严禁导入 `io.github.libxposed.*` 及 `:hook` 运行时包，严禁调用 `DexKitBridge.create` 或 `System.loadLibrary("dexkit")`。
 - **在 `hook/src/main/java/u9521/mioBox/hook/components/<target>/` 编写 `FeaturePlugin`**：
     - `configSpec = KeyedConfigSpec(...)` 订阅所需 `PrefKey`，经 `snapshot[key]` 强类型读取；

@@ -38,10 +38,12 @@ object DisableScreenOffFingerprintShell : FeaturePlugin<ConfigSnapshot> {
     private const val BIO_ADAPT_OBSERVER = "com.zte.adapt.mifavor.keyguard.BiometricUnlockControllerAdapt$1"
     private const val DEPENDENCY = "com.android.systemui.Dependency"
     private const val SYSTEMUI_APP = "com.android.systemui.SystemUIApplication"
+
     // A16 dex name of FingerprintUnderLcdFeature#handleTap (invoked by mHandleTapRunnable).
-    private val HANDLE_TAP: String = "lambda" + '$' + "new" + '$' + "2"
+    private const val HANDLE_TAP: String = "lambda" + '$' + "new" + '$' + "2"
+
     // Synthetic method backing FingerprintUnderLcdFeature#mHandleBouncerRunnable.
-    private val HANDLE_SHOW_BOUNCER_IN_UI: String = "lambda" + '$' + "new" + '$' + "1"
+    private const val HANDLE_SHOW_BOUNCER_IN_UI: String = "lambda" + '$' + "new" + '$' + "1"
     private const val MSG_HIDE_FINGERPRINT = 8
 
     override fun isEnabled(config: ConfigSnapshot): Boolean =
@@ -181,15 +183,15 @@ object DisableScreenOffFingerprintShell : FeaturePlugin<ConfigSnapshot> {
 
         val featureClass = HookHelpers.clazz(cl, CLAZZ)
         val getMEnabled = runCatching { featureClass?.getMethod("getMEnabled") }.getOrNull()
-        val callSend = HookHelpers.method(cl, CLAZZ, "callFingerprintManagerSemdMessageInfo", Integer.TYPE, Integer.TYPE)
+        val callSend =
+            HookHelpers.method(cl, CLAZZ, "callFingerprintManagerSemdMessageInfo", Integer.TYPE, Integer.TYPE)
         val statusBarField: Field? = featureClass?.let {
             runCatching { it.getDeclaredField("mStatusBar").apply { isAccessible = true } }.getOrNull()
         }
 
         fun featureEnabled(self: Any?): Boolean {
             val m = getMEnabled ?: return true
-            if (self == null) return false
-            return runCatching { m.invoke(self) as? Boolean ?: false }.getOrDefault(false)
+            return self != null && runCatching { m.invoke(self) as? Boolean ?: false }.getOrDefault(false)
         }
 
         if (featureClass != null) {

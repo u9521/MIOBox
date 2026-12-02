@@ -7,15 +7,17 @@ import android.graphics.Rect
 import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
+import androidx.core.view.isVisible
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.Deopt
 import u9521.mioBox.hook.components.launcher.drawerscrim.CLASS_SHELF_SCRIM_VIEW
-import u9521.mioBox.hook.components.launcher.drawerscrim.DrawerScrimDexQueries
 import u9521.mioBox.hook.components.launcher.drawerscrim.DrawerForegroundStyler
+import u9521.mioBox.hook.components.launcher.drawerscrim.DrawerScrimDexQueries
 import u9521.mioBox.hook.components.launcher.drawerscrim.DrawerScrimHandles
 import u9521.mioBox.hook.components.launcher.drawerscrim.DrawerScrimPalette
 import u9521.mioBox.hook.components.launcher.drawerscrim.DrawerScrimRenderer
 import u9521.mioBox.hook.components.launcher.drawerscrim.resolveDrawerScrimHandles
+import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.ext.hook
 import u9521.mioBox.hook.ext.hookAllConstructors
 import u9521.mioBox.hook.kernel.ConfigSnapshot
@@ -23,7 +25,6 @@ import u9521.mioBox.hook.kernel.ConfigSpec
 import u9521.mioBox.hook.kernel.FeatureContext
 import u9521.mioBox.hook.kernel.FeaturePlugin
 import u9521.mioBox.hook.kernel.KeyedConfigSpec
-import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.kernel.ReadOnlySignal
 import u9521.mioBox.hook.kernel.ReloadPolicy
 
@@ -46,7 +47,14 @@ object AddDrawerScrim : FeaturePlugin<ConfigSnapshot> {
         if (!config.value[Keys.Launcher.addDrawerScrim]) return
         val handles = resolveDrawerScrimHandles(ctx, id) ?: return
 
-        Deopt.methods(ctx.module, ctx.classLoader, CLASS_SHELF_SCRIM_VIEW, "isFullyOpaque", "updateColors", "updateSysUiColors")
+        Deopt.methods(
+            ctx.module,
+            ctx.classLoader,
+            CLASS_SHELF_SCRIM_VIEW,
+            "isFullyOpaque",
+            "updateColors",
+            "updateSysUiColors",
+        )
         ctx.module.deoptimize(handles.mfvUtilsSysuiFlags)
         ctx.module.deoptimize(handles.textShadowHelper)
 
@@ -108,7 +116,7 @@ object AddDrawerScrim : FeaturePlugin<ConfigSnapshot> {
         h.scrimOnDraw?.let { m ->
             ctx.hook(m).intercept { chain ->
                 val scrim = chain.thisObject as? View ?: return@intercept chain.proceed()
-                val canvas = chain.getArgs().getOrNull(0) as? Canvas ?: return@intercept chain.proceed()
+                val canvas = chain.args.getOrNull(0) as? Canvas ?: return@intercept chain.proceed()
                 renderer.ensureShelfRadius(scrim)
                 renderer.syncShelfScrimColors(scrim, dispatchOpaqueness = false)
                 val launcher = h.scrimLauncherField.get(scrim)
@@ -125,8 +133,7 @@ object AddDrawerScrim : FeaturePlugin<ConfigSnapshot> {
             val scrim = chain.thisObject as? View ?: return@intercept chain.proceed()
             val launcher = h.scrimLauncherField.get(scrim) ?: return@intercept chain.proceed()
             if (!renderer.isDrawerScrimActive(launcher, scrim)) return@intercept chain.proceed()
-
-            val visible = h.scrimIsVisibleField?.getBoolean(scrim) ?: (scrim.visibility == View.VISIBLE)
+            val visible = h.scrimIsVisibleField?.getBoolean(scrim) ?: (scrim.isVisible)
             val progress = h.scrimProgressField.getFloat(scrim)
             val opaqueBg = palette.isBackgroundFullyOpaque(scrim.context, renderer.getDepthController(launcher))
             visible && scrim.alpha == 1.0f && progress <= 0.0f && opaqueBg
@@ -139,7 +146,8 @@ object AddDrawerScrim : FeaturePlugin<ConfigSnapshot> {
 
             val sysUi = h.launcherGetSysUiController?.invoke(launcher) ?: return@intercept chain.proceed()
             if (renderer.scrimCoversTop(scrim)) {
-                val useLightIcons = palette.shouldUseLightSysUiIcons(scrim.context, renderer.getDepthController(launcher))
+                val useLightIcons =
+                    palette.shouldUseLightSysUiIcons(scrim.context, renderer.getDepthController(launcher))
                 h.sysUiSetStateBool?.invoke(sysUi, 1, !useLightIcons)
             } else {
                 h.sysUiSetSlotInt?.invoke(sysUi, 1, 0)
@@ -164,7 +172,7 @@ object AddDrawerScrim : FeaturePlugin<ConfigSnapshot> {
         renderer: DrawerScrimRenderer,
     ) {
         ctx.hook(h.mfvUtilsSysuiFlags).intercept { chain ->
-            val args = chain.getArgs()
+            val args = chain.args
             val launcher = args.getOrNull(2) ?: return@intercept chain.proceed()
             val scrim = h.launcherGetScrimView?.invoke(launcher) as? View ?: return@intercept chain.proceed()
             if (!renderer.isDrawerScrimActive(launcher, scrim)) return@intercept chain.proceed()
@@ -219,14 +227,14 @@ object AddDrawerScrim : FeaturePlugin<ConfigSnapshot> {
             }
         }
         ctx.hook(h.textShadowHelper).intercept { chain ->
-            val paint = chain.getArgs().getOrNull(0) as? Paint ?: return@intercept chain.proceed()
+            val paint = chain.args.getOrNull(0) as? Paint ?: return@intercept chain.proceed()
             val overrideArgs = styler.resolveScrollerShadowArgs(paint) ?: return@intercept chain.proceed()
             chain.proceed(overrideArgs)
         }
 
         // BaseAllAppsAdapter#t(TextView, boolean): section headers & recommend icons.
         ctx.hook(h.adapterStyleMethod).intercept { chain ->
-            val args = chain.getArgs()
+            val args = chain.args
             val tv = args.getOrNull(0) as? TextView ?: return@intercept chain.proceed()
             val isTitle = args.getOrNull(1) as? Boolean ?: false
             styler.applyAdapterTextStyle(tv, isTitle)
@@ -236,7 +244,7 @@ object AddDrawerScrim : FeaturePlugin<ConfigSnapshot> {
         // BaseAllAppsAdapter#onBindViewHolder: regular icons & empty search message.
         ctx.hook(h.adapterBindMethod).intercept { chain ->
             val ret = chain.proceed()
-            val holder = chain.getArgs().getOrNull(0) ?: return@intercept ret
+            val holder = chain.args.getOrNull(0) ?: return@intercept ret
             val itemView = h.viewHolderItemViewField?.get(holder) as? View ?: return@intercept ret
             val viewType = (h.viewHolderGetType?.invoke(holder) as? Int) ?: return@intercept ret
             styler.applyBoundItemStyle(itemView, viewType)
@@ -258,7 +266,7 @@ object AddDrawerScrim : FeaturePlugin<ConfigSnapshot> {
             ctx.hook(m).intercept { chain ->
                 val ret = chain.proceed()
                 val view = chain.thisObject as? View ?: return@intercept ret
-                val rect = chain.getArgs().getOrNull(0) as? Rect ?: return@intercept ret
+                val rect = chain.args.getOrNull(0) as? Rect ?: return@intercept ret
                 styler.applyMenuBarTopMargin(view, rect)
                 ret
             }
@@ -269,7 +277,7 @@ object AddDrawerScrim : FeaturePlugin<ConfigSnapshot> {
             ctx.hook(m).intercept { chain ->
                 if (chain.proceed() == true) return@intercept true
                 val appsView = chain.thisObject as? View ?: return@intercept false
-                val ev = chain.getArgs().getOrNull(0) as? MotionEvent ?: return@intercept false
+                val ev = chain.args.getOrNull(0) as? MotionEvent ?: return@intercept false
                 styler.shouldHeaderContainerScroll(appsView, ev)
             }
         }

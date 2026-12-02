@@ -1,4 +1,6 @@
-plugins { alias(libs.plugins.agp.lib) }
+plugins {
+    alias(libs.plugins.agp.lib)
+}
 
 val androidCompileSdkVersion = rootProject.extra["androidCompileSdkVersion"] as Int
 val androidCompileSdkVersionMinor = rootProject.extra["androidCompileSdkVersionMinor"] as Int
@@ -24,6 +26,7 @@ android {
 dependencies {
     compileOnly(libs.libxposed.api)
     implementation(project(":config"))
+    implementation(libs.androidx.core.ktx)
     implementation(libs.dexkit)
     implementation(libs.material.kolor)
 }

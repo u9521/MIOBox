@@ -46,7 +46,7 @@ object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
     private const val CLS_BACKPANEL = "com.android.systemui.navigationbar.gestural.BackPanel"
     private const val CLS_BACKPANEL_CTRL = "com.android.systemui.navigationbar.gestural.BackPanelController"
     private const val CLS_BACKPANEL_CFG_LISTENER =
-        "com.android.systemui.navigationbar.gestural.BackPanelController\$configurationListener\$1"
+        $$"com.android.systemui.navigationbar.gestural.BackPanelController$configurationListener$1"
     private const val CLS_NAVBAR_ZTE = "com.zte.feature.navigationbar.NavigationBarZte"
     private const val CLS_INVOCATION_LIGHTS_VIEW = "com.android.systemui.assist.ui.InvocationLightsView"
     private const val CLS_INVOCATION_LIGHTS_ADAPT = "com.zte.adapt.mifavor.navbar.InvocationLightsViewAdapt"
@@ -180,7 +180,7 @@ object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
                 ctx.hook(m).intercept { chain ->
                     val result = chain.proceed()
                     chain.thisObject?.let { self ->
-                        val view = self as? android.view.View ?: return@intercept result
+                        val view = self as? View ?: return@intercept result
                         // Force-dark re-tints the paint colours; keep the ARGB set below.
                         view.isForceDarkAllowed = false
                         val arrowPaint = HookHelpers.getField(view, "arrowPaint") as? Paint
@@ -207,13 +207,14 @@ object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
             ctx.hook(m).intercept { false }
         } ?: HookLog.w(id, "target_method_miss target=$CLS_INVOCATION_LIGHTS_ADAPT#handleOnDraw")
 
-        HookHelpers.method(cl, CLS_INVOCATION_LIGHTS_ADAPT, "getViewHeight", java.lang.Integer.TYPE)?.let { m ->
+        HookHelpers.method(cl, CLS_INVOCATION_LIGHTS_ADAPT, "getViewHeight", Integer.TYPE)?.let { m ->
             ctx.hook(m).intercept { chain -> chain.getArg(0) }
         } ?: HookLog.w(id, "target_method_miss target=$CLS_INVOCATION_LIGHTS_ADAPT#getViewHeight")
 
-        HookHelpers.method(cl, CLS_DEFAULT_UI_CTRL, "updateUi", java.lang.Integer.TYPE, java.lang.Integer.TYPE)?.let { m ->
-            ctx.hook(m).intercept { null }
-        } ?: HookLog.w(id, "target_method_miss target=$CLS_DEFAULT_UI_CTRL#updateUi")
+        HookHelpers.method(cl, CLS_DEFAULT_UI_CTRL, "updateUi", Integer.TYPE, Integer.TYPE)
+            ?.let { m ->
+                ctx.hook(m).intercept { null }
+            } ?: HookLog.w(id, "target_method_miss target=$CLS_DEFAULT_UI_CTRL#updateUi")
 
         HookHelpers.method(cl, CLS_INVOCATION_LIGHTS_VIEW, "onFinishInflate")?.let { m ->
             ctx.hook(m).intercept { chain ->

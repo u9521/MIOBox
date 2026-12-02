@@ -11,9 +11,9 @@ import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams
 import android.widget.TextView
 import u9521.mioBox.config.model.Keys
-import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.base.HookHelpers
 import u9521.mioBox.hook.base.HookLog
+import u9521.mioBox.hook.dex.DexQuery
 import u9521.mioBox.hook.ext.hook
 import u9521.mioBox.hook.ext.hookMethod
 import u9521.mioBox.hook.ext.resolveClassName

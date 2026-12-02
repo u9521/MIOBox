@@ -1,6 +1,7 @@
 package u9521.mioBox.hook.components.systemui.color
 
 import android.content.Context
+import android.os.Build
 import android.provider.Settings
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.dynamiccolor.MaterialDynamicColors
@@ -51,6 +52,7 @@ internal object SystemUIColor {
 
     /** Rebuilds and publishes the snapshot; throws if the light seed cannot be read. */
     fun refresh(context: Context, night: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) throw Throwable("unsupported version")
         val lightSeed = context.getColor(android.R.color.system_primary_light)
         val darkSeed = runCatching { context.getColor(android.R.color.system_primary_dark) }
             .getOrDefault(lightSeed)

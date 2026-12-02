@@ -5,10 +5,10 @@ import android.os.Handler
 import android.os.Looper
 import u9521.mioBox.config.deobfuscation.DexCrc
 import u9521.mioBox.config.deobfuscation.DexEntryCrc
-import u9521.mioBox.hook.dex.DexQueryRegistry
 import u9521.mioBox.config.deobfuscation.DexTable
 import u9521.mioBox.config.deobfuscation.TableValidation
 import u9521.mioBox.hook.base.HookLog
+import u9521.mioBox.hook.dex.DexQueryRegistry
 import u9521.mioBox.hook.kernel.DexTableDataSource
 import u9521.mioBox.hook.kernel.Disposer
 import java.util.concurrent.atomic.AtomicBoolean

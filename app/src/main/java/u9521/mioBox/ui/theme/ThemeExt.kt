@@ -1,7 +1,6 @@
 package u9521.mioBox.ui.theme
 
 import android.content.Context
-import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.material3.ColorScheme
@@ -16,11 +15,7 @@ import com.materialkolor.rememberDynamicColorScheme
 
 /** System palette primary color, falling back to [fallbackSeed] below API 31. */
 private fun dynamicPrimary(context: Context, isDark: Boolean): Color =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        (if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).primary
-    } else {
-        fallbackSeed
-    }
+    (if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).primary
 
 /** Fallback seed color when no wallpaper palette is available. */
 private val fallbackSeed = Color(0xFFC6B091)

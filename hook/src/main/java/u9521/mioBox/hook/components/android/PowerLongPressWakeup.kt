@@ -21,7 +21,7 @@ object PowerLongPressWakeup : FeaturePlugin<ConfigSnapshot> {
     override val configSpec: ConfigSpec<ConfigSnapshot> = KeyedConfigSpec(Keys.Android.longPowerKeyWakeupAssist)
 
     private const val PWM_CLASS = "com.android.server.policy.PhoneWindowManager"
-    private const val SETTINGS_SECURE_CLASS = "android.provider.Settings\$Secure"
+    private const val SETTINGS_SECURE_CLASS = $$"android.provider.Settings$Secure"
     private const val SETTING_ASSISTANT = "assistant"
 
     private const val LONG_PRESS_POWER_GLOBAL_ACTIONS = 1

@@ -12,10 +12,10 @@ import java.util.concurrent.ConcurrentHashMap
  * with higher integer priority first on entry.
  */
 internal object LegacySyncMlSupport {
-    val MOCK_HOOK_PRIORITY: Int = XposedInterface.PRIORITY_DEFAULT + 100
-    val LOG_HOOK_PRIORITY: Int = XposedInterface.PRIORITY_DEFAULT - 100
+    const val MOCK_HOOK_PRIORITY: Int = XposedInterface.PRIORITY_DEFAULT + 100
+    const val LOG_HOOK_PRIORITY: Int = XposedInterface.PRIORITY_DEFAULT - 100
 
-    private val methodCache = ConcurrentHashMap<MethodKey, Method?>()
+    private val methodCache = ConcurrentHashMap<MethodKey, Method>()
     private val sentinelMissingMethod: Method = Any::class.java.getMethod("toString")
 
     private val imeiTokenRegex = Regex("""(?i)IMEI:([0-9A-Za-z*]{1,32})""")
@@ -29,7 +29,7 @@ internal object LegacySyncMlSupport {
         RegexOption.DOT_MATCHES_ALL,
     )
     private val refNumericRegex = Regex(
-        """(<(?:TargetRef|SourceRef)>\s*(?:<!\[CDATA\[)?)([0-9]{10,20})((?:\]\]>)?\s*</(?:TargetRef|SourceRef)>)""",
+        """(<(?:TargetRef|SourceRef)>\s*(?:<!\[CDATA\[)?)([0-9]{10,20})((?:]]>)?\s*</(?:TargetRef|SourceRef)>)""",
         RegexOption.DOT_MATCHES_ALL,
     )
     private val itemBlockRegex = Regex("""<Item\b[^>]*>.*?</Item>""", RegexOption.DOT_MATCHES_ALL)

@@ -48,7 +48,7 @@ object KeepBluetoothInAirplaneMode : FeaturePlugin<ConfigSnapshot> {
                 if (shouldKeepOn) false else chain.proceed()
             }
 
-            Deopt.methods(ctx.module, loader, AIRPLANE_MODE_LISTENER, "initialize", "initialize\$lambda\$0")
+            Deopt.methods(ctx.module, loader, AIRPLANE_MODE_LISTENER, "initialize", $$"initialize$lambda$0")
         }
     }
 }

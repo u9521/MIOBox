@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.isVisible
 import kotlin.math.roundToInt
 
 private const val SEARCH_BAR_EXTRA_TOP_DP = 18f
@@ -67,7 +68,7 @@ internal class DrawerForegroundStyler(
         }
         val menuId = palette.resId(ctx, "all_apps_menu_btn", "id")
         val menuBtn = if (menuId != 0) container.findViewById<View>(menuId) else null
-        if (menuBtn != null && menuBtn.visibility == View.VISIBLE) {
+        if (menuBtn != null && menuBtn.isVisible) {
             val tintName = if (isDark) "more_menu_background_tint_light" else "more_menu_background_tint_dark"
             val tintId = palette.resId(ctx, tintName, "color")
             if (tintId != 0) {
@@ -117,6 +118,7 @@ internal class DrawerForegroundStyler(
             2 -> if (itemView is TextView && isAllAppsBubbleIcon(itemView)) {
                 applyBubbleTextStyle(itemView)
             }
+
             4 -> if (itemView is TextView) {
                 val isDark = palette.isScrimDark(itemView.context)
                 itemView.setTextColor(palette.drawerTextColor(isDark))
@@ -180,7 +182,7 @@ internal class DrawerForegroundStyler(
         var headerBottom = (tmpLoc[1] + searchContainer.height).toFloat()
 
         val tabs = findViewByName(appsView, "tabs")
-        if (tabs != null && tabs.visibility == View.VISIBLE && tabs.isShown && tabs.height > 0) {
+        if (tabs != null && tabs.isVisible && tabs.isShown && tabs.height > 0) {
             tabs.getLocationInWindow(tmpLoc)
             val tabsBottom = (tmpLoc[1] + tabs.height).toFloat()
             if (tabsBottom > headerBottom) {

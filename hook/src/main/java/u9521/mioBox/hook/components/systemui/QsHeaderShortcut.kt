@@ -12,6 +12,7 @@ import android.os.Looper
 import android.os.UserHandle
 import android.widget.RelativeLayout
 import android.widget.Toast
+import androidx.core.net.toUri
 import u9521.mioBox.config.i18n.HookStrings
 import u9521.mioBox.config.model.Keys
 import u9521.mioBox.hook.base.HookHelpers
@@ -30,11 +31,9 @@ object QsHeaderShortcut : FeaturePlugin<QsHeaderShortcut.Config> {
         val redirSearch: Boolean,
     )
 
-    @Suppress("UseKtx")
-    private val CALENDAR_URI: Uri = Uri.parse("content://com.android.calendar/time")
+    private val CALENDAR_URI: Uri = "content://com.android.calendar/time".toUri()
 
-    @Suppress("UseKtx")
-    private val HTTPS_URI: Uri = Uri.parse("https://")
+    private val HTTPS_URI: Uri = "https://".toUri()
 
     override val id: String = "QsHeaderShortcut"
     override val configSpec: ConfigSpec<Config> = object : ConfigSpec<Config> {
