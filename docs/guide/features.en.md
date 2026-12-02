@@ -154,6 +154,7 @@ Target package: `com.zte.mifavor.launcher`
 |:---------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-----------------|
 | Spoof all activities as resizable                        | Makes the launcher treat all activities as freeform-capable (subject to framework limits)                                                                                           | Instant          |
 | Show blacklisted apps                                    | Shows apps hidden by the launcher's built-in blacklist (e.g., Files, DTS Sound, depending on ROM version)                                                                           | Instant          |
+| Allow removing the "Minor Mode" icon                     | Removes the launcher protection on the Minor Mode (`com.zte.usebalance`) icon so you can long-press or drag to remove it from the home screen (app stays installed)               | Instant          |
 | Restore bottom-corner assistant gesture                  | Re-enables the AOSP bottom-corner swipe to invoke the default assistant (Android 16 only)                                                                                           | Instant          |
 | Fix launcher layout staying shrunk after predictive back | Smoothly restores launcher layout scale and background depth after committing predictive back to Home (Android 16 only)                                                             | Instant          |
 | Add AOSP-style app drawer scrim                          | Adds an AOSP-style frosted/semi-transparent rounded app drawer scrim, 34dp blur radius, contrasting foreground/status bar colors, and full-header drag-to-dismiss (Android 16 only) | Restart Launcher |
@@ -165,7 +166,8 @@ Target package: `com.android.settings`
 | Feature                                         | Description                                                                                                 | Effect  |
 |:------------------------------------------------|:------------------------------------------------------------------------------------------------------------|:--------|
 | Disable USB install switch account verification | Skips account verification when enabling USB installation                                                   | Instant |
-| Force show Quick Wake Google Assistant entry    | Exposes the Quick Wake entry under Practical Assistance to pair with the framework power-key hook           | Instant |
+| Force show Quick Wake Google Assistant entry    | Exposes the Quick Wake entry under Practical Assistance to pair with the framework power-key hook                                                             | Instant |
+| Force show "Swipe to invoke assistant" option   | Re-shows the hidden "Swipe to invoke assistant" switch under Practical assistance > Navigation > Gesture navigation (pairs with bottom-corner assistant)     | Instant |
 | Modify maximum year in time settings            | Lifts the year 2099 cap in date/time settings (fun option)                                                  | Instant |
 | Show password on WLAN share screen              | Shows the plaintext password on the System Settings WLAN QR share page and allows long-press selection/copy | Instant |
 

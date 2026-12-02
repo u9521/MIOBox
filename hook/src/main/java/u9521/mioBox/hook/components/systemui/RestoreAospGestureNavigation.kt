@@ -356,6 +356,7 @@ object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
         } ?: HookLog.w(id, "target_method_miss target=$CLS_FSGF#$methodName")
     }
 
+    @SuppressLint("PrivateApi")
     private fun resolveSystemUiContext(cl: ClassLoader): Context? {
         runCatching {
             HookHelpers.method(cl, CLS_APP_TOOLS, "getAppContext")?.invoke(null) as? Context
