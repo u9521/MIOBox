@@ -11,7 +11,7 @@ description: 新增或更新 MIOBox 的设备兼容性实测报告与机型索�
     - 中文：`docs/guide/compatibility.md`
     - 英文：`docs/guide/compatibility.en.md`
 - **详细实测报告（纯中文）**：`docs/compatibility/<机型代号>_<精简系统版本>.md`
-    - 示例：`docs/compatibility/NX769J_RedMagicOS9.5.25.md`
+    - 示例：`docs/compatibility/NX769J_RedMagicOS11.0.8MR6.md`
     - 文件名不带地区/渠道后缀；若同版本号存在不同地区固件差异，可追加 `_CN` / `_GLOBAL` 等区分。
 
 ## 报告固定结构（四段 H2）

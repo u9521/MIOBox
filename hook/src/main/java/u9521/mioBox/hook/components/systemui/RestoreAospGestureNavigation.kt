@@ -1,7 +1,17 @@
 package u9521.mioBox.hook.components.systemui
 
+import android.annotation.SuppressLint
+import android.content.ContentResolver
+import android.content.Context
+import android.content.res.Configuration
+import android.database.ContentObserver
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Point
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.view.InputEvent
 import android.view.MotionEvent
 import android.view.View
@@ -29,7 +39,8 @@ import u9521.mioBox.hook.kernel.ReloadPolicy
  * Forcing that config value to false prevents the stub window from ever being created, so AOSP's
  * BackPanelController (back indicator) and predictive-back path come back. Home/recents are hosted
  * by Launcher Quickstep and are unaffected. Takes effect after a SystemUI restart.
- * P7 also restores the AOSP four-colour assistant progress animation that ZTE replaces with a wave.
+ * P7 also restores the AOSP four-colour assistant progress animation that ZTE replaces with a wave,
+ * and P8 keeps GameSpace anti-misoperation and the top GameCC swipe-in exclusion working without FSGF.
  */
 object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
     override val id: String = "RestoreAospGestureNavigation"
@@ -51,7 +62,39 @@ object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
     private const val CLS_INVOCATION_LIGHTS_VIEW = "com.android.systemui.assist.ui.InvocationLightsView"
     private const val CLS_INVOCATION_LIGHTS_ADAPT = "com.zte.adapt.mifavor.navbar.InvocationLightsViewAdapt"
     private const val CLS_DEFAULT_UI_CTRL = "com.android.systemui.assist.ui.DefaultUiController"
+    private const val CLS_GAME_SPACE_CTRL = "com.zte.feature.game_mode.GameSpaceController"
+    private const val CLS_APP_TOOLS = "com.zte.tools.AppTools"
+    private const val SYSUI_PKG = "com.android.systemui"
     private const val KEY_FULL_SCREEN_GESTURE = "FULL_SCREEN_GESTURE"
+    private const val SYSUI_STATE_ONE_HANDED_ACTIVE = 65536L
+    private const val KEY_GAME_SCENE = "nubia_game_scene"
+    private const val KEY_STREAM_GAME_SCENE = "streamgame_game_scene"
+    private const val DIMEN_GAME_MARGIN_TOP = "back_gesture_game_margin_top"
+
+    private data class GameMarginCache(
+        val densityDpi: Int,
+        val portraitPx: Int,
+        val landscapePx: Int,
+    )
+
+    @Volatile
+    private var gameSpaceBackDisabled = false
+
+    @Volatile
+    private var gameCCEnabled = false
+
+    @Volatile
+    private var streamGameCCEnabled = false
+
+    @Volatile
+    private var gameMarginCache: GameMarginCache? = null
+
+    @Volatile
+    private var gameMarginResId: Int = -1
+
+    private val observerLock = Any()
+    private var streamGameResolver: ContentResolver? = null
+    private var streamGameObserver: ContentObserver? = null
 
     override fun isEnabled(config: ConfigSnapshot): Boolean =
         config[Keys.SystemUI.restoreAospGestureNavigation]
@@ -60,9 +103,26 @@ object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
         if (!config.value[Keys.SystemUI.restoreAospGestureNavigation]) return
         val cl = ctx.classLoader
 
+        ctx.onDispose {
+            gameSpaceBackDisabled = false
+            gameCCEnabled = false
+            streamGameCCEnabled = false
+            gameMarginCache = null
+            gameMarginResId = -1
+            synchronized(observerLock) {
+                streamGameObserver?.let { observer ->
+                    runCatching { streamGameResolver?.unregisterContentObserver(observer) }
+                        .onFailure { HookLog.w(id, "unregister_stream_game_observer_failed", it) }
+                }
+                streamGameObserver = null
+                streamGameResolver = null
+            }
+        }
+
         // These accessors are tiny/final and get inlined by ART; deoptimize them (and their direct
         // callers) so the hooks below stay observable.
-        Deopt.all(ctx.module, cl, CLS_CONFIG, CLS_FEATURE, CLS_ADAPT)
+        Deopt.all(ctx.module, cl, CLS_CONFIG, CLS_FEATURE, CLS_ADAPT, CLS_FSGF)
+        Deopt.methods(ctx.module, cl, CLS_GAME_SPACE_CTRL, "handleGestureSize", "handleGameMode", "start")
         Deopt.methods(
             ctx.module,
             cl,
@@ -73,6 +133,7 @@ object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
             "resetEdgeBackPlugin",
             "updateIsEnabledInner",
             "isHandlingGestures",
+            "isWithinInsets",
         )
         Deopt.methods(ctx.module, cl, CLS_NAVBAR_ZTE, "isHandlingGestures")
         // P6 relies on BackPanel#updateArrowPaint being observable. That method is tiny and ART
@@ -101,6 +162,36 @@ object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
                 }
             }
         }
+
+        // P0 game-mode & unguarded FSGF crash fix: with FSGF disabled, onSystemUiReady skips
+        // initializing mGestureStubBar/mContext, so unguarded methods throw NPE when called by
+        // GameSpaceController or SystemUI callbacks. Sync authoritative game states and no-op them.
+        installFsgfBooleanSetter(ctx, cl, "setBackGestureDisabled") { gameSpaceBackDisabled = it }
+        installFsgfBooleanSetter(ctx, cl, "setGameCCEnabled") { gameCCEnabled = it }
+        installFsgfBooleanSetter(ctx, cl, "setStreamGameCCEnabled") { streamGameCCEnabled = it }
+        installFsgfConstStub(
+            ctx,
+            cl,
+            "onSettingsChanged",
+            null,
+            java.lang.Boolean.TYPE,
+            Uri::class.java,
+            Integer.TYPE,
+        )
+        for (methodName in arrayOf("updateDisplaySize", "updateBackStub", "handleModeChange")) {
+            installFsgfConstStub(ctx, cl, methodName, null)
+        }
+        installFsgfConstStub(ctx, cl, "hasCarVirtualDisplay", false)
+
+        // Sync initial GameCC / stream-game flags once GameSpaceController boots, and observe
+        // streamgame_game_scene directly since FSGF's own settings observer is disabled.
+        HookHelpers.method(cl, CLS_GAME_SPACE_CTRL, "start")?.let { m ->
+            ctx.hook(m).intercept { chain ->
+                val result = chain.proceed()
+                syncGameModeInitialState(cl)
+                result
+            }
+        } ?: HookLog.w(id, "target_method_miss target=$CLS_GAME_SPACE_CTRL#start")
 
         // P1: keep isHandlingGestures consistent with AOSP; NavigationBarZte would otherwise keep
         // returning true through VoiceGestureModule even with the full-screen feature disabled.
@@ -141,12 +232,9 @@ object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
             } ?: HookLog.w(id, "target_method_miss target=$CLS_EBGH#onInputEvent")
         }
 
-        // P5 (full-screen back fix): ZTE's adapt decides "back allowed" via its own bit test
-        // (8 & flags)==0 && (flags & 64)!=0; when FSGF is disabled this falls back to the AOSP
-        // QuickStep flag, which reports back as DISABLED inside immersive/fullscreen apps and kills
-        // the edge-back gesture there (stock ZTE still allowed it). Ignore this ZTE-layer disable and
-        // let the remaining AOSP guards (mIsBackGestureAllowed, quickstep, blocking activity, touch
-        // region, three-button nav) decide.
+        // P5 (full-screen back & game-mode anti-misop): ZTE's adapt returns true when edge-back is
+        // allowed. Ignore QuickStep's immersive disable bit so fullscreen apps allow back, while
+        // respecting GameSpaceController's setBackGestureDisabled lock for single-swipe anti-misop.
         HookHelpers.method(
             cl,
             CLS_ADAPT,
@@ -154,7 +242,7 @@ object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
             java.lang.Long.TYPE,
             java.lang.Boolean.TYPE,
         )?.let { m ->
-            ctx.hook(m).intercept { true }
+            ctx.hook(m).intercept { !gameSpaceBackDisabled }
         } ?: HookLog.w(id, "target_method_miss target=$CLS_ADAPT#isBackGestureDisabled")
 
         // P6 (indicator colour). BackPanel#updateArrowPaint picks Material roles by uiMode:
@@ -236,5 +324,151 @@ object RestoreAospGestureNavigation : FeaturePlugin<ConfigSnapshot> {
                 result
             }
         } ?: HookLog.w(id, "target_method_miss target=$CLS_INVOCATION_LIGHTS_VIEW#onFinishInflate")
+
+        // P8: reserve the top GameCC trigger area during game/stream-game mode (main display only,
+        // disabled while one-handed mode is active), matching GestureStubView's top margin rule.
+        installGameCcTopExclusion(ctx, cl)
+    }
+
+    private fun installFsgfBooleanSetter(
+        ctx: FeatureContext,
+        cl: ClassLoader,
+        methodName: String,
+        onValue: (Boolean) -> Unit,
+    ) {
+        HookHelpers.method(cl, CLS_FSGF, methodName, java.lang.Boolean.TYPE)?.let { m ->
+            ctx.hook(m).intercept { chain ->
+                onValue((chain.getArg(0) as? Boolean) == true)
+                null
+            }
+        } ?: HookLog.w(id, "target_method_miss target=$CLS_FSGF#$methodName")
+    }
+
+    private fun installFsgfConstStub(
+        ctx: FeatureContext,
+        cl: ClassLoader,
+        methodName: String,
+        returnValue: Any?,
+        vararg params: Class<*>,
+    ) {
+        HookHelpers.method(cl, CLS_FSGF, methodName, *params)?.let { m ->
+            ctx.hook(m).intercept { returnValue }
+        } ?: HookLog.w(id, "target_method_miss target=$CLS_FSGF#$methodName")
+    }
+
+    private fun resolveSystemUiContext(cl: ClassLoader): Context? {
+        runCatching {
+            HookHelpers.method(cl, CLS_APP_TOOLS, "getAppContext")?.invoke(null) as? Context
+        }.getOrNull()?.let { return it }
+        return runCatching {
+            Class.forName("android.app.ActivityThread")
+                .getMethod("currentApplication")
+                .invoke(null) as? Context
+        }.getOrNull()
+    }
+
+    private fun syncGameModeInitialState(cl: ClassLoader) {
+        runCatching {
+            val context = resolveSystemUiContext(cl) ?: return
+            val cr = context.contentResolver
+            gameCCEnabled = runCatching {
+                Settings.Global.getInt(cr, KEY_GAME_SCENE, 0) == 1
+            }.getOrDefault(false)
+            streamGameCCEnabled = runCatching {
+                Settings.Global.getInt(cr, KEY_STREAM_GAME_SCENE, 0) > 0
+            }.getOrDefault(false)
+
+            val uri = Settings.Global.getUriFor(KEY_STREAM_GAME_SCENE) ?: return
+            synchronized(observerLock) {
+                if (streamGameObserver != null) return
+                val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+                    override fun onChange(selfChange: Boolean) {
+                        streamGameCCEnabled = runCatching {
+                            Settings.Global.getInt(cr, KEY_STREAM_GAME_SCENE, 0) > 0
+                        }.getOrDefault(false)
+                    }
+                }
+                cr.registerContentObserver(uri, false, observer)
+                streamGameResolver = cr
+                streamGameObserver = observer
+            }
+        }.onFailure {
+            HookLog.w(id, "sync_game_mode_initial_state_failed", it)
+        }
+    }
+
+    private fun installGameCcTopExclusion(ctx: FeatureContext, cl: ClassLoader) {
+        val ebghCls = HookHelpers.clazz(cl, CLS_EBGH) ?: run {
+            HookLog.w(id, "target_class_miss target=$CLS_EBGH")
+            return
+        }
+        fun reqField(name: String) = HookHelpers.findField(ebghCls, name).also {
+            if (it == null) HookLog.w(id, "target_field_miss target=$CLS_EBGH#$name")
+        }
+        val mContextField = reqField("mContext") ?: return
+        val mDisplayIdField = reqField("mDisplayId") ?: return
+        val mDisplaySizeField = reqField("mDisplaySize") ?: return
+        val mSysUiFlagsField = reqField("mSysUiFlags") ?: return
+        val isWithinInsetsM = HookHelpers.method(
+            cl,
+            CLS_EBGH,
+            "isWithinInsets",
+            Integer.TYPE,
+            Integer.TYPE,
+        ) ?: run {
+            HookLog.w(id, "target_method_miss target=$CLS_EBGH#isWithinInsets")
+            return
+        }
+
+        ctx.hook(isWithinInsetsM).intercept { chain ->
+            if (!gameCCEnabled && !streamGameCCEnabled) {
+                return@intercept chain.proceed()
+            }
+            val self = chain.thisObject ?: return@intercept chain.proceed()
+            val blocked = runCatching {
+                if (mDisplayIdField.getInt(self) != 0) return@runCatching false
+                if ((mSysUiFlagsField.getLong(self) and SYSUI_STATE_ONE_HANDED_ACTIVE) != 0L) {
+                    return@runCatching false
+                }
+                val displaySize = mDisplaySizeField.get(self) as? Point ?: return@runCatching false
+                val context = mContextField.get(self) as? Context ?: return@runCatching false
+                val y = (chain.getArg(1) as? Int) ?: return@runCatching false
+                val topMarginPx = resolveGameMarginPx(context, landscape = displaySize.x > displaySize.y)
+                y < topMarginPx
+            }.getOrDefault(false)
+            if (blocked) false else chain.proceed()
+        }
+    }
+
+    private fun resolveGameMarginPx(context: Context, landscape: Boolean): Int {
+        val baseConfig = context.resources.configuration
+        val dpi = baseConfig.densityDpi
+        val cached = gameMarginCache
+        if (cached != null && cached.densityDpi == dpi) {
+            return if (landscape) cached.landscapePx else cached.portraitPx
+        }
+        val portraitPx = readGameMarginPx(context, baseConfig, Configuration.ORIENTATION_PORTRAIT)
+        val landscapePx = readGameMarginPx(context, baseConfig, Configuration.ORIENTATION_LANDSCAPE)
+        gameMarginCache = GameMarginCache(dpi, portraitPx, landscapePx)
+        return if (landscape) landscapePx else portraitPx
+    }
+
+    @SuppressLint("DiscouragedApi")
+    private fun readGameMarginPx(context: Context, baseConfig: Configuration, orientation: Int): Int {
+        val fallbackDp = if (orientation == Configuration.ORIENTATION_LANDSCAPE) 124f else 266f
+        val density = context.resources.displayMetrics.density
+        val fallbackPx = (fallbackDp * density + 0.5f).toInt()
+        return runCatching {
+            var resId = gameMarginResId
+            if (resId < 0) {
+                resId = context.resources.getIdentifier(DIMEN_GAME_MARGIN_TOP, "dimen", SYSUI_PKG)
+                gameMarginResId = resId
+            }
+            if (resId == 0) return@runCatching fallbackPx
+            val oriented = Configuration(baseConfig).apply {
+                this.orientation = orientation
+            }
+            context.createConfigurationContext(oriented).resources.getDimensionPixelSize(resId)
+        }.getOrDefault(fallbackPx)
     }
 }

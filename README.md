@@ -6,8 +6,8 @@
 
 ## 兼容性与使用须知
 
-- **目标系统**：RedMagic OS / MyOS（ **Android 14**）；已实测机型、系统版本与逐项测试结果请参阅[兼容性与实测机型表](docs/guide/compatibility.md)。
-- **最低环境要求**：Android 14+，支持 libxposed API 101+ / 102 的框架（如 LSPosed）。
+- **目标系统**：RedMagic OS 11 / MyOS（**Android 16**）；**已停止支持 RedMagic OS 9（Android 14）**。已实测机型、历史归档与逐项测试结果请参阅[兼容性与实测机型表](docs/guide/compatibility.md)。
+- **最低环境要求**：Hook 功能仅支持 **Android 16**（APK 可在 Android 12L+ / `minSdk = 32` 安装以预览界面），并需支持 libxposed API 101+ / 102 的框架（如 LSPosed）。
 - **Root 权限（可选）**：仅用于应用内一键重启作用域进程；未授予 Root 仍可正常修改配置并通过手动重启宿主进程生效。
 
 使用前请注意：

@@ -38,8 +38,8 @@ body:
     id: device_rom
     attributes:
       label: 参考机型与系统版本 / Reference Device & OS Version
-      description: "选填，便于评估不同机型与 RedMagic OS / MyOS 版本间的差异 / Optional: helps evaluate differences across RedMagic OS / MyOS devices and versions"
-      placeholder: e.g. 红魔 9 Pro (NX769J) / RedMagic OS 9.5.25 / Android 14
+      description: "选填，便于评估不同机型与 RedMagic OS / MyOS 版本间的差异（仅支持 RedMagic OS 11 / Android 16，已停止支持 RedMagic OS 9 / Android 14） / Optional: helps evaluate differences across RedMagic OS / MyOS devices and versions (RedMagic OS 11 / Android 16 only; RedMagic OS 9 / Android 14 is no longer supported)"
+      placeholder: e.g. 红魔 9 Pro (NX769J) / RedMagicOS11.0.8MR6 / Android 16
     validations:
       required: false
 

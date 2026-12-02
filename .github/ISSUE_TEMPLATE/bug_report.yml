@@ -55,8 +55,8 @@ body:
     id: device_rom
     attributes:
       label: 设备型号与系统版本 / Device Model & OS Version
-      description: 请填写机型、RedMagic OS / MyOS 版本（及内部版本）与 Android 版本，建议附带首页显示的 Build Fingerprint / Include device model, RedMagic OS / MyOS version, and Android version; Build Fingerprint from Home is recommended
-      placeholder: e.g. 红魔 9 Pro (NX769J) / RedMagicOS9.5.25_NX769J_NY (GEN_CN_NX769SV1.5.0B25) / Android 14
+      description: 请填写机型、RedMagic OS / MyOS 版本（及内部版本）与 Android 版本，建议附带首页显示的 Build Fingerprint（仅支持 RedMagic OS 11 / Android 16，已停止支持 RedMagic OS 9 / Android 14）/ Include device model, RedMagic OS / MyOS version, and Android version; Build Fingerprint from Home is recommended (RedMagic OS 11 / Android 16 only; RedMagic OS 9 / Android 14 is no longer supported)
+      placeholder: e.g. 红魔 9 Pro (NX769J) / RedMagicOS11.0.8MR6 (GEN_CN_NX769SV3.0.0B08MR6) / Android 16
     validations:
       required: true
 

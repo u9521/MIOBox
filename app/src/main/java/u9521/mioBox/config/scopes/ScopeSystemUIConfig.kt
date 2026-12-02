@@ -357,6 +357,7 @@ val scopeSystemUIConfig = buildConfig {
             key = Keys.SystemUI.restoreAospGestureNavigation,
             name = R.string.restore_aosp_gesture_navigation.t,
             summary = R.string.restore_aosp_gesture_navigation_tips.t,
+            meta = NodeMeta(applyEffect = ApplyEffect.RestartScope),
         )
         switch(
             key = Keys.SystemUI.enableAospPip2,

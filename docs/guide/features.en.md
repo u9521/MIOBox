@@ -5,7 +5,7 @@
 This page lists all features currently provided by MIOBox, grouped by Xposed scope, together with how each change takes effect. You can also toggle **Help Mode** in the top bar inside MIOBox and tap any setting to inspect its localized description, current/default values, and deobfuscation status.
 
 > [!NOTE]
-> Actual feature availability depends on your ROM version and local DexKit deobfuscation results. See the [Compatibility & Tested Devices](compatibility.en.md) table for verified builds.
+> MIOBox now supports **RedMagic OS 11 / MyOS (Android 16)** only; RedMagic OS 9 (Android 14) is no longer supported. Actual feature availability depends on your ROM version and local DexKit deobfuscation results. See the [Compatibility & Tested Devices](compatibility.en.md) table for verified builds.
 
 ## System Framework
 

@@ -6,8 +6,8 @@ An open-source LSPosed module for **RedMagic OS** and **MyOS**, built on libxpos
 
 ## Compatibility & Notice
 
-- **Target OS**: RedMagic OS / MyOS (**Android 14**). See [Compatibility & Tested Devices](docs/guide/compatibility.en.md) for verified devices, builds, and per-feature test reports.
-- **Minimum Requirements**: Android 14+ and a libxposed API 101+ / 102 framework (such as LSPosed).
+- **Target OS**: RedMagic OS 11 / MyOS (**Android 16**) only. **RedMagic OS 9 (Android 14) is no longer supported.** See [Compatibility & Tested Devices](docs/guide/compatibility.en.md) for verified devices, archived reports, and per-feature test reports.
+- **Minimum Requirements**: **Android 16** for hook features (the APK can be installed on Android 12L+ / `minSdk = 32` for UI preview only), and a libxposed API 101+ / 102 framework (such as LSPosed).
 - **Root Access (Optional)**: Only required for in-app one-tap scope restarts. Configuration editing works without Root by restarting host processes manually.
 
 Before you start:

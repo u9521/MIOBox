@@ -1,6 +1,6 @@
 # device-extract
 
-用于存放从目标真机提取的系统 APK、framework JAR 与脱敏设备属性，供离线反编译分析、Hook 适配与 DexKit 反混淆校验使用。
+用于存放从目标真机提取的系统 APK、framework JAR 与脱敏设备属性，供离线反编译分析、Hook 适配与 DexKit 反混淆校验使用。当前仅面向 **RedMagic OS 11 / Android 16** 适配与维护（已停止支持 RedMagic OS 9 / Android 14，本地既有旧版本快照仅作历史参考）。
 
 本目录的忽略策略位于 `.gitignore`：仅跟踪 `.gitignore`、`README.md` 与 `TARGETS.md`，所有设备快照目录与 `.active` 均留在本地， **严禁提交到 Git**。
 
@@ -12,7 +12,7 @@ device-extract/
 ├── README.md                               # 目录规范（入库）
 ├── TARGETS.md                              # 标准提取清单与脱敏规范（入库）
 ├── .active                                 # 当前默认分析的快照目录名，单行纯文本（本地）
-└── <model>_<romVersion>_api<sdk>/          # 例：NX769J_RedMagicOS9.5.25_api34/（本地）
+└── <model>_<romVersion>_api<sdk>/          # 例：NX769J_RedMagicOS11.0.8MR6_api36/（本地）
     ├── DEVICE.md                           # 脱敏设备元信息与已提取文件清单
     ├── props.txt                           # 脱敏后的 getprop 输出（必须先清理敏感属性）
     ├── apps/                               # 作用域与目标系统应用 APK
@@ -22,8 +22,8 @@ device-extract/
 ## 命名与切换规范
 
 - **快照目录名**：`<model>_<romVersion>_api<sdk>`，仅保留字母、数字、点、连字符与下划线（空格与斜杠替换为 `-`）。
-    - 示例：`NX769J_RedMagicOS9.5.25_api34`
-- **默认版本指针**：根目录 `.active` 文件写单行快照目录名（如 `NX769J_RedMagicOS9.5.25_api34`）；若无 `.active`，则选用最近更新的快照目录。
+    - 示例：`NX769J_RedMagicOS11.0.8MR6_api36`
+- **默认版本指针**：根目录 `.active` 文件写单行快照目录名（如 `NX769J_RedMagicOS11.0.8MR6_api36`）；若无 `.active`，则选用最近更新的快照目录。
 - **文件命名**：
     - 核心作用域 APK 统一按包名保存为 `apps/<packageName>.apk`；
     - 其余按需参考的系统应用尽量也按包名保存为 `apps/<packageName>.apk`；

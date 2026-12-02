@@ -14,6 +14,7 @@
 
 ## 本地构建与 Lint
 
+- **目标运行基线**：仅面向 **RedMagic OS 11 / MyOS（Android 16）** 适配与维护，**不再支持 RedMagic OS 9 / Android 14**（`minSdk = 32` 仅用于安装预览界面）。
 - **前置要求**：本地构建需 JDK 21、Android SDK 37.1（Build-Tools 37.0.0）与完整 Git 克隆（`fetch-depth: 0`，用于按提交计数计算 `versionCode`）。
 - **WSL（仓库位于 `/mnt/*` 下）**：直接通过 Windows 侧 `gradlew.bat` 构建，避免跨文件系统增量缓存或文件锁冲突：
 
