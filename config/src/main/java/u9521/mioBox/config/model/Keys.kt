@@ -25,7 +25,9 @@ object Keys {
         val disableFlagSecure by boolKey()
         val longPowerKeyWakeupAssist by boolKey()
         val removeInstallerHijack by boolKey()
+        val optimizePermissionControllerIntent by boolKey()
         val restoreNativeShareSheet by boolKey()
+        val restoreNativeAppChooser by boolKey()
         val blockTelemetryService by boolKey()
 
         // Notification (system_server side)

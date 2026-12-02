@@ -10,7 +10,7 @@ This page lists recorded devices and OS builds only. Open an individual report f
 
 | Device (Model)            | OS          | OS Version            | Internal Version            | Android             | Summary Status                           | Detailed Report                                                                           |
 |:--------------------------|:------------|:----------------------|:----------------------------|:--------------------|:-----------------------------------------|:------------------------------------------------------------------------------------------|
-| RedMagic 9 Pro (`NX769J`) | RedMagic OS | `RedMagicOS11.0.8MR6` | `GEN_CN_NX769SV3.0.0B08MR6` | Android 16 (API 36) | 76/77 verified working (1 partial issue) | [NX769J_RedMagicOS11.0.8MR6.md](../compatibility/NX769J_RedMagicOS11.0.8MR6.md) (Chinese) |
+| RedMagic 9 Pro (`NX769J`) | RedMagic OS | `RedMagicOS11.0.8MR6` | `GEN_CN_NX769SV3.0.0B08MR6` | Android 16 (API 36) | 78/79 verified working (1 partial issue) | [NX769J_RedMagicOS11.0.8MR6.md](../compatibility/NX769J_RedMagicOS11.0.8MR6.md) (Chinese) |
 
 ## Archived Devices (Unsupported)
 

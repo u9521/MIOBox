@@ -147,6 +147,8 @@
     <string name="not_support">No active LSPosed service connection detected. Please ensure this module is enabled in LSPosed (API 101+). If the module is already enabled, check whether MIOBox is restricted by optimization tools such as Thanox Smart Standby. Currently in preview mode; modified settings will be cleared on exit.</string>
     <string name="notification">Notification</string>
     <string name="notify_volume_steps_switch">Notification volume steps</string>
+    <string name="optimize_permission_controller_intent">Optimize permission controller intent</string>
+    <string name="optimize_permission_controller_intent_tips">Automatically selects the current user\'s permission controller in multi-user or app-clone setups, avoiding app-clone chooser popups</string>
     <string name="pin_ap_bssid">Pin hotspot BSSID</string>
     <string name="pin_ap_bssid_tips">Hotspot broadcast BSSID; restart the hotspot after changing. If the hotspot fails to start, the driver rejected this address (the first octet must be even)</string>
     <string name="pin_sta_mac">Pin station MAC address</string>
@@ -188,6 +190,8 @@
     <string name="remove_installer_hijack_tips">Remove forced redirect to the official installer when installing apps</string>
     <string name="rename_mtp_storage_root_name">Rename MTP storage root directory</string>
     <string name="rename_mtp_storage_root_name_tips">Changes the internal storage root folder name shown in MTP path browsing without changing the device name</string>
+    <string name="restore_native_app_chooser">Restore native app chooser</string>
+    <string name="restore_native_app_chooser_tips">Restores the AOSP-style app chooser dialog instead of the OEM resolver; reboot device to take effect</string>
     <string name="restore_native_share_sheet">Restore native share sheet</string>
     <string name="restore_native_share_sheet_tips">Restores the native Android share sheet; may break sharing to or across dual apps (not recommended for dual-app users)</string>
     <string name="ring_volume_steps_switch">Ring volume steps</string>
@@ -431,6 +435,7 @@
     <string name="help_display_cannot_be">"%1$s" cannot be %2$s</string>
     <string name="help_dex_failed_warning">Deobfuscation match failed on this ROM (%1$s). This feature may not work; check the Deobfuscation Table on Home or force rebuild in Settings.</string>
     <string name="help_note_block_telemetry">Hooks into system_server during boot. Blocks telemetry services and persistent launches/bindings of com.zte.analytics, com.zte.device.state, and cn.nubia.healthy. Reboot the device after changing this switch.</string>
+    <string name="help_note_restore_native_app_chooser">Hooks into PackageManagerService initialization at boot to keep AOSP ResolverActivity instead of ResolverActivityZTE for the "Open with" app chooser dialog. Reboot the device after changing this switch.</string>
     <string name="help_note_wlan_cc">Enter a 2-character alphanumeric country code (e.g. CN, US, JP). Toggle WLAN off and back on to apply; disabling and toggling WLAN restores the carrier default.</string>
     <string name="help_note_pin_ap_bssid">Use 6 colon-separated hex octets (e.g. 02:11:22:33:44:55). The first octet must be even (unicast locally administered address such as 02, 06, 0A), otherwise the Wi-Fi driver rejects starting the hotspot.</string>
     <string name="help_note_clock_format">Uses Java SimpleDateFormat syntax, such as HH:mm:ss or M/d E HH:mm. Empty or invalid patterns fall back to the system default; patterns containing seconds (s/S) automatically increase refresh frequency.</string>

@@ -41,9 +41,23 @@ val scopeAndroidConfig = buildConfig {
             summary = R.string.remove_installer_hijack_tips.t,
         )
         switch(
+            key = Keys.Android.optimizePermissionControllerIntent,
+            name = R.string.optimize_permission_controller_intent.t,
+            summary = R.string.optimize_permission_controller_intent_tips.t,
+        )
+        switch(
             key = Keys.Android.restoreNativeShareSheet,
             name = R.string.restore_native_share_sheet.t,
             summary = R.string.restore_native_share_sheet_tips.t,
+        )
+        switch(
+            key = Keys.Android.restoreNativeAppChooser,
+            name = R.string.restore_native_app_chooser.t,
+            summary = R.string.restore_native_app_chooser_tips.t,
+            meta = NodeMeta(
+                applyEffect = ApplyEffect.RestartDevice,
+                helpNote = R.string.help_note_restore_native_app_chooser.t,
+            ),
         )
         switch(
             key = Keys.Android.blockTelemetryService,

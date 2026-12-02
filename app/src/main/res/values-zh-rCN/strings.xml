@@ -146,6 +146,8 @@
     <string name="not_support">未检测到可用的 LSPosed 服务连接，请确认已在 LSPosed 中启用本模块（需支持 API 101+）。如果你确认已经激活了模块，可以检查 MIOBox 是否被优化插件阻止，例如 Thanox 的乖巧模式。当前处于预览模式，修改的配置将于退出后清空。</string>
     <string name="notification">通知</string>
     <string name="notify_volume_steps_switch">通知音量阶数</string>
+    <string name="optimize_permission_controller_intent">权限控制器意图优化</string>
+    <string name="optimize_permission_controller_intent_tips">多用户或开启应用分身时自动选择当前用户的权限控制器，避免弹出“请选择要使用的应用”弹窗</string>
     <string name="pin_ap_bssid">固定热点BSSID</string>
     <string name="pin_ap_bssid_tips">热点广播的BSSID，修改后重启热点生效；热点打不开说明是驱动拒绝这个地址(第一个字节要求偶数)</string>
     <string name="pin_sta_mac">固定终端MAC地址</string>
@@ -187,6 +189,8 @@
     <string name="remove_installer_hijack_tips">去除安装应用强制跳转官方安装器</string>
     <string name="rename_mtp_storage_root_name">重命名 MTP 存储根目录</string>
     <string name="rename_mtp_storage_root_name_tips">修改连接电脑后在路径浏览中显示的内部存储根名称，不影响系统设备名</string>
+    <string name="restore_native_app_chooser">还原原生应用选择器</string>
+    <string name="restore_native_app_chooser_tips">恢复 AOSP 样式“选择要使用的应用”弹窗；修改后需重启设备生效</string>
     <string name="restore_native_share_sheet">还原原生分享界面</string>
     <string name="restore_native_share_sheet_tips">还原 Android 原生分享菜单；可能导致无法向双开应用分享或跨分身分享异常（不推荐双开用户使用）</string>
     <string name="ring_volume_steps_switch">铃声音量阶数</string>
@@ -430,6 +434,7 @@
     <string name="help_display_cannot_be">“%1$s”不能为 %2$s</string>
     <string name="help_dex_failed_warning">当前系统版本反混淆匹配失败（%1$s），该功能可能无法生效。请在首页查看反混淆表详情或尝试在设置中强制重建。</string>
     <string name="help_note_block_telemetry">该功能在 system_server 启动阶段挂载。启用后将阻止系统埋点服务与 com.zte.analytics、com.zte.device.state、cn.nubia.healthy 的常驻拉起与绑定，开关切换后需重启设备。</string>
+    <string name="help_note_restore_native_app_chooser">该功能在 system_server 启动早期挂载，保留 AOSP 原生 ResolverActivity 替代 OEM 的 ResolverActivityZTE，用于“选择要使用的应用”弹窗。开关切换后需重启设备。</string>
     <string name="help_note_wlan_cc">请输入 2 位字母或数字组成的国家码（自动转为大写，例如 CN、US、JP）。修改后需关闭再重新打开 WLAN 才会生效；关闭开关并重开 WLAN 可恢复运营商默认国家码。</string>
     <string name="help_note_pin_ap_bssid">格式为 6 组十六进制字节（如 02:11:22:33:44:55）。首字节必须为偶数（单播本地管理地址，如 02、06、0A），否则无线驱动会拒绝开启热点。</string>
     <string name="help_note_clock_format">采用 Java SimpleDateFormat 语法，例如 HH:mm:ss、M/d E HH:mm。留空或格式非法时回退系统默认时钟格式；包含秒级字段（s/S）时刷新频率会自动提高。</string>

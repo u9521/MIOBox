@@ -18,7 +18,9 @@ Target package / process: `android` (`system`)
 | Allow capturing secure content                           | Clears `FLAG_SECURE` capture/recording restrictions and sets `VIRTUAL_DISPLAY_FLAG_SECURE` for virtual displays created by UID < 10000 processes or `MediaProjection` sessions | Instant         |
 | Long-press power key to launch default digital assistant | Launches the system default digital assistant when long-press power voice assistant is enabled in Settings                                                                     | Instant         |
 | Remove installer hijack                                  | Stops forced redirects to the stock package installer when installing APKs                                                                                                     | Instant         |
+| Optimize permission controller intent                    | Automatically selects the current user's permission controller in multi-user or app-clone setups, avoiding app-clone chooser popups                                            | Instant         |
 | Restore native share sheet                               | Restores the standard Android share sheet (may affect dual-app sharing; not recommended for dual-app users)                                                                    | Instant         |
+| Restore native app chooser                               | Restores the AOSP-style app chooser dialog (`ResolverActivity`) instead of `ResolverActivityZTE`                                                                             | Reboot required |
 | Block telemetry service startup                          | Blocks `system_server` telemetry and persistent startup/binding of `com.zte.analytics`, `com.zte.device.state`, and `cn.nubia.healthy`                                         | Reboot required |
 
 ### Notification
