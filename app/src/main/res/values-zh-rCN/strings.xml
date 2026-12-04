@@ -27,7 +27,7 @@
     <string name="align_fan_refreshrate_aosp">对齐风扇和刷新率图标到原生通知图标</string>
     <string name="align_fan_refreshrate_aosp_tip">需配合「AOSP 通知样式」使用，否则会导致图标位置偏移</string>
     <string name="allow_thirdparty_launcher">允许修改第三方启动器为默认</string>
-    <string name="allow_thirdparty_launcher_tips">修改默认启动器后最近任务壁纸消失是预期行为</string>
+    <string name="allow_thirdparty_launcher_tips">切换后最近任务壁纸消失，可配合桌面「修复最近任务壁纸黑屏」修复</string>
     <string name="aosp_singlehandmode_adjust">单手模式偏移调整</string>
     <string name="aosp_singlehandmode_offset_percent">单手模式偏移比例</string>
     <string name="aosp_singlehandmode_offset_percent_summary">屏幕高度的百分比，控制单手模式窗口的下移距离。</string>
@@ -124,6 +124,8 @@
     <string name="launcher_fix_predictive_back_home_scale_tips">提交预测返回到桌面后平滑恢复桌面布局缩放与背景景深，避免停留在缩小状态</string>
     <string name="launcher_add_drawer_scrim">应用抽屉添加 AOSP 风格背景蒙层</string>
     <string name="launcher_add_drawer_scrim_tips">AOSP 风味的抽屉背景</string>
+    <string name="launcher_fix_third_party_recents_wallpaper">修复最近任务壁纸黑屏</string>
+    <string name="launcher_fix_third_party_recents_wallpaper_tips">修复第三方默认启动器下最近任务界面壁纸黑屏，恢复系统同款半透明蒙层与背景模糊</string>
     <string name="lockscreen">锁屏</string>
     <string name="lockscreen_allow_adjust_volume">锁屏界面允许调整音量</string>
     <string name="lockscreen_allow_adjust_volume_tips">允许没有音乐在播放的情况下直接在锁屏界面调整音量，熄屏时依然无法直接调整音量</string>

@@ -49,5 +49,11 @@ val scopeLauncherConfig = buildConfig {
             summary = R.string.launcher_add_drawer_scrim_tips.t,
             meta = NodeMeta(applyEffect = ApplyEffect.RestartScope),
         )
+        switch(
+            key = Keys.Launcher.fixThirdPartyRecentsWallpaper,
+            name = R.string.launcher_fix_third_party_recents_wallpaper.t,
+            summary = R.string.launcher_fix_third_party_recents_wallpaper_tips.t,
+            meta = NodeMeta(applyEffect = ApplyEffect.HotReload),
+        )
     }
 }

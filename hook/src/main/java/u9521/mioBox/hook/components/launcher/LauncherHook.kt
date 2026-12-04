@@ -19,6 +19,7 @@ object LauncherHook : AppHook {
         RestoreAssistantGesture,
         FixPredictiveBackHomeScale,
         AddDrawerScrim,
+        FixThirdPartyRecentsWallpaper,
     )
 }
 

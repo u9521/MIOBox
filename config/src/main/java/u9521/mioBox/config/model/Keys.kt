@@ -158,6 +158,7 @@ object Keys {
         val restoreAssistantGesture by boolKey()
         val fixPredictiveBackHomeScale by boolKey()
         val addDrawerScrim by boolKey()
+        val fixThirdPartyRecentsWallpaper by boolKey()
     }
 
     // ==========================================

@@ -158,6 +158,7 @@ Target package: `com.zte.mifavor.launcher`
 | Restore bottom-corner assistant gesture                  | Re-enables the AOSP bottom-corner swipe to invoke the default assistant (Android 16 only)                                                                                           | Instant          |
 | Fix launcher layout staying shrunk after predictive back | Smoothly restores launcher layout scale and background depth after committing predictive back to Home (Android 16 only)                                                             | Instant          |
 | Add AOSP-style app drawer scrim                          | Adds an AOSP-style frosted/semi-transparent rounded app drawer scrim, 34dp blur radius, contrasting foreground/status bar colors, and full-header drag-to-dismiss (Android 16 only) | Restart Launcher |
+| Fix Recents wallpaper black screen                       | Fixes the black wallpaper on the Recents screen when a third-party launcher is the default, restoring the system semi-transparent scrim and background blur (Android 16 only)      | Instant          |
 
 ## Settings
 
@@ -195,7 +196,7 @@ Groups 4 additional system component scopes:
 
 | Component (Package)                                        | Feature                                      | Description                                                                                                  | Effect        |
 |:-----------------------------------------------------------|:---------------------------------------------|:-------------------------------------------------------------------------------------------------------------|:--------------|
-| Permission Controller (`com.android.permissioncontroller`) | Allow setting a third-party default launcher | Lifts the restriction on setting a third-party default launcher (Recents wallpaper disappearing is expected) | Instant       |
+| Permission Controller (`com.android.permissioncontroller`) | Allow setting a third-party default launcher | Lifts the restriction on setting a third-party default launcher (Recents wallpaper disappearing is expected; fixable with the Launcher "Fix Recents wallpaper black screen") | Instant       |
 | NFC Service (`com.android.nfc`)                            | Disable NFC sound                            | Mutes NFC tap/read sounds                                                                                    | Instant       |
 | App Clone (`com.zte.cn.doubleapp`)                         | Remove low-memory dual-app limit             | Lifts the 2-app clone limit on low-memory devices                                                            | Instant       |
 | App Clone (`com.zte.cn.doubleapp`)                         | Allow cloning any app                        | Removes the dual-app whitelist so any installed app shown by the Dual App settings UI can be cloned          | Instant       |

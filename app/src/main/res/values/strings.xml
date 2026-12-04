@@ -28,7 +28,7 @@
     <string name="align_fan_refreshrate_aosp">Align fan and refresh-rate icons with AOSP notification icons</string>
     <string name="align_fan_refreshrate_aosp_tip">Use together with \"AOSP notification style\", otherwise icon alignment will shift</string>
     <string name="allow_thirdparty_launcher">Allow changing a third-party launcher to default</string>
-    <string name="allow_thirdparty_launcher_tips">Recents wallpaper disappearing after changing the default launcher is expected behavior</string>
+    <string name="allow_thirdparty_launcher_tips">Recents wallpaper may disappear after switching; fix it with the Launcher \"Fix Recents wallpaper black screen\"</string>
     <string name="aosp_singlehandmode_adjust">Single-hand mode offset adjustment</string>
     <string name="aosp_singlehandmode_offset_percent">Single-hand mode offset percentage</string>
     <string name="aosp_singlehandmode_offset_percent_summary">Percentage of screen height controlling how far the single-hand mode window moves down.</string>
@@ -125,6 +125,8 @@
     <string name="launcher_fix_predictive_back_home_scale_tips">Smoothly restores launcher layout scale and background depth after committing a predictive back gesture to Home</string>
     <string name="launcher_add_drawer_scrim">Add AOSP-style app drawer scrim</string>
     <string name="launcher_add_drawer_scrim_tips">AOSP-flavored app drawer background</string>
+    <string name="launcher_fix_third_party_recents_wallpaper">Fix Recents wallpaper black screen</string>
+    <string name="launcher_fix_third_party_recents_wallpaper_tips">Fixes the black wallpaper on the Recents screen when a third-party launcher is the default, restoring the system semi-transparent scrim and background blur</string>
     <string name="lockscreen">Lock Screen</string>
     <string name="lockscreen_allow_adjust_volume">Allow volume adjustment on lock screen</string>
     <string name="lockscreen_allow_adjust_volume_tips">Allow adjusting volume directly on the lock screen even when no music is playing; still unavailable when the screen is off</string>
