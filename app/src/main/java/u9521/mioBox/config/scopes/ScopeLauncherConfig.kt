@@ -55,5 +55,11 @@ val scopeLauncherConfig = buildConfig {
             summary = R.string.launcher_fix_third_party_recents_wallpaper_tips.t,
             meta = NodeMeta(applyEffect = ApplyEffect.HotReload),
         )
+        switch(
+            key = Keys.Launcher.hideDefaultHomeInRecents,
+            name = R.string.launcher_hide_default_home_in_recents.t,
+            summary = R.string.launcher_hide_default_home_in_recents_tips.t,
+            meta = NodeMeta(applyEffect = ApplyEffect.HotReload),
+        )
     }
 }

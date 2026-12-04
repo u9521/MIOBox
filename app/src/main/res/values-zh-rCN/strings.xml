@@ -126,6 +126,8 @@
     <string name="launcher_add_drawer_scrim_tips">AOSP 风味的抽屉背景</string>
     <string name="launcher_fix_third_party_recents_wallpaper">修复最近任务壁纸黑屏</string>
     <string name="launcher_fix_third_party_recents_wallpaper_tips">修复第三方默认启动器下最近任务界面壁纸黑屏，恢复系统同款半透明蒙层与背景模糊</string>
+    <string name="launcher_hide_default_home_in_recents">最近任务隐藏默认桌面</string>
+    <string name="launcher_hide_default_home_in_recents_tips">第三方启动器设为默认时，从桌面上滑进入最近任务后自动隐藏残留的默认桌面卡片</string>
     <string name="lockscreen">锁屏</string>
     <string name="lockscreen_allow_adjust_volume">锁屏界面允许调整音量</string>
     <string name="lockscreen_allow_adjust_volume_tips">允许没有音乐在播放的情况下直接在锁屏界面调整音量，熄屏时依然无法直接调整音量</string>

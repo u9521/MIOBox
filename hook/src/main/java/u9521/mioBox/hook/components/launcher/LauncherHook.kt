@@ -20,6 +20,7 @@ object LauncherHook : AppHook {
         FixPredictiveBackHomeScale,
         AddDrawerScrim,
         FixThirdPartyRecentsWallpaper,
+        HideDefaultHomeInRecents,
     )
 }
 

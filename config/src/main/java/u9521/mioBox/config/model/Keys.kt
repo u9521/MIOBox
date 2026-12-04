@@ -159,6 +159,7 @@ object Keys {
         val fixPredictiveBackHomeScale by boolKey()
         val addDrawerScrim by boolKey()
         val fixThirdPartyRecentsWallpaper by boolKey()
+        val hideDefaultHomeInRecents by boolKey()
     }
 
     // ==========================================

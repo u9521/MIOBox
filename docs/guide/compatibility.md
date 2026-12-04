@@ -10,7 +10,7 @@ MIOBox 现仅支持 **RedMagic OS 11 / MyOS（Android 16）** 与支持 libxpose
 
 | 机型（代号）           | 系统        | 系统版本              | 内部版本                    | Android             | 总体状态                         | 详细报告                                                                        |
 |:-----------------------|:------------|:----------------------|:----------------------------|:--------------------|:---------------------------------|:--------------------------------------------------------------------------------|
-| 红魔 9 Pro（`NX769J`） | RedMagic OS | `RedMagicOS11.0.8MR6` | `GEN_CN_NX769SV3.0.0B08MR6` | Android 16 (API 36) | 82/82 项全部实测通过 | [NX769J_RedMagicOS11.0.8MR6.md](../compatibility/NX769J_RedMagicOS11.0.8MR6.md) |
+| 红魔 9 Pro（`NX769J`） | RedMagic OS | `RedMagicOS11.0.8MR6` | `GEN_CN_NX769SV3.0.0B08MR6` | Android 16 (API 36) | 83/83 项全部实测通过 | [NX769J_RedMagicOS11.0.8MR6.md](../compatibility/NX769J_RedMagicOS11.0.8MR6.md) |
 
 ## 历史归档（已停止支持）
 

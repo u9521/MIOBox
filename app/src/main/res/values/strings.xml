@@ -127,6 +127,8 @@
     <string name="launcher_add_drawer_scrim_tips">AOSP-flavored app drawer background</string>
     <string name="launcher_fix_third_party_recents_wallpaper">Fix Recents wallpaper black screen</string>
     <string name="launcher_fix_third_party_recents_wallpaper_tips">Fixes the black wallpaper on the Recents screen when a third-party launcher is the default, restoring the system semi-transparent scrim and background blur</string>
+    <string name="launcher_hide_default_home_in_recents">Hide default launcher in Recents</string>
+    <string name="launcher_hide_default_home_in_recents_tips">When a third-party launcher is the default, hides the leftover default launcher card from Recents after swiping up from the home screen</string>
     <string name="lockscreen">Lock Screen</string>
     <string name="lockscreen_allow_adjust_volume">Allow volume adjustment on lock screen</string>
     <string name="lockscreen_allow_adjust_volume_tips">Allow adjusting volume directly on the lock screen even when no music is playing; still unavailable when the screen is off</string>
