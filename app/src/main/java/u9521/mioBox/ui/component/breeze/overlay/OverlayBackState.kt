@@ -198,7 +198,45 @@ internal class OverlayBackController(
     }
 
     private fun handleComplete() {
-        if (generation % 2 == 0 || isCommittingDrain) return
+        if (isCommittingDrain) return
+        if (generation % 2 == 0) {
+            if (phase == BackPhase.Committed) return
+            // Complete-only back (targetSdk <= 35, 3-button nav, key back) skips `onBackStarted`.
+            val token = generation + 2
+            generation = token
+            sawDisabledWhileCommitted = false
+            hadDragProgress = false
+            progressChannel?.close()
+            progressChannel = null
+            val prevJob = gestureJob
+            gestureJob = null
+            if (prevJob == null || !prevJob.isActive) {
+                phase = BackPhase.Idle
+                swipeEdge = NavigationEvent.EDGE_NONE
+                if (progressAnim.value != 0f) {
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        if (generation == token) progressAnim.snapTo(0f)
+                    }
+                }
+                onBack()
+            } else {
+                val job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    prevJob.cancelAndJoin()
+                    if (generation != token) return@launch
+                    progressAnim.snapTo(0f)
+                    phase = BackPhase.Idle
+                    swipeEdge = NavigationEvent.EDGE_NONE
+                    if (gestureJob === coroutineContext[Job]) {
+                        gestureJob = null
+                    }
+                    onBack()
+                }
+                if (job.isActive) {
+                    gestureJob = job
+                }
+            }
+            return
+        }
         val token = generation
         // Keep `generation` odd while draining so a concurrent cancel cannot drop `onBack()`.
         isCommittingDrain = true

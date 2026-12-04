@@ -162,7 +162,38 @@ internal class PredictiveBackController(
     }
 
     private fun handleComplete() {
-        if (generation % 2 == 0 || isCommitting) return
+        if (isCommitting) return
+        if (generation % 2 == 0) {
+            // Complete-only back (targetSdk <= 35, 3-button nav, key back) skips `onBackStarted`.
+            val token = generation + 2
+            generation = token
+            progressChannel?.close()
+            progressChannel = null
+            val prevJob = gestureJob
+            gestureJob = null
+            currentTarget = null
+            lastVelocity = 0f
+            if (prevJob == null || !prevJob.isActive) {
+                activeTargetKey = null
+                onBack()
+            } else {
+                isCommitting = true
+                val job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    prevJob.cancelAndJoin()
+                    if (generation != token || !isCommitting) return@launch
+                    isCommitting = false
+                    activeTargetKey = null
+                    if (gestureJob === coroutineContext[Job]) {
+                        gestureJob = null
+                    }
+                    onBack()
+                }
+                if (job.isActive) {
+                    gestureJob = job
+                }
+            }
+            return
+        }
         val token = generation
         // Mark committing while keeping `generation` odd so the collector drains trailing frames
         // and any concurrent `onBackCancelled` during `job.join()` cannot swallow `onBack()`.

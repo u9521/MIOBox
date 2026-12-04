@@ -25,7 +25,7 @@ Covers: `ui/component/breeze/overlay/`, `ui/component/breeze/menu/`, `ui/BreezeS
 [`OverlayLayer`](../../app/src/main/java/u9521/mioBox/ui/component/breeze/overlay/BreezeOverlay.kt) 使用基于 `LocalNavigationEventDispatcherOwner` 的 `NavigationEventHandler` 替代 `BackHandler`，由 [`OverlayBackController`](../../app/src/main/java/u9521/mioBox/ui/component/breeze/overlay/OverlayBackState.kt) 独立驱动（不引用 `ui/nav/`，遵守五层单向依赖），并经 `LocalOverlayBackState` 与 `LocalOverlayBackController` 下发只读 [`OverlayBackState`](../../app/src/main/java/u9521/mioBox/ui/component/breeze/overlay/OverlayBackState.kt)（`progress`、`swipeEdge`、`isGesturing`、`isCommitted`）：
 
 - **四态机与序列号守卫**：状态在 `Idle` / `Dragging` / `Cancelling` / `Committed` 间流转，配合奇偶 `generation` 租约与无界 `Channel` 顺序集帧，进度经 `CubicBezierEasing(0.1f, 0.1f, 0f, 1f)` 映射到 `0f..1f`。
-- **区分真实拖动与按键返回**：取消手势使用无过冲临界阻尼弹簧（`stiffness = 800f`）回弹至 `0f`；完成回调先排空 `Channel` 尾帧，若未发生真实拖动（`progress <= 1e-4f`，如三键返回）保持 `progress = 0f` 直接触发 `onBack` 走常规退场；真实拖动提交进入 `Committed`，保留当前释放进度并按 `OverlayExitEasing`（150ms）推进至 `1f`，同时立即调用 `onBack`。
+- **区分真实拖动与按键返回**：取消手势使用无过冲临界阻尼弹簧（`stiffness = 800f`）回弹至 `0f`；完成回调在偶数代际（无 `onBackStarted` 的三键/按键返回）先取消残留回弹、归零 `progress` 并直接触发 `onBack`；奇数代际先排空 `Channel` 尾帧，若未发生真实拖动（`progress <= 1e-4f`，如三键返回）保持 `progress = 0f` 直接触发 `onBack` 走常规退场；真实拖动提交进入 `Committed`，保留当前释放进度并按 `OverlayExitEasing`（150ms）推进至 `1f`，同时立即调用 `onBack`。
 - **防卡死与重入守卫**：`syncEnabled(enabled)` 在 `!enabled` 时不打断 `isCommittingDrain`、`Committed` 退场动画或已启动的 `Cancelling` 弹簧；仅当 `phase == Dragging`（如被上方新弹层压住）时调用 `releaseToIdle()` 平滑回弹至 `0f`，仅在层彻底离开组合（`onDispose`）时调用 `abort()`。若 `Committed` 退场期经历禁用后重新启用（`false -> true`，如退场中途重开）或层主动降级保活（如 Sheet 回退半屏），自动调用 `releaseToIdle()` 复位至 `0f`；提交后若层仍保持启用，约 120ms 滞留兜底守卫亦会自动复位 `0f`。
 
 ## 对话框：`BreezeAlertDialog` 与 `BreezeDialogState`
